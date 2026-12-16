@@ -40,7 +40,7 @@ Turn what we have into what we need. Relay turns one plain-language request into
 - Matching is **hard constraints first**, so text similarity can never make an incompatible item score.
 - Request understanding uses an offline rules extractor (en/es) with redaction, evaluated on a held-out synthetic set. An Adaption Labs path is prepared (dataset, guarded adaptation script, server proxy, validated fallback, evaluation script) but **not connected**.
 - Tests:
-  - 102 Vitest tests (engine, server and UI), including cross-user permission tests and concurrent-reservation conflicts;
+  - 104 Vitest tests (engine, server and UI), including cross-user permission tests and concurrent-reservation conflicts;
   - 78 Playwright end-to-end tests on desktop and mobile, including live multi-user flows and axe accessibility checks.
 
   See TEST_RESULTS.md and BENCHMARKS.md.

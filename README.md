@@ -48,7 +48,7 @@ npm run server
 
   It works offline and on mobile.
 - **Tests:**
-  - 102 Vitest tests;
+  - 104 Vitest tests;
   - 78 Playwright e2e tests (desktop, mobile and live two-browser), with axe checks on 16 pages;
   - benchmarks on 30 randomly varied communities, with charts in `docs/charts/`.
 

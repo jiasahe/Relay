@@ -40,6 +40,8 @@ Status at **16 Dec 2026, ~15:30 EST** (deadline 9:00 PM EST). All work so far wa
   - remote eval that refuses to run without credentials.
 - [x] Design pass at mobile and desktop (map first on phones, scrollable business tabs, halo labels). axe shows 0 serious or critical issues on 16 pages × 2 viewports.
 - [x] SECURITY.md privacy review: structural protections, where regex is used, residual risks. Messages warn before sending something that looks like a phone number or address.
+- [x] Security review fixes: names of people asking for help are pseudonymised by the server; a forged `X-Forwarded-For` no longer bypasses login limits; malformed input gives 400.
+- [x] First download cut from 208 KB to 173 KB (gzip): less-used pages and the QR library load on demand and are pre-fetched when idle, for offline use.
 - [x] DEPLOY.md, ARCHITECTURE diagrams, benchmark charts (`docs/charts/`, generated from results), and 34 screenshots.
 
 ## Done and verified (tests and/or browser check)

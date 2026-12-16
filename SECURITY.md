@@ -10,7 +10,7 @@ Written Dec 16 2026 for the competition build. It covers the people most at risk
 |---|---|---|
 | Someone finds where a family lives | Relay stores a **neighbourhood (zone)**, never a street address. There is no address field anywhere. Map markers sit at the zone centre with a fixed ≤0.9 km offset taken from the record id, so stacked markers spread out without revealing anything. | `src/engine/mapdata.ts`, data model |
 | A request's story is read by strangers | The free-text description is **not stored by default** (`keepText` is off). Only the structured needs (item type, quantity, urgency) are saved. If the person opts in, the text is redacted first, and the server only shows it to the requester, the coordinators and people already in an agreed handoff. | `server/actions.ts` (sanitizeGoal), `server/app.ts` (view) |
-| Household identity leaks | Households are never named to people outside an agreed handoff: they show as "A household in <zone>" on maps, passports, business records and CSV exports. Request titles default to a neutral title built from the needs, never from the person's words. | Map, Passport, `engine/business.ts` |
+| Household identity leaks | In live mode the **server** replaces the name of every household, and of every individual who asks for help, with a stable pseudonym ("Household 3F2A") in the data sent to anyone who is not that person, a coordinator, or a party to an agreed handoff with them. The pages also show "A household in <zone>" on maps, passports, business records and CSV exports. Tested in `tests/server/server.test.ts`. Request titles default to a neutral title built from the needs, never from the person's words. | Map, Passport, `engine/business.ts` |
 | Immigration status, income, documents | **Never asked.** No field for status, ID numbers, income, benefits or documents. The request form asks only what is needed to match: item, size or grade, timing, and whether the person can pick up. | Request page |
 | Photos reveal a home, faces or plates | Photos are re-encoded in the browser (EXIF and location removed, ≤110 KB) with on-screen guidance ("avoid faces, house numbers, mail, documents, licence plates"). Relay does **not** run image recognition, and nothing claims it does. Faces are not detected automatically. This is a residual risk. | `src/ui/capture.tsx` |
 | A stranger collects someone else's item | A one-time 6-digit handoff code is shown only to the requester and checked by the server on delivery. It locks after 5 wrong tries and never appears in messages. | `server/app.ts`, Plans page |
@@ -23,7 +23,7 @@ Written Dec 16 2026 for the competition build. It covers the people most at risk
 
 - Passwords: scrypt with a per-user salt. Sessions: random tokens, only their SHA-256 stored, in an `HttpOnly; SameSite=Lax` cookie (`Secure` behind HTTPS).
 - CSRF: state-changing requests need `X-Relay-Client: 1` and a JSON body. A cross-site form cannot set either.
-- Rate limits: login 10 per 15 min, signup 20 per hour, actions 240 per minute.
+- Rate limits: login 10 per 15 min per address and account, plus 30 per 15 min per account from any address; signup 20 per hour; actions 240 per minute. `X-Forwarded-For` is ignored unless `RELAY_TRUST_PROXY=1`, so a client can't fake a new address for each guess. This bug was found in this review and fixed, with a test.
 - Headers: `Content-Security-Policy` (self only), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`.
 - The service worker never caches `/api/*`. A bug that cached private responses was found and fixed during testing.
 - The audit log records each action's actor, identity, type and outcome, but not its content.
@@ -41,7 +41,7 @@ It **will miss things**: names, unusual address formats, descriptions ("the blue
 
 ## Residual risks (honest list)
 
-- **Display names** are chosen by people. A household can use its real name, which other parties then see after agreeing a handoff. Recommendation: suggest a first name or a pseudonym at sign-up.
+- **Display names** are chosen by people. Outsiders get a pseudonym, but the people in an agreed handoff see the real display name. Recommendation: suggest a first name only at sign-up.
 - **Messages** between the people in a handoff are not redacted, because they need to arrange things. The warning nudges, but cannot stop, someone sharing an address.
 - **Coordinators** can see request text that was opted in, and all handoffs. Choosing coordinators is a trust decision for each community.
 - **Zone size matters.** In a small zone with few households, "a household in X needing a crib" may identify someone. Communities should use zones big enough to give anonymity.

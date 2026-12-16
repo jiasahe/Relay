@@ -1,31 +1,58 @@
-import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Dialog, go, Logo, setNameLang, ToastHost, useRoute } from './common';
 import { LangCtx, translate, type Lang } from './i18n';
 import { AccountSwitcher } from './AccountSwitcher';
 import { AuthPage, ModeSwitch } from './Account';
 import { Notifications } from './Notifications';
 import { StoreProvider, useStore, type AppState } from './store';
-import { Community as CommunityPage } from './pages/Community';
 import { Discover } from './pages/Discover';
 import { Give } from './pages/Give';
-import { Impact } from './pages/Impact';
 import { Landing } from './pages/Landing';
-import { Messages } from './pages/Messages';
-import { Network } from './pages/Network';
-import { Org } from './pages/Org';
 import { PlanPage, Plans } from './pages/Plans';
 import { RequestPage } from './pages/Request';
-import { Scenarios } from './pages/Scenarios';
-import { Settings } from './pages/Settings';
-import { Simulator } from './pages/Simulator';
-import { Volunteer } from './pages/Volunteer';
-import { Tradeoffs } from './pages/Tradeoffs';
-import { MapPage } from './pages/MapPage';
-import { Business } from './pages/Business';
-import { Passport } from './pages/Passport';
-import { SharedRequest } from './pages/SharedRequest';
-import { Insights } from './pages/Insights';
 import { CampaignPage, Campaigns } from './pages/Campaigns';
+
+// Less-used pages load on demand to keep the first download small on phones. Once the app is idle they are all
+// fetched in the background, so the service worker has them for offline use.
+const LOADERS = {
+  CommunityPage: () => import('./pages/Community').then((m) => ({ default: m.Community })),
+  Impact: () => import('./pages/Impact').then((m) => ({ default: m.Impact })),
+  Messages: () => import('./pages/Messages').then((m) => ({ default: m.Messages })),
+  Network: () => import('./pages/Network').then((m) => ({ default: m.Network })),
+  Org: () => import('./pages/Org').then((m) => ({ default: m.Org })),
+  Scenarios: () => import('./pages/Scenarios').then((m) => ({ default: m.Scenarios })),
+  Settings: () => import('./pages/Settings').then((m) => ({ default: m.Settings })),
+  Simulator: () => import('./pages/Simulator').then((m) => ({ default: m.Simulator })),
+  Volunteer: () => import('./pages/Volunteer').then((m) => ({ default: m.Volunteer })),
+  Tradeoffs: () => import('./pages/Tradeoffs').then((m) => ({ default: m.Tradeoffs })),
+  MapPage: () => import('./pages/MapPage').then((m) => ({ default: m.MapPage })),
+  Business: () => import('./pages/Business').then((m) => ({ default: m.Business })),
+  Passport: () => import('./pages/Passport').then((m) => ({ default: m.Passport })),
+  SharedRequest: () => import('./pages/SharedRequest').then((m) => ({ default: m.SharedRequest })),
+  Insights: () => import('./pages/Insights').then((m) => ({ default: m.Insights })),
+};
+const CommunityPage = lazy(LOADERS.CommunityPage);
+const Impact = lazy(LOADERS.Impact);
+const Messages = lazy(LOADERS.Messages);
+const Network = lazy(LOADERS.Network);
+const Org = lazy(LOADERS.Org);
+const Scenarios = lazy(LOADERS.Scenarios);
+const Settings = lazy(LOADERS.Settings);
+const Simulator = lazy(LOADERS.Simulator);
+const Volunteer = lazy(LOADERS.Volunteer);
+const Tradeoffs = lazy(LOADERS.Tradeoffs);
+const MapPage = lazy(LOADERS.MapPage);
+const Business = lazy(LOADERS.Business);
+const Passport = lazy(LOADERS.Passport);
+const SharedRequest = lazy(LOADERS.SharedRequest);
+const Insights = lazy(LOADERS.Insights);
+let warmed = false;
+function warmPages() {
+  if (warmed) return;
+  warmed = true;
+  const run = () => { for (const load of [...Object.values(LOADERS), () => import('qrcode')]) void load().catch(() => undefined); };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 }); else setTimeout(run, 2000);
+}
 
 const PRIMARY = [
   ['discover', 'nav.discover'], ['give', 'nav.give'], ['request', 'nav.request'], ['plans', 'nav.plans'], ['campaigns', 'nav.campaigns'], ['map', 'nav.map'], ['community', 'nav.community'],
@@ -50,6 +77,7 @@ function Shell() {
     window.addEventListener('online', on); window.addEventListener('offline', off);
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
+  useEffect(() => { warmPages(); }, []);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.style.setProperty('--scale', String(state.settings.textScale)); }, [lang, state.settings.textScale]);
   const firstRoute = useRef(true);
   useEffect(() => {
@@ -127,7 +155,7 @@ function Shell() {
             </div>
           </div>
         </header>
-        <main id="main" ref={mainRef} tabIndex={-1}><PageBoundary key={route.join('/')} lang={lang}>{content}</PageBoundary></main>
+        <main id="main" ref={mainRef} tabIndex={-1}><PageBoundary key={route.join('/')} lang={lang}><Suspense fallback={<p className="muted" role="status">{t('app.loading')}</p>}>{content}</Suspense></PageBoundary></main>
         <nav className="bottomnav" aria-label={t('nav.menu')}>
           {([['discover', 'nav.discover', '⌕'], ['give', 'nav.give', '＋'], ['request', 'nav.request', '✋'], ['plans', 'nav.plans', '☰']] as const).map(([p, k, icon]) => (
             <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}><span aria-hidden="true" style={{ fontSize: '1.2rem' }}>{icon}</span>{t(k)}</a>

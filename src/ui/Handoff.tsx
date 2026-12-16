@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import QRCode from 'qrcode';
 import { useT } from './i18n';
 
 /** The recipient shows this at handoff: big digits plus a QR code of the same digits. */
 export function HandoffCode({ code }: { code: string }) {
   const { t } = useT();
   const [svg, setSvg] = useState('');
-  useEffect(() => { QRCode.toString(code, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }).then(setSvg).catch(() => setSvg('')); }, [code]);
+  useEffect(() => { import('qrcode').then((m) => m.default.toString(code, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' })).then(setSvg).catch(() => setSvg('')); }, [code]);
   return (
     <div className="handoff" role="group" aria-label={t('act.code')}>
       {svg && <span className="qr" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />}

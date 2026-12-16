@@ -1,4 +1,3 @@
-import QRCode from 'qrcode';
 import { Fragment, useEffect, useState } from 'react';
 import { displayName, participant, zoneName } from '../common';
 import { kindLabel, pkLabel, useT } from '../i18n';
@@ -17,7 +16,7 @@ export function Passport({ id }: { id: string }) {
   const l = c.listings.find((x) => x.id === id);
   const [qr, setQr] = useState('');
   const url = `${location.origin}${location.pathname}#/passport/${id}`;
-  useEffect(() => { QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }).then(setQr).catch(() => setQr('')); }, [url]);
+  useEffect(() => { import('qrcode').then((m) => m.default.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' })).then(setQr).catch(() => setQr('')); }, [url]);
   if (!l) return <div className="empty"><p>{t('pp.notFound')}</p></div>;
   const me = state.settings.actingAs;
   const owner = participant(c, l.ownerId);

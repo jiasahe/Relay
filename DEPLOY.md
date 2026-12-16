@@ -31,6 +31,7 @@ PORT=8080 RELAY_DB=/var/lib/relay/relay.db COOKIE_SECURE=1 \
 | `RELAY_COMMUNITY_NAME` | no | Name shown in the app |
 | `RELAY_ZONES` | no | Path to a JSON file of your own neighbourhoods (`[{id,name,x,y}]`, km grid). Use areas large enough that "a household in X" can't identify anyone. |
 | `RELAY_STATIC` | no | Folder of built files (default `dist`) |
+| `RELAY_TRUST_PROXY` | only behind your own proxy | `1` makes the server use the last `X-Forwarded-For` address for rate limits. Leave it unset if clients can reach the server directly, or they can fake their address. |
 | `ADAPTION_API_KEY`, `ADAPTION_ENDPOINT`, `ADAPTION_MODEL`, `ADAPTION_JSON_MODE` | no | Optional request-understanding proxy; see `docs/ADAPTION.md`. Leave unset unless you have connected and evaluated it. |
 
 ## Checklist before anyone else uses it
