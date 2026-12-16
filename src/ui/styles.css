@@ -49,7 +49,7 @@ small, .small { font-size: .875rem; }
 /* ---------- shell ---------- */
 .banner { background: var(--ink); color: #f1efe8; font-size: .82rem; padding: .35rem 1rem; text-align: center; }
 .banner.offline { background: var(--accent); }
-.topbar { position: sticky; top: 0; z-index: 20; background: rgba(246, 244, 238, .96); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid var(--line); }
 .topbar-in { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 1rem; padding: .55rem 1rem; }
 .brand { display: flex; align-items: center; gap: .5rem; text-decoration: none; color: var(--ink); font-family: var(--serif); font-weight: 700; font-size: 1.3rem; }
 .brand svg { flex: none; }
@@ -120,7 +120,7 @@ legend { font-weight: 700; padding: 0 .35rem; }
 .split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .split.wr { grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); }
 .split.wl { grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); }
-@media (max-width: 920px) { .split, .split.wr, .split.wl { grid-template-columns: 1fr; } }
+@media (max-width: 920px) { .split, .split.wr, .split.wl { grid-template-columns: minmax(0, 1fr); } }
 .rule { border: 0; border-top: 1px solid var(--line); margin: 1.25rem 0; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list > li { border-top: 1px solid var(--line); padding: .8rem 0; }
@@ -155,7 +155,7 @@ table { border-collapse: collapse; width: 100%; font-size: .92rem; }
 th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
 .callout { border-left: 4px solid var(--brand); background: var(--brand-tint); padding: .7rem .9rem; border-radius: 0 8px 8px 0; margin: 0 0 1rem; }
 .callout.warn { border-color: #d4a02a; background: var(--s-proposed-bg); }
 .callout.bad { border-color: var(--s-unmet); background: var(--s-unmet-bg); }

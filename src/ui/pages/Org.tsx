@@ -54,7 +54,7 @@ export function Org() {
         <section className="panel" aria-labelledby="inv-h">
           <h2 id="inv-h">{t('org.inventory')}</h2>
           {mine.length === 0 ? <p className="muted">{t('c.empty')}</p> : (
-            <div className="table-wrap"><table>
+            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('org.inventory')}><table>
               <thead><tr><th>{t('give.titleF')}</th><th className="num">{t('c.qty')}</th><th className="num">{t('org.allocated', { n: '' })}</th><th>{t('c.status')}</th><th /></tr></thead>
               <tbody>{mine.map((l) => (
                 <tr key={l.id}>

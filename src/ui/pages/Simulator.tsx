@@ -83,7 +83,7 @@ export function Simulator() {
         </section>
         <section aria-labelledby="cmp-h">
           <h2 id="cmp-h">{t('sim.metric')}</h2>
-          <div className="table-wrap panel" style={{ padding: 0 }}>
+          <div className="table-wrap panel" style={{ padding: 0 }} tabIndex={0} role="region" aria-label={t('sim.metric')}>
             <table>
               <thead><tr><th>{t('sim.metric')}</th>{results.map((x) => <th key={x.method} className="num" scope="col">{t(`sim.method.${x.method}`)}</th>)}</tr></thead>
               <tbody>

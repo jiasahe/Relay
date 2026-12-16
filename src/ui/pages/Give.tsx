@@ -260,7 +260,7 @@ function BulkImport() {
       </div>
       {rows && <>
         <p style={{ marginTop: '1rem' }}><span className="tag brand">{t('give.bulk.valid', { n: valid.length })}</span> <span className="tag bad">{t('give.bulk.invalid', { n: rows.length - valid.length })}</span></p>
-        <div className="table-wrap"><table>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('give.bulk.paste')}><table>
           <thead><tr><th>#</th><th>{t('give.titleF')}</th><th>{t('give.kind')}</th><th className="num">{t('c.qty')}</th><th>{t('c.status')}</th></tr></thead>
           <tbody>{rows.map((r) => <tr key={r.row}><td>{r.row}</td><td>{r.listing.title || '—'}</td><td>{r.listing.kind || '—'}</td><td className="num">{r.listing.quantity}</td>
             <td>{r.errors.length ? <span className="field-error">{r.errors.map((e) => e.message).join(' ')}</span> : '✓'}</td></tr>)}</tbody>

@@ -159,9 +159,14 @@ export function StoreProvider({ children, initial }: { children: ReactNode; init
   const [state, dispatch] = useReducer(reducer, undefined, () => initial ?? load());
   const prev = useRef<Allocation[] | undefined>(undefined);
 
+  // Debounced save, flushed immediately when the page is hidden or closed so a quick reload never loses a change.
+  const latest = useRef(state);
+  latest.current = state;
   useEffect(() => {
-    const t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage full or disabled */ } }, 150);
-    return () => clearTimeout(t);
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(latest.current)); } catch { /* storage full or disabled */ } };
+    const t = setTimeout(save, 150);
+    window.addEventListener('pagehide', save);
+    return () => { clearTimeout(t); window.removeEventListener('pagehide', save); };
   }, [state]);
 
   const plan = useMemo(() => {

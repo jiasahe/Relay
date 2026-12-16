@@ -40,12 +40,15 @@ function Shell() {
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.style.setProperty('--scale', String(state.settings.textScale)); }, [lang, state.settings.textScale]);
+  const firstRoute = useRef(true);
   useEffect(() => {
     setMoreOpen(false);
     window.scrollTo(0, 0);
     const label = [...PRIMARY, ...SECONDARY].find(([p]) => p === page)?.[1];
     document.title = label ? `${t(label)} · Relay` : `Relay — ${t('app.tagline')}`;
-    mainRef.current?.focus({ preventScroll: true });
+    // move focus to the new page for screen readers — but not on first load, so Tab still reaches the skip link
+    if (!firstRoute.current) mainRef.current?.focus({ preventScroll: true });
+    firstRoute.current = false;
   }, [page, route.join('/')]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!moreOpen) return;
