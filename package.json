@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "bench": "vitest run bench --config vitest.bench.config.ts"
+    "bench": "tsx bench/run.ts && tsx scripts/eval-extraction.ts test && tsx scripts/eval-extraction.ts dev"
   },
   "dependencies": {
     "react": "^19.3.1",
