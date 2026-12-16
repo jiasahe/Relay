@@ -42,6 +42,9 @@ export function commonWindow(...sets: Window[][]): Window | null {
 
 export type Route = 'pickup' | 'delivery' | 'volunteer' | 'none';
 
+/** Machine-readable explanation; the UI renders it in the user's language. */
+export interface Reason { code: string; p?: Record<string, string | number> }
+
 export interface MatchCheck {
   eligible: boolean;
   /** Eligible apart from logistics (schedule/range/transport)? Used for bottleneck analysis. */
@@ -51,8 +54,8 @@ export interface MatchCheck {
   route: Route;
   window: Window | null;
   distanceKm: number;
-  reasons: string[];
-  blockers: string[];
+  reasons: Reason[];
+  blockers: Reason[];
   blockerKind?: 'item' | 'schedule' | 'range' | 'transport' | 'restriction' | 'declined';
 }
 
@@ -92,37 +95,38 @@ export function transportCandidates(c: Community, listing: Listing, goal: Goal):
 
 export function checkMatch(c: Community, need: Need, goal: Goal, listing: Listing, requesterArg?: Participant): MatchCheck {
   const requester = requesterArg ?? c.participants.find((p) => p.id === goal.requesterId);
-  const reasons: string[] = [];
-  const blockers: string[] = [];
+  const reasons: Reason[] = [];
+  const blockers: Reason[] = [];
+  const R = (code: string, p?: Reason['p']): Reason => ({ code, p });
   const kind = KIND_BY_ID[listing.kind];
   const distanceKm = zoneDistance(c.zones, listing.zone, goal.zone);
-  const fail = (b: string, blockerKind: MatchCheck['blockerKind'], compatibleItem = false): MatchCheck => ({
+  const fail = (b: Reason, blockerKind: MatchCheck['blockerKind'], compatibleItem = false): MatchCheck => ({
     eligible: false, compatibleItem, substitute: false, score: 0, route: 'none', window: null, distanceKm, reasons, blockers: [...blockers, b], blockerKind,
   });
 
-  if (!kind || listing.status !== 'active' || listing.quantity <= 0) return fail('Listing is not available', 'item');
-  if (kind.fn !== need.fn) return fail(`Serves "${kind.fn}", not "${need.fn}"`, 'item');
+  if (!kind || listing.status !== 'active' || listing.quantity <= 0) return fail(R('unavailable'), 'item');
+  if (kind.fn !== need.fn) return fail(R('wrong-function', { has: kind.fn, wants: need.fn }), 'item');
 
   const exact = !need.kind || need.kind === listing.kind;
-  if (!exact && need.declinedKinds?.includes(listing.kind)) return fail(`Requester declined ${kind.label.en} as a substitute`, 'declined');
-  if (!exact && !need.acceptSubstitutes) return fail(`Requester asked for ${KIND_BY_ID[need.kind!]?.label.en ?? need.kind} only`, 'item');
+  if (!exact && need.declinedKinds?.includes(listing.kind)) return fail(R('declined', { kind: kind.id }), 'declined');
+  if (!exact && !need.acceptSubstitutes) return fail(R('exact-only', { kind: need.kind! }), 'item');
 
   for (const [key, want] of Object.entries(need.requires)) {
     const have = prop(listing, key);
     if (typeof want === 'boolean') {
-      if (want && have !== true) return fail(`Does not meet requirement: ${key}`, 'item');
+      if (want && have !== true) return fail(R('missing-requirement', { key }), 'item');
     } else if (kind.matchAttrs.includes(key) || key in listing.attributes) {
       if (have === undefined || String(have).toLowerCase() !== String(want).toLowerCase())
-        return fail(`${key} is ${have ?? 'unspecified'}, needs ${want}`, 'item');
+        return fail(R('attribute-mismatch', { key, have: String(have ?? '—'), want: String(want) }), 'item');
     }
   }
   if (listing.restrictions.includes('organizations-only') && requester && ['individual', 'family'].includes(requester.kind))
-    return fail('Donor only gives to organisations', 'restriction', true);
+    return fail(R('orgs-only'), 'restriction', true);
   if (listing.restrictions.includes('schools-only') && requester && !['school', 'university'].includes(requester.kind))
-    return fail('Donor only gives to schools', 'restriction', true);
+    return fail(R('schools-only'), 'restriction', true);
 
-  reasons.push(exact ? `Exact match: ${kind.label.en}` : `Substitute: ${kind.label.en} also provides "${need.label}"`);
-  for (const key of Object.keys(need.requires)) reasons.push(`Meets requirement: ${key}`);
+  reasons.push(exact ? R('exact', { kind: kind.id }) : R('substitute', { kind: kind.id, wanted: need.kind ?? '' }));
+  for (const key of Object.keys(need.requires)) reasons.push(R('meets', { key }));
 
   // ---- logistics ----
   let route: Route = 'none';
@@ -130,25 +134,25 @@ export function checkMatch(c: Community, need: Need, goal: Goal, listing: Listin
   if (!needsTransport(listing.kind)) {
     const remote = kind.props.inPerson === false || listing.kind === 'library-computer';
     window = commonWindow(listing.windows, goal.windows);
-    if (!window) return fail('No overlapping time with the provider', 'schedule', true);
+    if (!window) return fail(R('no-shared-time'), 'schedule', true);
     if (!remote && distanceKm > Math.max(listing.deliveryRangeKm, goal.canPickUp ? goal.pickupRangeKm : 0))
-      return fail(`${distanceKm} km away, outside both travel ranges`, 'range', true);
+      return fail(R('too-far', { km: distanceKm }), 'range', true);
     route = 'none';
-    reasons.push(remote ? 'Remote/on-site service — no transport needed' : `Service within reach (${distanceKm} km)`);
+    reasons.push(remote ? R('on-site-or-remote') : R('service-nearby', { km: distanceKm }));
   } else {
     const shared = commonWindow(listing.windows, goal.windows);
     if (listing.canDeliver && distanceKm <= listing.deliveryRangeKm && shared) {
-      route = 'delivery'; window = shared; reasons.push(`Donor can deliver ${distanceKm} km`);
+      route = 'delivery'; window = shared; reasons.push(R('donor-delivers', { km: distanceKm }));
     } else if (goal.canPickUp && distanceKm <= goal.pickupRangeKm && shared) {
-      route = 'pickup'; window = shared; reasons.push(`Requester can pick up ${distanceKm} km away`);
+      route = 'pickup'; window = shared; reasons.push(R('requester-picks-up', { km: distanceKm }));
     } else {
       const vols = transportCandidates(c, listing, goal);
       if (!vols.length) {
         const why = !shared && (listing.canDeliver || goal.canPickUp) ? 'schedule' : 'transport';
-        return fail(why === 'schedule' ? 'Donor and requester are never free at the same time, and no volunteer bridges it' : 'Needs transport, and no volunteer can reach both in a shared time', why, true);
+        return fail(R(why === 'schedule' ? 'never-free-together' : 'no-driver'), why, true);
       }
       route = 'volunteer'; window = commonWindow(vols[0]!.windows, listing.windows, goal.windows);
-      reasons.push(`Needs a volunteer driver (${vols.length} possible)`);
+      reasons.push(R('volunteer-needed', { n: vols.length }));
     }
   }
 
@@ -158,7 +162,7 @@ export function checkMatch(c: Community, need: Need, goal: Goal, listing: Listin
   const prefKeys = Object.keys(need.prefers);
   const prefMet = prefKeys.filter((k) => String(prop(listing, k)) === String(need.prefers[k])).length;
   const prefScore = prefKeys.length ? prefMet / prefKeys.length : 1;
-  if (prefKeys.length) reasons.push(`Preferences met: ${prefMet}/${prefKeys.length}`);
+  if (prefKeys.length) reasons.push(R('preferences', { met: prefMet, total: prefKeys.length }));
   const distScore = Math.exp(-distanceKm / 15);
   const text = jaccard(tokens(`${need.label} ${goal.text}`), tokens(`${listing.title} ${listing.description}`));
   const score = 0.45 * fit + 0.15 * prefScore + 0.1 * CONDITION_SCORE[listing.condition] + 0.2 * distScore + 0.1 * Math.min(1, text * 3);

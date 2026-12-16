@@ -1,0 +1,149 @@
+import { useEffect, useRef, useState } from 'react';
+import { Dialog, go, Logo, ToastHost, useRoute } from './common';
+import { LangCtx, pkLabel, translate, type Lang } from './i18n';
+import { COORDINATOR, StoreProvider, useStore, type AppState } from './store';
+import { Community as CommunityPage } from './pages/Community';
+import { Discover } from './pages/Discover';
+import { Give } from './pages/Give';
+import { Impact } from './pages/Impact';
+import { Landing } from './pages/Landing';
+import { Messages } from './pages/Messages';
+import { Network } from './pages/Network';
+import { Org } from './pages/Org';
+import { PlanPage, Plans } from './pages/Plans';
+import { RequestPage } from './pages/Request';
+import { Scenarios } from './pages/Scenarios';
+import { Settings } from './pages/Settings';
+import { Simulator } from './pages/Simulator';
+
+const PRIMARY = [
+  ['discover', 'nav.discover'], ['give', 'nav.give'], ['request', 'nav.request'], ['plans', 'nav.plans'], ['community', 'nav.community'],
+] as const;
+const SECONDARY = [
+  ['network', 'nav.network'], ['simulator', 'nav.simulator'], ['scenarios', 'nav.scenarios'], ['messages', 'nav.messages'],
+  ['org', 'nav.org'], ['impact', 'nav.impact'], ['settings', 'nav.settings'],
+] as const;
+
+function Shell() {
+  const { state, dispatch } = useStore();
+  const lang = state.settings.lang;
+  const t = (k: string, p?: Record<string, string | number>) => translate(lang, k, p);
+  const route = useRoute();
+  const page = route[0] ?? '';
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const on = () => setOnline(true), off = () => setOnline(false);
+    window.addEventListener('online', on); window.addEventListener('offline', off);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, []);
+  useEffect(() => { document.documentElement.lang = lang; document.documentElement.style.setProperty('--scale', String(state.settings.textScale)); }, [lang, state.settings.textScale]);
+  useEffect(() => {
+    setMoreOpen(false);
+    window.scrollTo(0, 0);
+    const label = [...PRIMARY, ...SECONDARY].find(([p]) => p === page)?.[1];
+    document.title = label ? `${t(label)} · Relay` : `Relay — ${t('app.tagline')}`;
+    mainRef.current?.focus({ preventScroll: true });
+  }, [page, route.join('/')]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!moreOpen) return;
+    const close = (e: KeyboardEvent) => { if (e.key === 'Escape') setMoreOpen(false); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [moreOpen]);
+
+  const people = state.community.participants;
+  const actingOptions = [
+    { id: COORDINATOR, label: t('acting.coordinator') },
+    ...people.filter((p) => p.id !== COORDINATOR && (state.community.goals.some((g) => g.requesterId === p.id) || state.community.listings.some((l) => l.ownerId === p.id) || state.community.transport.some((v) => v.ownerId === p.id)))
+      .map((p) => ({ id: p.id, label: `${p.name} — ${pkLabel(lang, p.kind)}` })),
+  ];
+
+  let content;
+  switch (page) {
+    case '': content = <Landing />; break;
+    case 'discover': content = <Discover />; break;
+    case 'give': content = <Give />; break;
+    case 'request': content = <RequestPage />; break;
+    case 'plans': content = route[1] ? <PlanPage goalId={route[1]} /> : <Plans />; break;
+    case 'network': content = <Network />; break;
+    case 'community': content = <CommunityPage />; break;
+    case 'simulator': content = <Simulator />; break;
+    case 'scenarios': content = <Scenarios />; break;
+    case 'messages': content = <Messages />; break;
+    case 'org': content = <Org />; break;
+    case 'impact': content = <Impact />; break;
+    case 'settings': content = <Settings />; break;
+    default: content = <div className="empty"><p>{t('c.empty')}</p><a href="#/">{t('nav.home')}</a></div>;
+  }
+
+  return (
+    <LangCtx.Provider value={lang}>
+      <div className={state.settings.reduceMotion ? 'reduce-motion' : ''}>
+        <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>{t('app.skip')}</a>
+        <div className="banner" role="note">{t('app.demoBanner')}</div>
+        {!online && <div className="banner offline" role="status">{t('app.offline')}</div>}
+        <header className="topbar">
+          <div className="topbar-in">
+            <a className="brand" href="#/" aria-label="Relay — home"><Logo />Relay</a>
+            <nav className="mainnav" aria-label={t('nav.main')}>
+              {PRIMARY.map(([p, k]) => <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}>{t(k)}</a>)}
+            </nav>
+            <div className="topbar-tools">
+              <div className="acting">
+                <label htmlFor="acting" className="acting-label" style={{ margin: 0, fontWeight: 500 }}>{t('acting.label')}</label>
+                <select id="acting" value={state.settings.actingAs} title={t('acting.help')} aria-label={t('acting.label')}
+                  onChange={(e) => dispatch({ type: 'settings', patch: { actingAs: e.target.value } })}>
+                  {actingOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                </select>
+              </div>
+              <div className="langtoggle" role="group" aria-label="Language / Idioma">
+                {(['en', 'es'] as Lang[]).map((l) => <button key={l} aria-pressed={lang === l} onClick={() => dispatch({ type: 'settings', patch: { lang: l } })} lang={l}>{l.toUpperCase()}</button>)}
+              </div>
+              <div className="more">
+                <button aria-expanded={moreOpen} aria-haspopup="true" onClick={() => setMoreOpen((x) => !x)} aria-controls="more-menu">{t('nav.more')} ▾</button>
+                {moreOpen && (
+                  <nav id="more-menu" className="more-menu" aria-label={t('nav.more')}>
+                    {[...PRIMARY, ...SECONDARY].map(([p, k]) => <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}>{t(k)}</a>)}
+                  </nav>
+                )}
+              </div>
+            </div>
+          </div>
+        </header>
+        <main id="main" ref={mainRef} tabIndex={-1}>{content}</main>
+        <nav className="bottomnav" aria-label={t('nav.menu')}>
+          {([['discover', 'nav.discover', '⌕'], ['give', 'nav.give', '＋'], ['request', 'nav.request', '✋'], ['plans', 'nav.plans', '☰']] as const).map(([p, k, icon]) => (
+            <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}><span aria-hidden="true" style={{ fontSize: '1.2rem' }}>{icon}</span>{t(k)}</a>
+          ))}
+          <button onClick={() => { setMoreOpen(true); window.scrollTo(0, 0); }} aria-label={t('nav.more')}><span aria-hidden="true" style={{ fontSize: '1.2rem' }}>⋯</span>{t('nav.more')}</button>
+        </nav>
+        <Onboarding />
+        <ToastHost />
+      </div>
+    </LangCtx.Provider>
+  );
+}
+
+function Onboarding() {
+  const { state, dispatch } = useStore();
+  const t = (k: string) => translate(state.settings.lang, k);
+  const done = () => dispatch({ type: 'settings', patch: { onboarded: true } });
+  return (
+    <Dialog open={!state.settings.onboarded} onClose={done} title={t('on.title')}>
+      <ol style={{ paddingLeft: '1.2rem' }}>
+        <li>{t('on.1')}</li><li>{t('on.2')}</li><li>{t('on.3')}</li>
+      </ol>
+      <div className="btn-row">
+        <button className="primary" onClick={done}>{t('on.go')}</button>
+        <button onClick={() => { done(); go('/scenarios'); }}>{t('on.scenarios')}</button>
+      </div>
+    </Dialog>
+  );
+}
+
+export default function App({ initial }: { initial?: AppState }) {
+  return <StoreProvider initial={initial}><Shell /></StoreProvider>;
+}

@@ -1,0 +1,272 @@
+import { useMemo, useState } from 'react';
+import { goalProgress } from '../../engine/analytics';
+import { checkMatch } from '../../engine/compat';
+import { LOCKED_STATES, type Allocation, type AllocationState, type Goal, type Need } from '../../engine/types';
+import { ChainGraph, GraphLegend } from '../ChainGraph';
+import { participant, participantName, Progress, remaining, toast, useQuery, zoneName } from '../common';
+import { graphFor } from '../graphData';
+import { fmtWindow, fnLabel, kindLabel, pkLabel, reasonText, reqLabel, unmetLabel, useT } from '../i18n';
+import { COORDINATOR, handoffCode, uid, useStore } from '../store';
+
+export function Plans() {
+  const { t, lang } = useT();
+  const { state, plan } = useStore();
+  const c = state.community;
+  const me = state.settings.actingAs;
+  const mine = me === COORDINATOR ? c.goals : c.goals.filter((g) => g.requesterId === me);
+  const gp = useMemo(() => new Map(goalProgress(c, plan).map((g) => [g.goalId, g])), [c, plan]);
+  return (
+    <>
+      <div className="page-head">
+        <div><h1>{me === COORDINATOR ? t('plans.allTitle') : t('plans.title')}</h1></div>
+        <a className="btn primary" href="#/request">+ {t('plans.new')}</a>
+      </div>
+      {mine.length === 0 ? <div className="empty"><p>{t('plans.none')}</p><a className="btn primary" href="#/request">{t('plans.new')}</a></div> : (
+        <ul className="list panel">
+          {[...mine].sort((a, b) => (gp.get(a.id)!.coverage - gp.get(b.id)!.coverage)).map((g) => {
+            const p = gp.get(g.id)!;
+            const allocs = plan.allocations.filter((a) => a.goalId === g.id);
+            const locked = allocs.filter((a) => a.state !== 'proposed').reduce((s, a) => s + a.quantity, 0);
+            const owner = participant(c, g.requesterId);
+            return (
+              <li key={g.id}>
+                <div className="row" style={{ alignItems: 'center' }}>
+                  <div className="grow">
+                    <a href={`#/plans/${g.id}`} style={{ fontWeight: 700, fontSize: '1.05rem' }}>{g.title}</a>
+                    <div className="meta"><span>{owner?.name} · {owner ? pkLabel(lang, owner.kind) : ''}</span><span>{zoneName(c, g.zone)}</span>
+                      <span>{t('plans.progress', { a: p.unitsMatched, b: p.unitsNeeded })}</span>{p.essentialMet && <span className="tag brand">✓ {t('plan.complete')}</span>}</div>
+                  </div>
+                </div>
+                <div style={{ marginTop: '.45rem' }}><Progress locked={locked} proposed={p.unitsMatched - locked} total={p.unitsNeeded} label={t('plans.progress', { a: p.unitsMatched, b: p.unitsNeeded })} /></div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
+const NEXT: Partial<Record<AllocationState, AllocationState>> = { reserved: 'confirmed', collected: 'delivered', delivered: 'completed' };
+
+export function PlanPage({ goalId }: { goalId: string }) {
+  const { t, lang } = useT();
+  const { state, plan, dispatch, disrupt } = useStore();
+  const c = state.community;
+  const shareView = useQuery().get('share') === '1';
+  const goal = c.goals.find((g) => g.id === goalId);
+  const allocs = useMemo(() => plan.allocations.filter((a) => a.goalId === goalId), [plan, goalId]);
+  const graph = useMemo(() => graphFor(c, plan, allocs, lang), [c, plan, allocs, lang]);
+  if (!goal) return <div className="empty"><p>{t('plan.notFound')}</p><a href="#/plans">{t('nav.plans')}</a></div>;
+  const me = state.settings.actingAs;
+  const requester = participant(c, goal.requesterId);
+  const isProvider = allocs.some((a) => a.state !== 'proposed' && (c.listings.find((l) => l.id === a.listingId)?.ownerId === me || c.transport.find((v) => v.id === a.transportId)?.ownerId === me));
+  const canSeePrivate = !shareView && (me === goal.requesterId || me === COORDINATOR || isProvider);
+  const met = (n: Need) => allocs.filter((a) => a.needId === n.id).reduce((s, a) => s + a.quantity, 0);
+  const fully = goal.needs.filter((n) => met(n) >= n.quantity).length;
+  const lockedCount = allocs.filter((a) => LOCKED_STATES.includes(a.state)).length;
+  const essentialsMissing = goal.needs.filter((n) => n.essential && met(n) < n.quantity).length;
+  const by = participantName(c, me);
+
+  const sys = (alloc: Allocation, text: string) => dispatch({ type: 'message', message: { id: uid('m'), thread: alloc.id, from: 'relay', at: Date.now(), system: true, text } });
+  const advance = (a: Allocation, to: AllocationState) => {
+    dispatch({ type: 'advance', alloc: a, to, by: me });
+    sys(a, to === 'reserved' ? `reserved|${by}` : to === 'confirmed' ? `confirmed|${handoffCode(a.id)}` : to);
+  };
+  const reserveAll = () => {
+    for (const a of allocs) if (a.state === 'proposed' && a.approved && !plan.atRisk.includes(a.id)) advance(a, 'reserved');
+  };
+  const proposedReady = allocs.filter((a) => a.state === 'proposed' && a.approved).length;
+
+  const steps = nextSteps();
+  return (
+    <>
+      <p><a href="#/plans">← {t('nav.plans')}</a></p>
+      <div className="page-head">
+        <div>
+          <h1>{goal.title}</h1>
+          <div className="meta">
+            {!shareView && <span>{requester?.name}</span>}<span>{requester ? pkLabel(lang, requester.kind) : ''}</span><span>{zoneName(c, goal.zone)}</span>
+            {goal.synthetic && <span className="tag">{t('c.synthetic')}</span>}
+          </div>
+          <p style={{ marginTop: '.5rem' }}>{t('plan.summary', { met: fully, total: goal.needs.length, proposed: allocs.filter((a) => a.state === 'proposed').length, locked: lockedCount })}</p>
+          <p className={essentialsMissing ? 'callout warn' : 'callout'} style={{ display: 'inline-block' }}>{essentialsMissing ? t('plan.incomplete', { n: essentialsMissing }) : t('plan.complete')}</p>
+        </div>
+        <div className="btn-row">
+          {!shareView && <button className="primary" disabled={!proposedReady} onClick={reserveAll}>{t('plan.reserveAll')} ({proposedReady})</button>}
+          <button onClick={() => { const url = `${location.origin}${location.pathname}#/plans/${goal.id}?share=1`; navigator.clipboard?.writeText(url).catch(() => undefined); toast(t('plan.shared')); }}>{t('plan.shareLink')}</button>
+        </div>
+      </div>
+      <ChangePanel />
+      {canSeePrivate && goal.text && <details className="panel" style={{ marginBottom: '1rem' }}><summary>{t('plan.privateText')}</summary><p style={{ marginTop: '.5rem' }} lang={/[ñáéíóú¿]/i.test(goal.text) ? 'es' : undefined}>{goal.text}</p></details>}
+
+      <div className="split">
+        <section aria-labelledby="needs-h">
+          <h2 id="needs-h">{t('plan.needs')}</h2>
+          <ol className="list panel" style={{ paddingLeft: 0 }}>
+            {goal.needs.map((n) => <NeedBlock key={n.id} need={n} goal={goal} />)}
+          </ol>
+        </section>
+        <section aria-labelledby="chain-h">
+          <h2 id="chain-h">{t('plan.chain')}</h2>
+          <ChainGraph nodes={graph.nodes} edges={graph.edges} titles={[t('net.donors'), t('net.drivers'), t('net.recipients')]} />
+          <GraphLegend />
+          <h2 style={{ marginTop: '1.5rem' }}>{t('plan.next')}</h2>
+          <ol className="panel" style={{ paddingLeft: '2rem' }}>{steps.map((s, i) => <li key={i} style={{ margin: '.3rem 0' }}>{s}</li>)}</ol>
+        </section>
+      </div>
+    </>
+  );
+
+  function ChangePanel() {
+    const touches = (id: string) => goal!.needs.some((n) => id.endsWith(`>${n.id}`));
+    const ev = state.events.find((e) => [...e.details.rerouted.map((x) => x.id), ...e.details.added, ...e.details.removed, ...e.details.changed.map((x) => x.id), ...e.details.atRisk, ...e.details.broken].some(touches));
+    if (!ev) return null;
+    const item = (id: string) => { const [lid, nid] = id.split('>'); const l = c.listings.find((x) => x.id === lid); const n = goal!.needs.find((x) => x.id === nid); return `${n?.label ?? ''} (${l?.title ?? lid})`; };
+    const mine = touches;
+    const vname = (id?: string) => c.transport.find((v) => v.id === id)?.name ?? '—';
+    const lines = [
+      ...ev.details.rerouted.filter((x) => mine(x.id)).map((x) => t('plan.changed.rerouted', { item: item(x.id), from: vname(x.from), to: vname(x.to) })),
+      ...ev.details.changed.filter((x) => mine(x.id)).map((x) => t('plan.changed.qty', { item: item(x.id), from: x.from, to: x.to })),
+      ...ev.details.added.filter(mine).map((x) => t('plan.changed.added', { item: item(x) })),
+      ...ev.details.removed.filter(mine).map((x) => t('plan.changed.removed', { item: item(x) })),
+      ...ev.details.atRisk.filter(mine).map((x) => t('plan.changed.atRisk', { item: item(x) })),
+      ...ev.details.broken.filter(mine).map((x) => t('plan.changed.broken', { item: item(x) })),
+    ];
+    return (
+      <section className="callout" aria-labelledby="chg-h" style={{ marginBottom: '1rem' }}>
+        <h2 id="chg-h" style={{ fontSize: '1.1rem' }}>↻ {t('plan.changed')}</h2>
+        <p className="small">{t('plan.changed.why', { label: ev.label })}</p>
+        {lines.length ? <ul style={{ margin: '0 0 .4rem', paddingLeft: '1.1rem' }}>{lines.map((l, i) => <li key={i}>{l}</li>)}</ul> : <p className="small">{t('plan.changed.none')}</p>}
+        <p className="small muted" style={{ margin: 0 }}>{t('plan.changed.units', { a: ev.summary.unitsBefore, b: ev.summary.unitsAfter })}</p>
+      </section>
+    );
+  }
+
+  function nextSteps(): string[] {
+    const out: string[] = [];
+    for (const n of goal!.needs) {
+      for (const a of allocs.filter((x) => x.needId === n.id)) {
+        const l = c.listings.find((x) => x.id === a.listingId);
+        const donor = l ? participantName(c, l.ownerId) : '';
+        const route = a.route === 'volunteer' ? `${c.transport.find((v) => v.id === a.transportId)?.name ?? ''} ${a.window ? fmtWindow(lang, a.window) : ''}` : t(`route.${a.route}`);
+        if (a.state === 'proposed' && a.substitute && !a.approved) out.push(t('plan.step.approve', { label: n.label }));
+        else if (a.state === 'proposed') out.push(t('plan.step.reserve', { label: n.label, name: donor }));
+        else if (a.state === 'reserved') out.push(t('plan.step.confirm', { label: n.label, name: donor }));
+        else if (a.state === 'confirmed') out.push(t('plan.step.collect', { label: n.label, route }));
+        else if (a.state === 'collected') out.push(t('plan.step.deliver', { label: n.label, code: canSeePrivate ? handoffCode(a.id) : '••••••' }));
+      }
+      const u = plan.unmet.find((x) => x.needId === n.id);
+      if (u) out.push(t('plan.step.unmet', { label: n.label, reason: unmetLabel(lang, u.reason) }));
+    }
+    return out.length ? out : [t('plan.complete')];
+  }
+
+  function NeedBlock({ need, goal }: { need: Need; goal: Goal }) {
+    const mine = allocs.filter((a) => a.needId === need.id);
+    const got = met(need);
+    const unmet = plan.unmet.find((u) => u.needId === need.id);
+    const dep = need.dependsOn.map((d) => goal.needs.find((x) => x.id === d)?.label).filter(Boolean);
+    const left = remaining(c, plan);
+    const alternatives = c.listings.filter((l) => l.ownerId !== goal.requesterId && !mine.some((a) => a.listingId === l.id))
+      .map((l) => ({ l, m: checkMatch(c, need, goal, l) })).filter((x) => x.m.eligible).sort((a, b) => b.m.score - a.m.score).slice(0, 4);
+    return (
+      <li>
+        <div className="row" style={{ alignItems: 'baseline' }}>
+          <div className="grow">
+            <h3 style={{ margin: 0 }}>{need.label} <span className="muted" style={{ fontFamily: 'var(--sans)', fontWeight: 400, fontSize: '.92rem' }}>{t('c.of', { a: got, b: need.quantity })}</span></h3>
+            <div className="meta">
+              <span>{fnLabel(lang, need.fn)}</span>{need.kind && <span>{kindLabel(lang, need.kind)}</span>}
+              {Object.entries(need.requires).map(([k, v]) => <span key={k}>{typeof v === 'boolean' ? reqLabel(lang, k) : `${reqLabel(lang, k)}: ${v}`}</span>)}
+              <span>{t(`urg.${need.urgency}`)}</span>{need.essential && <span>{t('c.essential')}</span>}
+            </div>
+            {dep.length > 0 && <p className="small muted" style={{ margin: '.2rem 0 0' }}>{t('plan.dependsOn', { label: dep.join(', ') })}</p>}
+          </div>
+          {got >= need.quantity ? <span className="tag brand">✓</span> : <span className="state unmet">{t('un.missing', { n: need.quantity - got })}</span>}
+        </div>
+        <ul className="list" style={{ marginTop: '.4rem' }}>
+          {mine.map((a) => <AllocRow key={a.id} a={a} need={need} />)}
+        </ul>
+        {unmet && (
+          <div className="callout bad small" style={{ marginTop: '.5rem' }}>
+            <b>{unmetLabel(lang, unmet.reason)}</b> — {t('un.missing', { n: unmet.missing })}.{' '}
+            <a href="#/community">{t('plan.whatHelps')} →</a>
+          </div>
+        )}
+        <details style={{ marginTop: '.4rem' }}>
+          <summary>{t('plan.alternatives')} ({alternatives.length})</summary>
+          {alternatives.length === 0 ? <p className="muted small">{t('plan.noAlternatives')}</p> : (
+            <ul className="reasons" style={{ color: 'var(--ink)' }}>
+              {alternatives.map(({ l, m }) => <li key={l.id}>{l.title} — {participantName(c, l.ownerId)} · {t('c.left', { n: left.get(l.id) ?? 0 })} · {reasonText(lang, m.reasons[0]!)}{m.substitute ? ` · ${t('r.substitute', { kind: kindLabel(lang, l.kind) })}` : ''}</li>)}
+            </ul>
+          )}
+        </details>
+      </li>
+    );
+  }
+
+  function AllocRow({ a, need }: { a: Allocation; need: Need }) {
+    const l = c.listings.find((x) => x.id === a.listingId)!;
+    const [code, setCode] = useState('');
+    const [codeErr, setCodeErr] = useState(false);
+    const g = goal!;
+    const check = checkMatch(c, need, g, l);
+    const v = c.transport.find((x) => x.id === a.transportId);
+    const atRisk = plan.atRisk.includes(a.id);
+    const history = state.history[a.id] ?? [];
+    const isService = a.route === 'none';
+    return (
+      <li>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <div className="grow">
+            <div><b>{a.quantity}× {l.title}</b> {a.substitute && <span className="tag warn">{t('r.substitute', { kind: kindLabel(lang, l.kind) })}</span>}</div>
+            <div className="meta">
+              <span>{t('plan.from', { name: participantName(c, l.ownerId) })}</span>
+              <span>{t(`route.${a.route}`)}{v ? `: ${t('route.driver', { name: v.name, vehicle: t(`veh.${v.vehicle}`) })}` : ''}</span>
+              {a.window && <span>{fmtWindow(lang, a.window)}</span>}
+              <span>{t('c.km', { n: a.distanceKm })}</span>
+            </div>
+            {atRisk && <p className="field-error">{t('plan.atRisk')}</p>}
+          </div>
+          <span className={`state ${a.state}`} title={a.state === 'proposed' ? t('state.proposed.help') : undefined}>{t(`state.${a.state}`)}</span>
+        </div>
+        <details>
+          <summary>{t('c.why')}</summary>
+          <ul className="reasons">{check.reasons.map((r, i) => <li key={i}>{reasonText(lang, r)}</li>)}</ul>
+          {history.length > 0 && <><p className="small" style={{ margin: '.4rem 0 0', fontWeight: 600 }}>{t('plan.history')}</p>
+            <ul className="reasons">{history.map((h, i) => <li key={i}>{t(`state.${h.state}`)} · {participantName(c, h.by)} · {new Date(h.at).toLocaleString(lang)}</li>)}</ul></>}
+        </details>
+        {!shareView && (
+          <div className="btn-row" style={{ marginTop: '.4rem' }}>
+            {a.state === 'proposed' && a.substitute && !a.approved && <>
+              <button className="small-btn primary" onClick={() => dispatch({ type: 'approve', allocId: a.id, by: me })}>{t('act.approve')}</button>
+              <button className="small-btn" onClick={() => dispatch({ type: 'decline', alloc: a, by: me })}>{t('act.decline')}</button>
+            </>}
+            {a.state === 'proposed' && (!a.substitute || a.approved) && <button className="small-btn primary" onClick={() => advance(a, 'reserved')}>{t('act.reserve')}</button>}
+            {a.state === 'reserved' && <button className="small-btn primary" onClick={() => advance(a, NEXT.reserved!)}>{t('act.confirm')}</button>}
+            {a.state === 'confirmed' && <>
+              {canSeePrivate && <span className="small">{t('act.code')}: <span className="code">{handoffCode(a.id)}</span></span>}
+              <button className="small-btn primary" onClick={() => advance(a, isService ? 'completed' : a.route === 'delivery' ? 'collected' : 'collected')}>{isService ? t('act.complete') : t('act.collect')}</button>
+            </>}
+            {a.state === 'collected' && (
+              <form className="btn-row" onSubmit={(e) => { e.preventDefault(); if (code.trim() === handoffCode(a.id)) { setCodeErr(false); advance(a, 'delivered'); } else setCodeErr(true); }}>
+                <label htmlFor={`code-${a.id}`} className="small" style={{ margin: 0 }}>{t('act.codePrompt')}</label>
+                <input id={`code-${a.id}`} inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} style={{ width: '8rem' }} aria-invalid={codeErr} />
+                <button className="small-btn primary" type="submit">{t('act.deliver')}</button>
+                {codeErr && <span className="field-error" role="alert">{t('act.codeWrong')}</span>}
+              </form>
+            )}
+            {a.state === 'delivered' && <button className="small-btn primary" onClick={() => advance(a, 'completed')}>{t('act.complete')}</button>}
+            {(a.state === 'reserved' || a.state === 'confirmed') && <button className="small-btn ghost" onClick={() => { dispatch({ type: 'release', allocId: a.id, by: me }); }}>{t('act.release')}</button>}
+            {v && a.state !== 'completed' && a.state !== 'delivered' && (me === COORDINATOR || me === v.ownerId) && (
+              <button className="small-btn ghost danger" onClick={() => disrupt({ type: 'cancel-transport', transportId: v.id }, t('ev.cancel', { name: v.name }))}>{t('act.driverCancel')}</button>
+            )}
+            {a.state !== 'completed' && (me === COORDINATOR || me === l.ownerId) && (
+              <button className="small-btn ghost danger" onClick={() => disrupt({ type: 'withdraw-listing', listingId: l.id }, t('ev.withdraw', { title: l.title }))}>{t('act.withdraw')}</button>
+            )}
+          </div>
+        )}
+      </li>
+    );
+  }
+}
