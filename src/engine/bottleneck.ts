@@ -110,11 +110,11 @@ function mostMissingAttrs(c: Community, base: PlanResult, kind: string): Record<
   return Object.fromEntries(best.split('&').map((p) => p.split('=')).filter(([, v]) => v).map(([a, v]) => [a!, Number.isNaN(Number(v)) ? v! : Number(v)]));
 }
 
-function mkVol(id: string, zone: string, vehicle: TransportOffer['vehicle'], capacity: number, windows: Window[], maxTrips: number): TransportOffer {
+export function mkVol(id: string, zone: string, vehicle: TransportOffer['vehicle'], capacity: number, windows: Window[], maxTrips: number): TransportOffer {
   return { id, ownerId: 'what-if', name: 'Hypothetical volunteer', vehicle, capacity, zone, rangeKm: 14, windows, maxTrips, status: 'active' };
 }
 
-function mkListing(id: string, zone: string, kind: string, quantity: number, attributes: Record<string, string | number>): Listing {
+export function mkListing(id: string, zone: string, kind: string, quantity: number, attributes: Record<string, string | number>): Listing {
   return {
     id, ownerId: 'what-if', title: `Hypothetical ${KIND_BY_ID[kind]?.label.en ?? kind}`, description: '', kind, attributes, quantity,
     condition: 'good', mode: KIND_BY_ID[kind]!.volume === 0 ? 'service' : 'donate', zone, windows: [...BROAD, { day: 5, start: 9, end: 13 }],
