@@ -108,6 +108,7 @@ const en: Dict = {
   'plan.changed.rerouted': '{item}: driver {from} → {to}', 'plan.changed.added': 'New: {item}', 'plan.changed.removed': 'No longer in this plan: {item}', 'plan.changed.qty': '{item}: {from} → {to}',
   'plan.changed.atRisk': 'Still needs a driver: {item}', 'plan.changed.broken': 'Withdrawn by the donor: {item}', 'plan.changed.units': 'Items matched across the whole community: {a} → {b}', 'plan.changed.none': 'Nothing in this plan had to change.',
   'act.driverCancel': 'Driver can’t make it', 'act.withdraw': 'Donor withdraws item', 'ev.cancel': '{name} cancelled their volunteer trips', 'ev.withdraw': '“{title}” was withdrawn',
+  'sens.id-number': 'ID number', 'sens.phone': 'phone number', 'sens.email': 'email address', 'sens.street-address': 'street address', 'sens.immigration': 'immigration status', 'sens.health': 'health information',
   // network
   'net.title': 'Resource network', 'net.lede': 'Every proposed and agreed transfer in the community: donors on the left, volunteer drivers in the middle, people and groups receiving on the right.',
   'net.filter': 'Show category', 'net.donors': 'Donors', 'net.drivers': 'Drivers', 'net.recipients': 'Receiving', 'net.select': 'Select a node to see its connections.', 'net.direct': 'Direct (pickup, delivery or service)',
@@ -120,6 +121,10 @@ const en: Dict = {
   'com.map': 'Where needs and offers are', 'com.map.supply': 'offers', 'com.map.demand': 'unmet needs', 'com.stale': 'Listings that may be stale', 'com.dups': 'Possible duplicate listings',
   'com.events': 'Recent changes and replans', 'com.noEvents': 'No disruptions yet.', 'com.byZone': 'By area', 'com.recurring': 'Recurring shortages',
   'com.recurring.help': 'Kinds that are short across several requests — the most useful things to donate next.',
+  'bn.vol-weekday.t': 'One more {vehicle} driver, weekday daytime', 'bn.vol-weekday.d': 'A volunteer {vehicle} (capacity {cap}) based in {hub}, Mon–Fri 9–17, up to 4 trips.',
+  'bn.vol-weekend.t': 'One more van driver, Saturday', 'bn.vol-weekend.d': 'A volunteer van (capacity 30) based in {hub}, Saturday 9–17, up to 4 trips.',
+  'bn.supply.t': '{units} more: {kind}{attrs}', 'bn.supply.d': '{units} units dropped off at a hub in {hub}, deliverable within 12 km on weekdays.',
+  'bn.window-sat.t': 'Donors add a Saturday-morning pickup window', 'bn.window-sat.d': 'Every donor listing with only weekday windows also allows Saturday 9–12.',
   // simulator
   'sim.title': 'Allocation lab', 'sim.lede': 'Compare Relay’s fair allocation with simple approaches on the same community. Every number is computed now, in your browser.',
   'sim.method.relay': 'Relay (fair min-cost flow)', 'sim.method.fcfs': 'First come, first served', 'sim.method.nearest': 'Nearest compatible', 'sim.method.manual': 'Manual search (model)',
@@ -263,6 +268,7 @@ const es: Dict = {
   'plan.changed.rerouted': '{item}: conductor {from} → {to}', 'plan.changed.added': 'Nuevo: {item}', 'plan.changed.removed': 'Ya no está en este plan: {item}', 'plan.changed.qty': '{item}: {from} → {to}',
   'plan.changed.atRisk': 'Todavía necesita conductor: {item}', 'plan.changed.broken': 'El donante lo retiró: {item}', 'plan.changed.units': 'Artículos asignados en toda la comunidad: {a} → {b}', 'plan.changed.none': 'Nada de este plan tuvo que cambiar.',
   'act.driverCancel': 'El conductor no puede ir', 'act.withdraw': 'El donante retira el artículo', 'ev.cancel': '{name} canceló sus viajes de voluntariado', 'ev.withdraw': 'Se retiró «{title}»',
+  'sens.id-number': 'número de identificación', 'sens.phone': 'teléfono', 'sens.email': 'correo electrónico', 'sens.street-address': 'dirección', 'sens.immigration': 'estatus migratorio', 'sens.health': 'información de salud',
   'net.title': 'Red de recursos', 'net.lede': 'Todas las transferencias propuestas y acordadas: donantes a la izquierda, conductores voluntarios en el centro y quienes reciben a la derecha.',
   'net.filter': 'Mostrar categoría', 'net.donors': 'Donantes', 'net.drivers': 'Conductores', 'net.recipients': 'Reciben', 'net.select': 'Seleccione un nodo para ver sus conexiones.', 'net.direct': 'Directo (recoger, entregar o servicio)',
   'com.title': 'Panel de la comunidad', 'com.synthetic': 'Todas las cifras se calculan con la comunidad ficticia y las acciones hechas en este navegador.',
@@ -273,6 +279,10 @@ const es: Dict = {
   'com.map': 'Dónde están las necesidades y las ofertas', 'com.map.supply': 'ofertas', 'com.map.demand': 'necesidades sin cubrir', 'com.stale': 'Ofertas posiblemente vencidas', 'com.dups': 'Posibles ofertas duplicadas',
   'com.events': 'Cambios y replanificaciones recientes', 'com.noEvents': 'Todavía no hay interrupciones.', 'com.byZone': 'Por zona', 'com.recurring': 'Faltantes recurrentes',
   'com.recurring.help': 'Tipos de artículos que faltan en varias solicitudes: lo más útil para donar ahora.',
+  'bn.vol-weekday.t': 'Un conductor más con {vehicle}, entre semana de día', 'bn.vol-weekday.d': 'Un voluntario con {vehicle} (capacidad {cap}) en {hub}, lun–vie 9–17, hasta 4 viajes.',
+  'bn.vol-weekend.t': 'Un conductor más con furgoneta, sábado', 'bn.vol-weekend.d': 'Un voluntario con furgoneta (capacidad 30) en {hub}, sábado 9–17, hasta 4 viajes.',
+  'bn.supply.t': '{units} más: {kind}{attrs}', 'bn.supply.d': '{units} unidades entregadas en un punto de {hub}, con entrega hasta 12 km entre semana.',
+  'bn.window-sat.t': 'Los donantes agregan un horario el sábado por la mañana', 'bn.window-sat.d': 'Cada oferta que solo tiene horarios entre semana también permite el sábado de 9 a 12.',
   'sim.title': 'Laboratorio de asignación', 'sim.lede': 'Compare la asignación justa de Relay con métodos simples en la misma comunidad. Cada cifra se calcula ahora, en su navegador.',
   'sim.method.relay': 'Relay (flujo de costo mínimo justo)', 'sim.method.fcfs': 'Por orden de llegada', 'sim.method.nearest': 'El compatible más cercano', 'sim.method.manual': 'Búsqueda manual (modelo)',
   'sim.manual.help': 'Modela a una persona buscando sola: solo el artículo exacto, primero lo más reciente y sin coordinar conductores voluntarios.',
@@ -352,6 +362,14 @@ export function reqLabel(lang: Lang, key: string): string {
   const flag = FUNCTIONS.flatMap((f) => f.flags).find((f) => f.key === key);
   if (flag) return translate(lang, `req.${key}`) !== `req.${key}` ? translate(lang, `req.${key}`) : flag[lang];
   return translate(lang, `req.${key}`);
+}
+
+export function bnText(lang: Lang, iv: { code: string; p: Record<string, string | number> }, part: 't' | 'd'): string {
+  const p: Record<string, string | number> = { ...iv.p };
+  if (typeof p.kind === 'string') p.kind = kindLabel(lang, p.kind);
+  if (typeof p.vehicle === 'string') p.vehicle = translate(lang, `veh.${p.vehicle}`);
+  p.attrs = p.attrs ? ` (${p.attrs})` : '';
+  return translate(lang, `bn.${iv.code}.${part}`, p);
 }
 
 export function reasonText(lang: Lang, r: Reason): string {

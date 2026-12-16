@@ -3,7 +3,7 @@ import { idleSupply, metrics, unmetByFunction } from '../../engine/analytics';
 import { findBottlenecks, type BottleneckResult } from '../../engine/bottleneck';
 import { findDuplicates, findStale } from '../../engine/validate';
 import { Bars, participantName } from '../common';
-import { fnLabel, kindLabel, useT } from '../i18n';
+import { bnText, fnLabel, kindLabel, useT } from '../i18n';
 import { useStore } from '../store';
 
 export function Community() {
@@ -52,8 +52,8 @@ export function Community() {
             {bn.filter((b) => b.unitsGain > 0 || b.goalsCompletedGain > 0).slice(0, 6).map((b) => (
               <li key={b.intervention.id} className="row">
                 <div className="grow">
-                  <b>{b.intervention.title}</b>
-                  <p className="small muted" style={{ margin: 0 }}>{b.intervention.detail}</p>
+                  <b>{bnText(lang, b.intervention, 't')}</b>
+                  <p className="small muted" style={{ margin: 0 }}>{bnText(lang, b.intervention, 'd')}</p>
                   <p className="small" style={{ margin: '.2rem 0 0' }}>{b.requestsHelped.slice(0, 4).map((id) => c.goals.find((g) => g.id === id)?.title).join(' · ')}</p>
                 </div>
                 <div style={{ textAlign: 'right', minWidth: '9rem' }}>

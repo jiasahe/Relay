@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { findBottlenecks } from '../../engine/bottleneck';
 import { KIND_BY_ID } from '../../engine/catalog';
 import { COORDINATOR, useStore } from '../store';
-import { kindLabel, useT } from '../i18n';
+import { bnText, kindLabel, useT } from '../i18n';
 
 /** Typical weight per item, in kg. ASSUMPTIONS for a labelled estimate — not measurements. */
 export const KG_PER_ITEM: Record<string, number> = {
@@ -38,7 +38,7 @@ export function Impact() {
       <section className="section panel">
         <h2>{t('imp.strategic')}</h2>
         <p className="muted small">{t('imp.strategic.help')}</p>
-        <ol>{strategic.map((b) => <li key={b.intervention.id}>{b.intervention.title} — {t('com.bn.helped', { n: b.requestsHelped.length })}, {t('com.bn.units', { n: b.unitsGain })}</li>)}</ol>
+        <ol>{strategic.map((b) => <li key={b.intervention.id}>{bnText(lang, b.intervention, 't')} — {t('com.bn.helped', { n: b.requestsHelped.length })}, {t('com.bn.units', { n: b.unitsGain })}</li>)}</ol>
         <a className="btn primary" href="#/give">{t('nav.give')}</a>
       </section>
       <details className="panel">

@@ -13,6 +13,9 @@ export interface Intervention {
   kind: 'volunteer' | 'supply' | 'window';
   title: string;
   detail: string;
+  /** Machine-readable form of title/detail for translation. */
+  code: 'vol-weekday' | 'vol-weekend' | 'supply' | 'window-sat';
+  p: Record<string, string | number>;
   apply: (c: Community) => Community;
 }
 
@@ -42,14 +45,14 @@ export function candidateInterventions(c: Community, base: PlanResult): Interven
   if (transportish.length) {
     for (const [vehicle, cap] of [['van', 30], ['car', 8]] as const) {
       out.push({
-        id: `vol-weekday-${vehicle}`, kind: 'volunteer',
+        id: `vol-weekday-${vehicle}`, kind: 'volunteer', code: 'vol-weekday', p: { vehicle, cap, hub: hubName },
         title: `One more ${vehicle} driver, weekday daytime`,
         detail: `A volunteer ${vehicle} (capacity ${cap}) based in ${hubName}, Mon–Fri 9–17, up to 4 trips.`,
         apply: (x) => ({ ...x, transport: [...x.transport, mkVol(`what-if-${vehicle}-wd`, hub, vehicle, cap, BROAD, 4)] }),
       });
     }
     out.push({
-      id: 'vol-weekend-van', kind: 'volunteer', title: 'One more van driver, Saturday',
+      id: 'vol-weekend-van', kind: 'volunteer', code: 'vol-weekend', p: { hub: hubName }, title: 'One more van driver, Saturday',
       detail: `A volunteer van (capacity 30) based in ${hubName}, Saturday 9–17, up to 4 trips.`,
       apply: (x) => ({ ...x, transport: [...x.transport, mkVol('what-if-van-sat', hub, 'van', 30, [{ day: 5, start: 9, end: 17 }], 4)] }),
     });
@@ -69,7 +72,7 @@ export function candidateInterventions(c: Community, base: PlanResult): Interven
     // attribute-specific needs (sizes, grades): add the attribute most often missing
     const attrs = mostMissingAttrs(c, base, kind);
     out.push({
-      id: `supply-${kind}`, kind: 'supply', title: `${units} more: ${label}${Object.keys(attrs).length ? ` (${Object.values(attrs).join(', ')})` : ''}`,
+      id: `supply-${kind}`, kind: 'supply', code: 'supply', p: { units, kind, attrs: Object.values(attrs).join(', '), hub: hubName }, title: `${units} more: ${label}${Object.keys(attrs).length ? ` (${Object.values(attrs).join(', ')})` : ''}`,
       detail: `${units} units dropped off at a ${hubName} hub, deliverable within 12 km on weekdays.`,
       apply: (x) => ({ ...x, listings: [...x.listings, mkListing(`what-if-${kind}`, hub, kind, units, attrs)] }),
     });
@@ -78,7 +81,7 @@ export function candidateInterventions(c: Community, base: PlanResult): Interven
   const scheduleBlocked = base.unmet.filter((u) => u.reason === 'schedule-conflict');
   if (scheduleBlocked.length) {
     out.push({
-      id: 'window-saturday', kind: 'window', title: 'Donors add a Saturday-morning pickup window',
+      id: 'window-saturday', kind: 'window', code: 'window-sat', p: {}, title: 'Donors add a Saturday-morning pickup window',
       detail: 'Every donor listing with only weekday windows also allows Saturday 9–12.',
       apply: (x) => ({ ...x, listings: x.listings.map((l) => (l.windows.some((w) => w.day >= 5) ? l : { ...l, windows: [...l.windows, { day: 5, start: 9, end: 12 }] })) }),
     });

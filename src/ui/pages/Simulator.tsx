@@ -11,6 +11,8 @@ const METHODS: Method[] = ['relay', 'fcfs', 'nearest', 'manual'];
 type Key = keyof Metrics;
 // higher is better unless listed here
 const LOWER_BETTER: Key[] = ['goalsWithNothing', 'volunteerTrips', 'volunteerKm', 'unresolvedDependencies', 'ms'];
+// context metrics: shown, but neither "better" nor "worse" on their own (fewer trips can simply mean less help)
+const NEUTRAL: Key[] = ['substitutes', 'volunteerTrips', 'volunteerKm', 'ms'];
 const ROWS: Array<{ key: Key; fmt: (m: Metrics) => string }> = [
   { key: 'unitsMatched', fmt: (m) => `${m.unitsMatched} / ${m.unitsNeeded}` },
   { key: 'needsFullyMet', fmt: (m) => `${m.needsFullyMet} / ${m.needs}` },
@@ -62,7 +64,7 @@ export function Simulator() {
   return (
     <>
       <div className="page-head"><div><h1>{t('sim.title')}</h1><p className="muted">{t('sim.lede')}</p></div></div>
-      <div className="split">
+      <div className="split wr">
         <section className="panel" aria-labelledby="pol-h">
           <h2 id="pol-h">{t('sim.policy')}</h2>
           <div className="btn-row" role="group" aria-label={t('sim.policy')}>
@@ -88,11 +90,11 @@ export function Simulator() {
                 {ROWS.map(({ key, fmt }) => {
                   const b = best(key);
                   const relay = results[0]!.m[key] as number;
-                  const worse = key !== 'ms' && relay !== b;
+                  const worse = !NEUTRAL.includes(key) && relay !== b;
                   return (
                     <tr key={key}>
                       <th scope="row" style={{ textTransform: 'none', letterSpacing: 0, fontSize: '.9rem', color: 'var(--ink)' }}>{t(`m.${key}`)}{worse && <span className="tag bad" style={{ marginLeft: '.4rem' }}>{t('sim.worse')}</span>}</th>
-                      {results.map((x) => <td key={x.method} className="num" style={(x.m[key] as number) === b && key !== 'ms' ? { fontWeight: 700 } : undefined}>{fmt(x.m)}</td>)}
+                      {results.map((x) => <td key={x.method} className="num" style={(x.m[key] as number) === b && !NEUTRAL.includes(key) ? { fontWeight: 700 } : undefined}>{fmt(x.m)}</td>)}
                     </tr>
                   );
                 })}

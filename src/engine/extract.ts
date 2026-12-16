@@ -39,7 +39,8 @@ const SENSITIVE: Array<{ type: SensitiveType; re: RegExp }> = [
   { type: 'id-number', re: /\b\d{3}-\d{2}-\d{4}\b/g },
   { type: 'email', re: /\b[\w.+-]+@[\w-]+\.[\w.]+\b/g },
   { type: 'phone', re: /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/g },
-  { type: 'street-address', re: /\b\d{1,5}\s+(?:[A-Za-zÁÉÍÓÚáéíóúñÑ]+\s){0,3}(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|way|calle|avenida)\b\.?(?:\s*(?:apt|apartment|unit|#)\s*\w+)?/gi },
+  { type: 'street-address', re: /\b\d{1,5}\s+(?:[A-Za-zÁÉÍÓÚáéíóúñÑ]+\s){0,3}(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|way|calle|avenida)\b\.?(?:\s+(?!Apt\b|Apartment\b|Unit\b|Apto\b)[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?(?:\s*(?:apartment|apt|unit|#)\s*\w+)?/gi },
+  { type: 'street-address', re: /\b(?:calle|avenida|av\.|carrera|camino|paseo)\s+(?:[A-Za-zÁÉÍÓÚáéíóúñÑ]+\s?){1,3}(?:#?\s?\d{1,5})?(?:,?\s*(?:apto|apt|depto|int|#)\.?\s*\w+)?/gi },
   { type: 'immigration', re: /\b(?:undocumented|illegal(?:ly)?|green card|visa status|asylum (?:case|seeker)|deport\w*|sin papeles|indocumentad[oa]s?|mi estatus|estatus migratorio)\b/gi },
   { type: 'health', re: /\b(?:diagnos\w+|hiv|cancer|chemo\w*|pregnan\w+|embarazada|diabet\w+|depression|depresion|medication|medicamentos?)\b/gi },
 ];

@@ -54,7 +54,7 @@ export function Messages() {
     <>
       <div className="page-head"><div><h1>{t('msg.title')}</h1><p className="muted">{t('msg.local')}</p></div></div>
       {visible.length === 0 ? <div className="empty"><p>{t('msg.none')}</p><a className="btn" href="#/plans">{t('nav.plans')}</a></div> : (
-        <div className="split" style={{ gridTemplateColumns: 'minmax(0, .8fr) minmax(0, 1.4fr)' }}>
+        <div className="split wl">
           <ul className="list panel" aria-label={t('msg.title')}>
             {visible.map((id) => <li key={id}><button className={open === id ? 'primary small-btn' : 'ghost small-btn'} style={{ width: '100%', justifyContent: 'flex-start', textAlign: 'left' }} aria-current={open === id} onClick={() => setOpen(id)}>{title(id)}</button></li>)}
           </ul>

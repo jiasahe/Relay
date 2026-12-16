@@ -32,7 +32,8 @@ export function RequestPage() {
     setEx(e);
     setNeeds(e.needs.map((n) => ({ key: uid('dn'), fn: n.fn, kind: n.kind ?? '', label: n.label, quantity: n.quantity, urgency: n.urgency, essential: true, acceptSubstitutes: true, requires: n.requires, dependsOn: '', confidence: n.confidence })));
     if (e.canPickUp !== null) setCanPickUp(e.canPickUp);
-    setTitle((e.cleanText.split(/[.!?\n]/)[0] ?? '').slice(0, 80));
+    // a neutral default title built from the needs (never from the person's own words, which may be private)
+    setTitle(e.needs.map((n) => `${n.quantity > 1 ? `${n.quantity}× ` : ''}${n.label}`).join(', ').slice(0, 80));
     setTimeout(() => document.getElementById('review')?.focus(), 0);
   };
   const upd = (key: string, patch: Partial<DraftNeed>) => setNeeds((xs) => xs.map((n) => (n.key === key ? { ...n, ...patch } : n)));
@@ -75,7 +76,7 @@ export function RequestPage() {
           <h2 id="review" tabIndex={-1}>{t('req.review')}</h2>
           <p className="muted">{t('req.review.help')}</p>
           {ex && <p className="small muted">{t('req.extractor', { name: ex.extractor })}</p>}
-          {ex && ex.removed.length > 0 && <p className="callout warn" role="status">{t('req.removed', { types: [...new Set(ex.removed.map((r) => r.type))].join(', ') })}</p>}
+          {ex && ex.removed.length > 0 && <p className="callout warn" role="status">{t('req.removed', { types: [...new Set(ex.removed.map((r) => t(`sens.${r.type}`)))].join(', ') })}</p>}
           {ex && ex.questions.length > 0 && <div className="callout plain"><b>{t('req.questions')}</b><ul style={{ margin: '.3rem 0 0', paddingLeft: '1.1rem' }}>{ex.questions.map((q) => <li key={q}>{q}</li>)}</ul></div>}
           {errors.length > 0 && <div id="req-errors" tabIndex={-1} className="callout bad" role="alert"><ul style={{ margin: 0, paddingLeft: '1rem' }}>{errors.map((e, i) => <li key={i}>{e.message}</li>)}</ul></div>}
           <div className="panel">
