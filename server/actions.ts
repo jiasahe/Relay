@@ -394,9 +394,11 @@ export function applyLive(ctx: Ctx, actingAs: string, a: LiveAction, deps: { fin
       const org = c.participants.find((x) => x.id === a.orgId);
       if (!org || org.kind === 'individual' || org.kind === 'family') throw bad('not-an-organization');
       const p = a.profile;
+      if (!p || typeof p !== 'object') throw bad('profile-invalid');
       const money = (v: unknown) => int(Math.round(Number(v) || 0), 0, 10_000_000, 'amount');
       if (!Array.isArray(p.sites) || p.sites.length > 20) throw bad('sites');
       const sites = p.sites.map((x, i) => {
+        if (!x || typeof x !== 'object') throw bad('sites');
         const zone = str(x.zone, 40, 'zone', 1);
         if (!c.zones.some((z) => z.id === zone)) throw bad('zone-missing');
         return { id: /^[a-z0-9-]{1,40}$/.test(String(x.id)) ? String(x.id) : `site-${i + 1}`, name: str(x.name, 60, 'site-name', 2), zone };
@@ -410,9 +412,11 @@ export function applyLive(ctx: Ctx, actingAs: string, a: LiveAction, deps: { fin
     case 'set-policy': {
       if (!isCoord(ctx, actingAs)) throw forbidden('coordinators-only');
       const p = a.policy;
+      if (!p || typeof p !== 'object') throw bad('policy-invalid');
       const num = (v: unknown, lo: number, hi: number) => Math.max(lo, Math.min(hi, Number(v) || 0));
       const policy = {
-        ...s.settings.policy, ...p, id: str(p.id, 30, 'policy-id', 1),
+        // only known fields are taken from the request; anything else is ignored
+        ...s.settings.policy, id: str(p.id, 30, 'policy-id', 1),
         urgencyWeight: (Array.isArray(p.urgencyWeight) ? p.urgencyWeight : s.settings.policy.urgencyWeight).slice(0, 4).map((x) => num(x, 0, 100)) as AppState['settings']['policy']['urgencyWeight'],
         qualityWeight: num(p.qualityWeight, 0, 100), coverageBonus: num(p.coverageBonus, 0, 100), essentialBonus: num(p.essentialBonus, 0, 100),
         distanceCost: num(p.distanceCost, 0, 10), volunteerCost: num(p.volunteerCost, 0, 50), stabilityBonus: num(p.stabilityBonus, 0, 50),

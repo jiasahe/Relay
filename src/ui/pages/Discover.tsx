@@ -4,7 +4,7 @@ import { CATEGORIES, FN_BY_ID, KIND_BY_ID } from '../../engine/catalog';
 import { checkMatch, jaccard, tokens, zoneDistance } from '../../engine/compat';
 import { goalProgress } from '../../engine/analytics';
 import type { Goal, Listing } from '../../engine/types';
-import { Dialog, participant, participantName, Progress, remaining, toast, useQuery, zoneName } from '../common';
+import { Dialog, displayName, participant, participantName, Progress, remaining, toast, useQuery, zoneName } from '../common';
 import { catLabel, fmtWindows, fnLabel, kindLabel, pkLabel, reasonText, useT } from '../i18n';
 import { uid, useStore } from '../store';
 
@@ -109,7 +109,7 @@ export function Discover() {
                     <span>{t('c.left', { n: left.get(l.id) ?? 0 })} / {l.quantity}</span>
                     <span>{zoneName(c, l.zone)}</span>
                     <span>{t(`cond.${l.condition}`)}</span>
-                    <span>{owner?.name}{owner?.verified ? ' ✓' : ''}</span>
+                    <span>{owner ? displayName(owner.name) : ""}{owner?.verified ? ' ✓' : ''}</span>
                   </div>
                   <div className="btn-row" style={{ marginTop: '.3rem', gap: '.3rem' }}>
                     {l.mode === 'lend' && <span className="tag">{t('c.lending', { n: l.lendDays ?? 0 })}</span>}
@@ -172,7 +172,7 @@ function ListingDialog({ listing, onClose, onReport }: { listing: Listing | null
         <dt>{t('c.condition')}</dt><dd>{t(`cond.${listing.condition}`)}</dd>
         <dt>{t('c.area')}</dt><dd>{zoneName(c, listing.zone)}</dd>
         <dt>{t('c.when')}</dt><dd>{fmtWindows(lang, listing.windows)}</dd>
-        <dt>{t('c.who')}</dt><dd>{owner?.name} · {owner ? pkLabel(lang, owner.kind) : ''} · {owner?.verified ? t('c.verified') : t('c.unverified')}</dd>
+        <dt>{t('c.who')}</dt><dd>{owner ? displayName(owner.name) : ""} · {owner ? pkLabel(lang, owner.kind) : ''} · {owner?.verified ? t('c.verified') : t('c.unverified')}</dd>
         {listing.canDeliver && <><dt>{t('c.delivers')}</dt><dd>{t('c.km', { n: listing.deliveryRangeKm })}</dd></>}
       </dl>
       <h3 style={{ marginTop: '1rem' }}>{t('disc.goingTo')}</h3>

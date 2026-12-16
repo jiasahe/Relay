@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 import { Fragment, useEffect, useState } from 'react';
-import { participant, zoneName } from '../common';
+import { displayName, participant, zoneName } from '../common';
 import { kindLabel, pkLabel, useT } from '../i18n';
 import { COORDINATOR, partiesOf, useStore } from '../store';
 
@@ -25,7 +25,7 @@ export function Passport({ id }: { id: string }) {
     const p = participant(c, pid);
     if (!p) return t('pp.someone');
     if (HOUSEHOLD.has(p.kind) && pid !== me && me !== COORDINATOR && !allocParties.includes(me)) return t('pp.household', { zone: zoneName(c, p.zone) });
-    return p.name;
+    return displayName(p.name);
   };
   const handoffs = [...state.locked, ...plan.allocations.filter((a) => a.state === 'proposed')].filter((a, i, arr) => a.listingId === id && arr.findIndex((b) => b.id === a.id) === i);
   const d = l.details ?? {};

@@ -1,5 +1,5 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Dialog, go, Logo, ToastHost, useRoute } from './common';
+import { Dialog, go, Logo, setNameLang, ToastHost, useRoute } from './common';
 import { LangCtx, translate, type Lang } from './i18n';
 import { AccountSwitcher } from './AccountSwitcher';
 import { AuthPage, ModeSwitch } from './Account';
@@ -99,7 +99,7 @@ function Shell() {
   }
 
   return (
-    <LangCtx.Provider value={lang}>
+    <LangCtx.Provider value={(setNameLang(lang), lang)}>
       <div className={state.settings.reduceMotion ? 'reduce-motion' : ''}>
         <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>{t('app.skip')}</a>
         <div className={`banner ${mode}`} role="note">{mode === 'demo' ? t('app.demoBanner') : t('mode.banner.live')} <ModeSwitch /></div>

@@ -77,6 +77,12 @@ describe('accounts and sessions', () => {
     for (let i = 0; i < 12; i++) last = (await x.req('POST', '/api/auth/login', { email: 'carol@example.test', password: 'nope nope nope' })).status;
     expect(last).toBe(429);
   });
+  it('a forged X-Forwarded-For header does not get around the login limit', async () => {
+    const x = new Client('X2');
+    let last = 0;
+    for (let i = 0; i < 12; i++) last = (await x.req('POST', '/api/auth/login', { email: 'bob@example.test', password: 'nope nope nope' }, { 'x-forwarded-for': `203.0.113.${i}` })).status;
+    expect(last).toBe(429);
+  });
 });
 
 describe('two people in one exchange', () => {
@@ -121,6 +127,14 @@ describe('two people in one exchange', () => {
     const D = (await dora.signup('dora@example.test')).data.me.participantId;
     expect(D).toBeTruthy();
     expect((await dora.state()).data.state.community.goals.find((x: Goal) => x.id === goalId).text).toBe('');
+    // the person asking for help is not named to outsiders in the data itself, only to themselves and coordinators
+    const nameFor = async (cl: Client) => (await cl.state()).data.state.community.participants.find((p: { id: string }) => p.id === B).name;
+    expect(await nameFor(bob)).toBe('Bob');
+    expect(await nameFor(alice)).toBe('Bob');
+    const outsider = await nameFor(dora);
+    expect(outsider).not.toContain('Bob');
+    expect(outsider).toMatch(/^(Household|Neighbour) [0-9A-F]{4}$/);
+    expect(await nameFor(carol)).toBe(outsider); // stable: the same label for everyone
   });
   it('two simultaneous reservations of the same match: exactly one succeeds', async () => {
     const [r1, r2] = await Promise.all([
@@ -222,6 +236,18 @@ describe('organisations, moderation and administration', () => {
     expect((await carol.act(org, { type: 'set-business', orgId: org, profile: { ...profile, disposalCentsPerUnit: 12.7 } })).status).toBe(200);
     expect((await carol.state()).data.state.business[org].disposalCentsPerUnit).toBe(13); // integer cents
     expect((await alice.state()).data.state.business[org]).toBeUndefined(); // not even the coordinator
+    // malformed input is a clean 400, never a server error
+    expect((await carol.act(org, { type: 'set-business', orgId: org, profile: null })).status).toBe(400);
+    expect((await carol.act(org, { type: 'set-business', orgId: org, profile: { ...profile, sites: [null] } })).status).toBe(400);
+  });
+  it('the planning policy accepts only known fields', async () => {
+    const before = (await alice.state()).data.state.policy;
+    expect((await alice.act('corps', { type: 'set-policy', policy: null })).status).toBe(400);
+    expect((await alice.act('corps', { type: 'set-policy', policy: { ...before, id: 'custom', junk: 'x'.repeat(5000), coverageBonus: 1e9 } })).status).toBe(200);
+    const after = (await alice.state()).data.state.policy;
+    expect(after.junk).toBeUndefined();
+    expect(after.coverageBonus).toBe(100);
+    expect((await alice.act('corps', { type: 'set-policy', policy: before })).status).toBe(200);
   });
   it('reports are moderated by coordinators only', async () => {
     const target = (await alice.act(A, { type: 'add-listing', listing: listing(A) })).data.result[0];

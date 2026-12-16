@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Allocation, AllocationState, Community, Participant, PlanResult } from '../engine/types';
-import { stateLabel, useT } from './i18n';
+import { stateLabel, translate, useT, type Lang } from './i18n';
 
 // ---------- routing (hash based: works offline and from any static host) ----------
 function subscribe(cb: () => void) { window.addEventListener('hashchange', cb); return () => window.removeEventListener('hashchange', cb); }
@@ -91,8 +91,16 @@ export function Progress({ locked, proposed, total, label }: { locked: number; p
 // ---------- selectors ----------
 export function byId<T extends { id: string }>(xs: T[]): Map<string, T> { return new Map(xs.map((x) => [x.id, x])); }
 
+/** The live server replaces names the viewer may not see with "Household 3F2A" / "Neighbour 3F2A"; show those in the reader's language. */
+let nameLang: Lang = 'en';
+export function setNameLang(l: Lang) { nameLang = l; }
+export function displayName(name: string): string {
+  const m = /^(Household|Neighbour) ([0-9A-F]{4})$/.exec(name);
+  return m ? translate(nameLang, m[1] === 'Household' ? 'anon.household' : 'anon.neighbour', { tag: m[2]! }) : name;
+}
 export function participantName(c: Community, id: string): string {
-  return c.participants.find((p) => p.id === id)?.name ?? id;
+  const n = c.participants.find((p) => p.id === id)?.name;
+  return n === undefined ? id : displayName(n);
 }
 export function participant(c: Community, id: string): Participant | undefined {
   return c.participants.find((p) => p.id === id);

@@ -13,7 +13,7 @@ import { createSession, deleteSession, hashPassword, RateLimiter, sha256, token,
 import { applyLive, assertConsistent, HttpError, identitiesOf, newHandoffCode, type LiveAction } from './actions';
 import { extractRemote } from './extract-proxy';
 
-export interface Config { dbPath: string; staticDir?: string; adminEmails?: string[]; zones?: Zone[]; secureCookies?: boolean; communityName?: string }
+export interface Config { dbPath: string; staticDir?: string; adminEmails?: string[]; zones?: Zone[]; secureCookies?: boolean; communityName?: string; /** Trust X-Forwarded-For (only behind your own reverse proxy). */ trustProxy?: boolean }
 
 export class Relay {
   db: DB;
@@ -23,6 +23,8 @@ export class Relay {
   version = Date.now();
   private clients = new Set<ServerResponse>();
   private loginLimiter = new RateLimiter(10, 15 * 60_000);
+  /** Per account, whatever the address: stops password guessing spread over many IPs. */
+  private accountLimiter = new RateLimiter(30, 15 * 60_000);
   private signupLimiter = new RateLimiter(20, 60 * 60_000);
   private actionLimiter = new RateLimiter(240, 60_000);
 
@@ -54,6 +56,17 @@ export class Relay {
     const ids = identitiesOf(s, user);
     const coord = ids.has(COORDINATOR);
     const agreed = new Set(s.locked.flatMap((a) => partiesOf(s.community, a).map((p) => `${a.goalId}|${p}`)));
+    // People (households and individuals who ask for help) are named only to themselves, coordinators and the
+    // people they have an agreed handoff with. Everyone else gets a stable pseudonym. This is enforced here, in
+    // the data, not just hidden by the pages.
+    const requesters = new Set(s.community.goals.map((g) => g.requesterId));
+    const partners = new Set<string>();
+    for (const a of s.locked) { const ps = partiesOf(s.community, a); if (ps.some((p) => ids.has(p))) ps.forEach((p) => partners.add(p)); }
+    const participants = s.community.participants.map((p) => {
+      const personal = p.kind === 'family' || (p.kind === 'individual' && requesters.has(p.id));
+      if (!personal || coord || ids.has(p.id) || partners.has(p.id)) return p;
+      return { ...p, name: pseudonym(p) };
+    });
     const goals = s.community.goals.map((g) => {
       const canSee = coord || ids.has(g.requesterId) || [...ids.keys()].some((i) => agreed.has(`${g.id}|${i}`));
       return canSee ? g : { ...g, text: '' };
@@ -69,7 +82,7 @@ export class Relay {
     for (const r of this.db.prepare('SELECT alloc_id, code FROM handoff_codes').all() as Array<{ alloc_id: string; code: string }>) if (myGoalAllocs.has(r.alloc_id)) codes[r.alloc_id] = r.code;
     const state: Omit<AppState, 'settings'> & { policy: AppState['settings']['policy'] } = {
       version: 2, now: Date.now(), policy: s.settings.policy,
-      community: { ...s.community, goals, listings },
+      community: { ...s.community, participants, goals, listings },
       locked: s.locked, approvals: s.approvals, history: s.history, events: s.events.slice(0, 50),
       messages: s.messages.filter((m) => threadOk(m.thread)),
       reports: coord ? s.reports : s.reports.filter((r) => ids.has(r.by)),
@@ -102,7 +115,8 @@ export class Relay {
   }
 
   private async api(req: IncomingMessage, res: ServerResponse, url: URL) {
-    const ip = (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.socket.remoteAddress || '?';
+    // X-Forwarded-For is set by the client unless a proxy we control overwrites it: trust it only when told to
+    const ip = (this.cfg.trustProxy ? (req.headers['x-forwarded-for'] as string | undefined)?.split(',').pop()?.trim() : undefined) || req.socket.remoteAddress || '?';
     const cookieTok = parseCookies(req.headers.cookie).relay_sid;
     const user = userForSession(this.db, cookieTok);
     const method = req.method ?? 'GET';
@@ -146,7 +160,7 @@ export class Relay {
     if (route === 'POST /api/auth/login') {
       const b = await body(req);
       const email = String(b.email ?? '').trim().toLowerCase();
-      if (!this.loginLimiter.allow(`${ip}|${email}`)) throw new HttpError(429, 'too-many-attempts');
+      if (!this.loginLimiter.allow(`${ip}|${email}`) || !this.accountLimiter.allow(email)) throw new HttpError(429, 'too-many-attempts');
       const row = this.db.prepare('SELECT pw, id FROM users WHERE email = ?').get(email) as { pw: string; id: string } | undefined;
       // same work whether or not the account exists
       const ok = row ? verifyPassword(String(b.password ?? ''), row.pw) : (verifyPassword('x', hashPassword('y')), false);
@@ -297,3 +311,9 @@ function body(req: IncomingMessage, limit = 200_000): Promise<Record<string, unk
 }
 
 export { LOCKED_STATES };
+
+/** A stable, meaningless label (e.g. "Household 3F2A") for someone whose name the viewer may not see. */
+function pseudonym(p: { id: string; kind: string }): string {
+  const tag = sha256(`relay-pseudonym|${p.id}`).slice(0, 4).toUpperCase();
+  return `${p.kind === 'family' ? 'Household' : 'Neighbour'} ${tag}`;
+}
