@@ -138,6 +138,17 @@ export const KINDS: KindDef[] = [
 export const KIND_BY_ID: Record<string, KindDef> = Object.fromEntries(KINDS.map((k) => [k.id, k]));
 export const FN_BY_ID: Record<string, FunctionDef> = Object.fromEntries(FUNCTIONS.map((f) => [f.id, f]));
 
+/**
+ * The kind definition for a listing. Custom items (outside the catalog) get a synthetic definition from the
+ * function the donor chose: they can match needs for that function, as a substitute when a specific kind was asked for.
+ */
+export function kindOf(listing: { kind: string; custom?: { label: string; fn: string; bulky: boolean } }): KindDef | undefined {
+  const k = KIND_BY_ID[listing.kind];
+  if (k) return k;
+  if (!listing.custom || !FN_BY_ID[listing.custom.fn]) return undefined;
+  return { id: listing.kind, fn: listing.custom.fn, label: { en: listing.custom.label, es: listing.custom.label }, props: {}, volume: listing.custom.bulky ? 12 : 2, matchAttrs: [], substituteFit: 0.7, keywords: [] };
+}
+
 export function kindsForFunction(fn: string): KindDef[] {
   return KINDS.filter((k) => k.fn === fn);
 }

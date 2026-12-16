@@ -94,6 +94,24 @@ export function partiesOf(c: Community, a: Pick<Allocation, 'listingId' | 'goalI
   return [...new Set([g?.requesterId, l?.ownerId, v?.ownerId].filter((x): x is string => !!x))];
 }
 
+/** Who may move an allocation to a given state. Used by the server (enforced) and the UI (which buttons to show). */
+export function stepAllowed(c: Community, a: Allocation, to: AllocationState, actingAs: string, isCoordinator: boolean): boolean {
+  const g = c.goals.find((x) => x.id === a.goalId);
+  const l = c.listings.find((x) => x.id === a.listingId);
+  const v = a.transportId ? c.transport.find((x) => x.id === a.transportId) : undefined;
+  if (!g || !l) return false;
+  if (isCoordinator) return true;
+  const isRequester = actingAs === g.requesterId, isDonor = actingAs === l.ownerId, isDriver = !!v && actingAs === v.ownerId;
+  switch (to) {
+    case 'reserved': return isRequester;
+    case 'confirmed': return isDonor;
+    case 'collected': return isDriver || isDonor || (a.route === 'pickup' && isRequester);
+    case 'delivered': return isDriver || isDonor || (a.route === 'pickup' && isRequester);
+    case 'completed': return isRequester || (a.route === 'none' && isDonor);
+    default: return false;
+  }
+}
+
 const notice = (to: string, code: string, p: Notice['p'], at: number, link?: string): Notice => ({ id: uid('n'), to, at, code, p, link });
 
 export function reducer(s: AppState, a: Action): AppState {
@@ -124,7 +142,9 @@ export function reducer(s: AppState, a: Action): AppState {
       const locked = existing ? s.locked.map((x) => (x.id === a.alloc.id ? { ...x, state: a.to } : x)) : [...s.locked, { ...a.alloc, approved: true, state: a.to }];
       const at = Date.now();
       const notices = partiesOf(s.community, a.alloc).filter((p) => p !== a.by).map((p) => notice(p, `state.${a.to}`, { listing: a.alloc.listingId, goal: a.alloc.goalId }, at, `/plans/${a.alloc.goalId}`));
-      return { ...s, locked, history: push(s.history, a.alloc.id, { state: a.to, at, by: a.by }), notices: [...s.notices, ...notices] };
+      // a system line in the exchange's thread (never contains the handoff code)
+      const sys: Message = { id: uid('m'), thread: a.alloc.id, from: 'relay', at, system: true, text: `${a.to}|${a.by}` };
+      return { ...s, locked, history: push(s.history, a.alloc.id, { state: a.to, at, by: a.by }), notices: [...s.notices, ...notices], messages: [...s.messages, sys] };
     }
     case 'release': {
       const al = s.locked.find((x) => x.id === a.allocId);

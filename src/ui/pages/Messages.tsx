@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { participantName } from '../common';
 import { kindLabel, useT } from '../i18n';
-import { COORDINATOR, handoffCode, uid, useStore, type Message } from '../store';
+import { COORDINATOR, uid, useStore, type Message } from '../store';
 
 /** Renders system messages (stored as codes) in the reader's language. */
 export function useMessageText() {
@@ -12,8 +12,8 @@ export function useMessageText() {
     const [code, a = '', b = ''] = m.text.split('|');
     const vname = (id: string) => state.community.transport.find((v) => v.id === id)?.name ?? (id || '—');
     switch (code) {
-      case 'reserved': return t('msg.sys.reserved', { by: a });
-      case 'confirmed': return t('msg.sys.confirmed', { code: a || handoffCode(m.thread) });
+      case 'reserved': return t('msg.sys.reserved', { by: participantName(state.community, a) || a });
+      case 'confirmed': return t('msg.sys.confirmed');
       case 'collected': return t('msg.sys.collected');
       case 'delivered': return t('msg.sys.delivered');
       case 'completed': return t('msg.sys.completed');

@@ -2,6 +2,8 @@
 import { createContext, useContext } from 'react';
 import { CATEGORIES, FN_BY_ID, FUNCTIONS, KIND_BY_ID } from '../engine/catalog';
 import type { Reason } from '../engine/compat';
+import { GIVE_EN, GIVE_ES, REQ_EN, REQ_ES } from './i18n-give';
+import { LIVE_EN, LIVE_ES } from './i18n-live';
 import type { AllocationState, ParticipantKind, UnmetReason, Window } from '../engine/types';
 
 export type Lang = 'en' | 'es';
@@ -148,7 +150,7 @@ const en: Dict = {
   'sc.F': 'One missing resource would unlock several requests', 'sc.F.d': 'The bottleneck finder tests possible additions with the real engine and ranks them by how much help they unlock.',
   // messages
   'msg.title': 'Messages', 'msg.none': 'No conversations yet. A conversation starts when an item is reserved.', 'msg.ph': 'Write a message…', 'msg.send': 'Send', 'msg.local': 'Messages are stored on this device for the demo. No SMS or email is sent.',
-  'msg.sys.reserved': 'Reserved by {by}.', 'msg.sys.confirmed': 'The donor confirmed. Handoff code: {code}', 'msg.sys.collected': 'Picked up.', 'msg.sys.delivered': 'Delivered — code checked.', 'msg.sys.completed': 'Marked complete.',
+  'msg.sys.reserved': 'Reserved by {by}.', 'msg.sys.confirmed': 'The donor confirmed. The recipient will show a one-time code at handoff.', 'msg.sys.collected': 'Picked up.', 'msg.sys.delivered': 'Delivered — code checked.', 'msg.sys.completed': 'Marked complete.',
   'msg.sys.transport': 'The driver changed: {from} → {to}.', 'msg.sys.withdrawn': 'This item was withdrawn by the donor. Relay is looking for a replacement.', 'msg.thread': '{item} → {who}',
   // org
   'org.title': 'Organization', 'org.notOrg': 'You are viewing as an individual. Switch to an organization account to manage members, inventory and reports.',
@@ -303,7 +305,7 @@ const es: Dict = {
   'sc.E': 'Un voluntario cancela y el plan se rehace', 'sc.E.d': 'Se confirma el plan de la familia y luego su conductor cancela. Relay respeta cada acuerdo y busca otro conductor.',
   'sc.F': 'Un recurso que falta desbloquearía varias solicitudes', 'sc.F.d': 'El buscador de cuellos de botella prueba posibles adiciones con el motor real y las ordena según cuánta ayuda desbloquean.',
   'msg.title': 'Mensajes', 'msg.none': 'Todavía no hay conversaciones. Una conversación empieza cuando se reserva un artículo.', 'msg.ph': 'Escriba un mensaje…', 'msg.send': 'Enviar', 'msg.local': 'Los mensajes se guardan en este dispositivo para la demostración. No se envían SMS ni correos.',
-  'msg.sys.reserved': 'Reservado por {by}.', 'msg.sys.confirmed': 'El donante confirmó. Código de entrega: {code}', 'msg.sys.collected': 'Recogido.', 'msg.sys.delivered': 'Entregado: código verificado.', 'msg.sys.completed': 'Marcado como completado.',
+  'msg.sys.reserved': 'Reservado por {by}.', 'msg.sys.confirmed': 'El donante confirmó. Quien recibe mostrará un código de un solo uso en la entrega.', 'msg.sys.collected': 'Recogido.', 'msg.sys.delivered': 'Entregado: código verificado.', 'msg.sys.completed': 'Marcado como completado.',
   'msg.sys.transport': 'Cambió el conductor: {from} → {to}.', 'msg.sys.withdrawn': 'El donante retiró este artículo. Relay está buscando un reemplazo.', 'msg.thread': '{item} → {who}',
   'org.title': 'Organización', 'org.notOrg': 'Está viendo como persona. Cambie a una cuenta de organización para gestionar miembros, inventario e informes.',
   'org.profile': 'Perfil', 'org.members': 'Miembros y permisos', 'org.addMember': 'Agregar miembro', 'org.role.admin': 'Administración', 'org.role.editor': 'Edición', 'org.role.viewer': 'Lectura', 'org.memberName': 'Nombre',
@@ -327,7 +329,7 @@ const es: Dict = {
   'pk.library': 'Biblioteca', 'pk.community-center': 'Centro comunitario', 'pk.food-pantry': 'Banco de alimentos', 'pk.shelter': 'Albergue', 'pk.volunteer-org': 'Organización de voluntarios', 'pk.public-service': 'Servicio público',
 };
 
-export const DICTS: Record<Lang, Dict> = { en, es };
+export const DICTS: Record<Lang, Dict> = { en: { ...en, ...LIVE_EN, ...GIVE_EN, ...REQ_EN }, es: { ...es, ...LIVE_ES, ...GIVE_ES, ...REQ_ES } };
 
 export function translate(lang: Lang, key: string, p?: Record<string, string | number>): string {
   let s = DICTS[lang][key] ?? DICTS.en[key] ?? key;

@@ -1,5 +1,5 @@
 /** Validation, safety screening, duplicate and stale-listing detection. */
-import { KIND_BY_ID, PROHIBITED_TERMS } from './catalog';
+import { kindOf, PROHIBITED_TERMS } from './catalog';
 import { jaccard, tokens } from './compat';
 import { redact } from './extract';
 import type { Goal, Listing, PlanResult } from './types';
@@ -9,7 +9,7 @@ export interface Issue { field: string; code: string; message: string }
 export function validateListing(l: Partial<Listing>): { errors: Issue[]; warnings: Issue[] } {
   const errors: Issue[] = [];
   const warnings: Issue[] = [];
-  const k = l.kind ? KIND_BY_ID[l.kind] : undefined;
+  const k = l.kind ? kindOf({ kind: l.kind, custom: l.custom }) : undefined;
   if (!l.title || l.title.trim().length < 3) errors.push({ field: 'title', code: 'title-short', message: 'Add a short title (3+ characters).' });
   if (!k) errors.push({ field: 'kind', code: 'kind-missing', message: 'Choose what kind of item or service this is.' });
   if (!Number.isInteger(l.quantity) || (l.quantity ?? 0) < 1 || (l.quantity ?? 0) > 10000) errors.push({ field: 'quantity', code: 'quantity-range', message: 'Quantity must be a whole number from 1 to 10,000.' });

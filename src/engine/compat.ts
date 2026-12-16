@@ -5,7 +5,7 @@
  * loan vs. keep, safety restrictions, schedule, reachability). SOFT preferences only rank
  * eligible options. Text similarity can never make an ineligible resource eligible.
  */
-import { KIND_BY_ID, needsTransport } from './catalog';
+import { kindOf } from './catalog';
 import type { Community, Goal, Listing, Need, Participant, TransportOffer, Window, Zone } from './types';
 
 export function zoneDistance(zones: Zone[], a: string, b: string): number {
@@ -77,7 +77,7 @@ export function jaccard(a: Set<string>, b: Set<string>): number {
 
 /** Effective property value of a listing (lending turns `permanent` off). */
 function prop(listing: Listing, key: string): boolean | string | number | undefined {
-  const k = KIND_BY_ID[listing.kind];
+  const k = kindOf(listing);
   if (key === 'permanent') return listing.mode !== 'lend' && !!k?.props.permanent;
   if (k && key in k.props) return k.props[key];
   return listing.attributes[key];
@@ -98,7 +98,7 @@ export function checkMatch(c: Community, need: Need, goal: Goal, listing: Listin
   const reasons: Reason[] = [];
   const blockers: Reason[] = [];
   const R = (code: string, p?: Reason['p']): Reason => ({ code, p });
-  const kind = KIND_BY_ID[listing.kind];
+  const kind = kindOf(listing);
   const distanceKm = zoneDistance(c.zones, listing.zone, goal.zone);
   const fail = (b: Reason, blockerKind: MatchCheck['blockerKind'], compatibleItem = false): MatchCheck => ({
     eligible: false, compatibleItem, substitute: false, score: 0, route: 'none', window: null, distanceKm, reasons, blockers: [...blockers, b], blockerKind,
@@ -133,7 +133,7 @@ export function checkMatch(c: Community, need: Need, goal: Goal, listing: Listin
   // ---- logistics ----
   let route: Route = 'none';
   let window: Window | null = null;
-  if (!needsTransport(listing.kind)) {
+  if (kind.volume === 0) {
     const remote = kind.props.inPerson === false || listing.kind === 'library-computer';
     window = commonWindow(listing.windows, goal.windows);
     if (!window) return fail(R('no-shared-time'), 'schedule', true);

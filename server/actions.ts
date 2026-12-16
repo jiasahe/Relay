@@ -9,7 +9,7 @@ import { KIND_BY_ID, FN_BY_ID } from '../src/engine/catalog';
 import { redact } from '../src/engine/extract';
 import { validateGoal, validateListing } from '../src/engine/validate';
 import { LOCKED_STATES, type Allocation, type AllocationState, type Campaign, type Goal, type Listing, type Need, type PlanResult, type TransportOffer, type Window } from '../src/engine/types';
-import { COORDINATOR, disruptActions, invariantViolations, partiesOf, proposalsOf, reducer, uid, type Action, type AppState, type Member } from '../src/shared/state';
+import { COORDINATOR, disruptActions, stepAllowed, invariantViolations, partiesOf, proposalsOf, reducer, uid, type Action, type AppState, type Member } from '../src/shared/state';
 import type { Disruption } from '../src/engine/replan';
 import type { User } from './auth';
 
@@ -67,6 +67,9 @@ const photo = (v: unknown): string | undefined => {
   if (typeof v !== 'string' || v.length > 120_000 || !PHOTO_RE.test(v)) throw bad('photo-invalid');
   return v;
 };
+/** A client may propose an id (so it can navigate before the round trip); it is used only if well-formed and unused. */
+const ID_RE = /^[a-z]{1,10}-[a-z0-9-]{6,60}$/;
+const pickId = (raw: unknown, taken: (id: string) => boolean, prefix: string) => (typeof raw === 'string' && ID_RE.test(raw) && !taken(raw) ? raw : uid(prefix));
 const RESTRICTIONS = new Set(['organizations-only', 'schools-only', 'campaign-only']);
 
 function sanitizeListing(s: AppState, raw: Partial<Listing>, ownerId: string, existing?: Listing): Listing {
@@ -85,7 +88,7 @@ function sanitizeListing(s: AppState, raw: Partial<Listing>, ownerId: string, ex
   if (campaignId && !(s.community.campaigns ?? []).some((c) => c.id === campaignId && c.status === 'active')) throw bad('campaign-missing');
   const d = raw.details ?? {};
   const l: Listing = {
-    id: existing?.id ?? uid('l'), ownerId, kind, custom,
+    id: existing?.id ?? pickId(raw.id, (x) => s.community.listings.some((l) => l.id === x), 'l'), ownerId, kind, custom,
     title: str(raw.title ?? existing?.title, 100, 'title', 3),
     description: str(raw.description ?? existing?.description ?? '', 1000, 'description'),
     attributes: attrs(raw.attributes ?? existing?.attributes),
@@ -121,7 +124,7 @@ function sanitizeListing(s: AppState, raw: Partial<Listing>, ownerId: string, ex
 }
 
 function sanitizeGoal(s: AppState, raw: Partial<Goal>, requesterId: string, existing?: Goal): Goal {
-  const id = existing?.id ?? uid('g');
+  const id = existing?.id ?? pickId(raw.id, (x) => s.community.goals.some((g) => g.id === x), 'g');
   const zone = str(raw.zone ?? existing?.zone, 40, 'zone', 1);
   if (!s.community.zones.some((z) => z.id === zone)) throw bad('zone-missing');
   if (!Array.isArray(raw.needs) || raw.needs.length < 1 || raw.needs.length > 30) throw bad('needs-empty');
@@ -168,7 +171,7 @@ function sanitizeTransport(s: AppState, raw: Partial<TransportOffer>, ownerId: s
   const w = windows(raw.windows ?? existing?.windows ?? []);
   if (!w.length) throw bad('windows-missing');
   return {
-    id: existing?.id ?? uid('v'), ownerId, name: owner?.name ?? 'Volunteer', vehicle, capacity: cap, zone,
+    id: existing?.id ?? pickId(raw.id, (x) => s.community.transport.some((v) => v.id === x), 'v'), ownerId, name: owner?.name ?? 'Volunteer', vehicle, capacity: cap, zone,
     rangeKm: int(raw.rangeKm ?? existing?.rangeKm ?? 10, 1, 100, 'rangeKm'), windows: w,
     maxTrips: int(raw.maxTrips ?? existing?.maxTrips ?? 2, 1, 20, 'maxTrips'),
     status: raw.status === 'cancelled' ? 'cancelled' : 'active', synthetic: false,
@@ -262,19 +265,10 @@ export function applyLive(ctx: Ctx, actingAs: string, a: LiveAction, deps: { fin
       if (!NEXT[current.state].includes(a.to)) throw conflict('invalid-transition', { from: current.state, to: a.to });
       const g = goalOf(current);
       const l = c.listings.find((x) => x.id === current.listingId);
-      const v = current.transportId ? c.transport.find((x) => x.id === current.transportId) : undefined;
       if (!g || !l) throw conflict('missing');
       const coord = isCoord(ctx, actingAs);
-      const isRequester = actingAs === g.requesterId, isDonor = actingAs === l.ownerId, isDriver = !!v && actingAs === v.ownerId;
-      const okBy: Record<AllocationState, boolean> = {
-        proposed: false,
-        reserved: isRequester || coord,
-        confirmed: isDonor || coord,
-        collected: isDriver || isDonor || (current.route === 'pickup' && isRequester) || coord,
-        delivered: isDriver || isDonor || coord,
-        completed: isRequester || coord || (current.route === 'none' && isDonor),
-      };
-      if (!okBy[a.to] || !can(ctx, actingAs)) throw forbidden('not-your-step');
+      const isRequester = actingAs === g.requesterId;
+      if (!stepAllowed(c, current, a.to, actingAs, coord) || !can(ctx, actingAs)) throw forbidden('not-your-step');
       if (a.to === 'reserved' && current.substitute && !current.approved && !s.approvals.includes(current.id)) throw conflict('substitute-needs-approval');
       if (a.to === 'delivered' && !(isRequester && current.route === 'pickup')) {
         if (!a.code || !deps.checkCode(current.id, a.code)) throw new HttpError(422, 'wrong-code');
@@ -385,7 +379,7 @@ export function applyLive(ctx: Ctx, actingAs: string, a: LiveAction, deps: { fin
       const zone = str(raw.zone, 40, 'zone', 1);
       if (!c.zones.some((z) => z.id === zone)) throw bad('zone-missing');
       const camp: Campaign = {
-        id: existing?.id ?? uid('c'), organizerId, title: str(raw.title, 100, 'title', 3), description: str(raw.description, 1500, 'description'),
+        id: existing?.id ?? pickId(raw.id, (x) => (c.campaigns ?? []).some((k) => k.id === x), 'c'), organizerId, title: str(raw.title, 100, 'title', 3), description: str(raw.description, 1500, 'description'),
         theme: (['winter', 'school', 'relief', 'event', 'general'] as const).find((t) => t === raw.theme) ?? 'general', zone,
         startsAt: Number(raw.startsAt) || Date.now(), endsAt: Number(raw.endsAt) || Date.now() + 30 * 864e5,
         status: raw.status === 'closed' ? 'closed' : 'active', createdAt: existing?.createdAt ?? Date.now(), openToRequests: bool(raw.openToRequests), synthetic: false,

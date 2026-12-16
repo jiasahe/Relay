@@ -107,7 +107,7 @@ export class Relay {
     // CSRF: every mutation must be same-origin JSON with our custom header (forces a CORS preflight we never answer)
     if (method !== 'GET' && (req.headers['x-relay-client'] !== '1' || !String(req.headers['content-type'] ?? '').startsWith('application/json'))) throw new HttpError(403, 'csrf');
 
-    if (route === 'GET /api/health') return json(res, 200, { ok: true, mode: 'live', community: this.cfg.communityName ?? 'Relay live community', adaption: !!process.env.ADAPTION_API_KEY });
+    if (route === 'GET /api/health') return json(res, 200, { ok: true, mode: 'live', community: this.cfg.communityName ?? 'Relay live community', adaption: !!process.env.ADAPTION_API_KEY, zones: this.state.community.zones.map((z) => ({ id: z.id, name: z.name })) });
 
     if (route === 'POST /api/auth/signup') {
       if (!this.signupLimiter.allow(ip)) throw new HttpError(429, 'too-many-attempts');

@@ -117,6 +117,14 @@ function grades(t: string): number[] {
   return [...out].filter((g) => g >= 1 && g <= 12).sort((a, b) => a - b);
 }
 
+/** Clothing size like "youth M", "talla juvenil L", "adult XL", "kids 10" → catalog form "youth-M". Only when the age group is stated. */
+export function sizeOf(t: string): string | null {
+  const m = t.match(/\b(youth|juvenil|adulto|adulta|adult|kids|kid|ninos|ninas|nino|nina|infantil)[\s-]+(xxl|xl|xs|s|m|l|\d{1,2})\b/);
+  if (!m) return null;
+  const group = /^(youth|juvenil)$/.test(m[1]!) ? 'youth' : /^adult/.test(m[1]!) ? 'adult' : 'kids';
+  return `${group}-${m[2]!.toUpperCase()}`;
+}
+
 function peopleCount(t: string): number | null {
   const m = t.match(/\b(\d{1,3}|\w+)\s+(?:kids|children|students|seniors|sons|daughters|people|adults|families|residents|hijos|hijas|ninos|ninas|estudiantes|alumnos|personas|adultos|familias)\b/);
   const n = parseNumber(m?.[1]);
@@ -172,7 +180,8 @@ export function extractRequest(text: string): Extraction {
       if (/\b(?:not an?|no|sin|ni)\s+$/.test(pre) || /^\s*(?:won ?t work|will not work|is not ok|isn ?t ok|not ok|doesn ?t work|no sirve|no funciona)/.test(post)) break;
       if (seenFn.has(lex.fn)) break; // one need per function
       // quantity: a number within the 3 words before the term
-      const before = t.slice(0, start).trim().split(' ').slice(-3);
+      // (stop at "and"/"y"/commas so "a laptop and coats" does not give the coats the laptop's "a")
+      const before = t.slice(0, start).split(/,|;|\.|\b(?:and|y|e|plus|also|tambien)\b/).pop()!.trim().split(/\s+/).filter(Boolean).slice(-3);
       let qty: number | null = null;
       for (let i = before.length - 1; i >= 0; i--) { const n = parseNumber(before[i]); if (n) { qty = n; break; } }
       let confidence = qty ? 0.9 : 0.7;
@@ -186,6 +195,7 @@ export function extractRequest(text: string): Extraction {
       if (lex.fn === 'language-help' && lang) requires.language = lang;
       if (lex.fn === 'microscopy' && /\b(400|cells|celulas|1000)\b/.test(t)) requires.magnification400 = true;
       if (lex.fn === 'charging' && /\busb-?c\b/.test(t)) requires.connector = 'usb-c';
+      if (lex.fn === 'coat' || lex.fn === 'shoes') { const sz = sizeOf(t); if (sz) requires.size = sz; }
       const label = FN_BY_ID[lex.fn]?.label[language] ?? lex.fn;
       if (lex.fn === 'school-kit' && gs.length > 1) {
         for (const g of gs) needs.push({ fn: lex.fn, label: `${label} — ${language === 'es' ? 'grado' : 'grade'} ${g}`, quantity: 1, requires: { grade: g }, urgency, evidence: m[0].trim(), confidence: 0.85 });

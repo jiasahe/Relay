@@ -1,7 +1,10 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Dialog, go, Logo, ToastHost, useRoute } from './common';
-import { LangCtx, pkLabel, translate, type Lang } from './i18n';
-import { COORDINATOR, StoreProvider, useStore, type AppState } from './store';
+import { LangCtx, translate, type Lang } from './i18n';
+import { AccountSwitcher } from './AccountSwitcher';
+import { AuthPage, ModeSwitch } from './Account';
+import { Notifications } from './Notifications';
+import { StoreProvider, useStore, type AppState } from './store';
 import { Community as CommunityPage } from './pages/Community';
 import { Discover } from './pages/Discover';
 import { Give } from './pages/Give';
@@ -25,13 +28,13 @@ const SECONDARY = [
 ] as const;
 
 function Shell() {
-  const { state, dispatch } = useStore();
+  const { state, dispatch, mode, me, online } = useStore();
   const lang = state.settings.lang;
   const t = (k: string, p?: Record<string, string | number>) => translate(lang, k, p);
   const route = useRoute();
   const page = route[0] ?? '';
   const [moreOpen, setMoreOpen] = useState(false);
-  const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
+  const [netOnline, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -57,15 +60,12 @@ function Shell() {
     return () => window.removeEventListener('keydown', close);
   }, [moreOpen]);
 
-  const people = state.community.participants;
-  const actingOptions = [
-    { id: COORDINATOR, label: t('acting.coordinator') },
-    ...people.filter((p) => p.id !== COORDINATOR && (state.community.goals.some((g) => g.requesterId === p.id) || state.community.listings.some((l) => l.ownerId === p.id) || state.community.transport.some((v) => v.ownerId === p.id)))
-      .map((p) => ({ id: p.id, label: `${p.name} — ${pkLabel(lang, p.kind)}` })),
-  ];
+  const needsAuth = mode === 'live' && !me;
+  const secondary = SECONDARY.filter(([p]) => mode === 'demo' || p !== 'scenarios');
 
   let content;
-  switch (page) {
+  if (needsAuth) content = <AuthPage />;
+  else switch (page) {
     case '': content = <Landing />; break;
     case 'discover': content = <Discover />; break;
     case 'give': content = <Give />; break;
@@ -74,7 +74,7 @@ function Shell() {
     case 'network': content = <Network />; break;
     case 'community': content = <CommunityPage />; break;
     case 'simulator': content = <Simulator />; break;
-    case 'scenarios': content = <Scenarios />; break;
+    case 'scenarios': content = mode === 'demo' ? <Scenarios /> : <div className="empty"><p>{t('err.not-allowed-in-live-mode')}</p></div>; break;
     case 'messages': content = <Messages />; break;
     case 'org': content = <Org />; break;
     case 'impact': content = <Impact />; break;
@@ -86,8 +86,8 @@ function Shell() {
     <LangCtx.Provider value={lang}>
       <div className={state.settings.reduceMotion ? 'reduce-motion' : ''}>
         <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>{t('app.skip')}</a>
-        <div className="banner" role="note">{t('app.demoBanner')}</div>
-        {!online && <div className="banner offline" role="status">{t('app.offline')}</div>}
+        <div className={`banner ${mode}`} role="note">{mode === 'demo' ? t('app.demoBanner') : t('mode.banner.live')} <ModeSwitch /></div>
+        {(!netOnline || !online) && <div className="banner offline" role="status">{t('app.offline')}</div>}
         <header className="topbar">
           <div className="topbar-in">
             <a className="brand" href="#/" aria-label="Relay — home"><Logo />Relay</a>
@@ -95,21 +95,16 @@ function Shell() {
               {PRIMARY.map(([p, k]) => <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}>{t(k)}</a>)}
             </nav>
             <div className="topbar-tools">
-              <div className="acting">
-                <label htmlFor="acting" className="acting-label" style={{ margin: 0, fontWeight: 500 }}>{t('acting.label')}</label>
-                <select id="acting" value={state.settings.actingAs} title={t('acting.help')} aria-label={t('acting.label')}
-                  onChange={(e) => dispatch({ type: 'settings', patch: { actingAs: e.target.value } })}>
-                  {actingOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-                </select>
-              </div>
+              {!needsAuth && <AccountSwitcher />}
+              {!needsAuth && <Notifications />}
               <div className="langtoggle" role="group" aria-label="Language / Idioma">
-                {(['en', 'es'] as Lang[]).map((l) => <button key={l} aria-pressed={lang === l} onClick={() => dispatch({ type: 'settings', patch: { lang: l } })} lang={l}>{l.toUpperCase()}</button>)}
+                {(['en', 'es'] as Lang[]).map((l) => <button key={l} aria-pressed={lang === l} onClick={() => void dispatch({ type: 'settings', patch: { lang: l } })} lang={l}>{l.toUpperCase()}</button>)}
               </div>
               <div className="more">
                 <button aria-expanded={moreOpen} aria-haspopup="true" onClick={() => setMoreOpen((x) => !x)} aria-controls="more-menu">{t('nav.more')} ▾</button>
                 {moreOpen && (
                   <nav id="more-menu" className="more-menu" aria-label={t('nav.more')}>
-                    {[...PRIMARY, ...SECONDARY].map(([p, k]) => <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}>{t(k)}</a>)}
+                    {[...PRIMARY, ...secondary].map(([p, k]) => <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}>{t(k)}</a>)}
                   </nav>
                 )}
               </div>
@@ -123,7 +118,7 @@ function Shell() {
           ))}
           <button onClick={() => { setMoreOpen(true); window.scrollTo(0, 0); }} aria-label={t('nav.more')}><span aria-hidden="true" style={{ fontSize: '1.2rem' }}>⋯</span>{t('nav.more')}</button>
         </nav>
-        <Onboarding />
+        {mode === 'demo' && <Onboarding />}
         <ToastHost />
       </div>
     </LangCtx.Provider>
@@ -133,7 +128,7 @@ function Shell() {
 function Onboarding() {
   const { state, dispatch } = useStore();
   const t = (k: string) => translate(state.settings.lang, k);
-  const done = () => dispatch({ type: 'settings', patch: { onboarded: true } });
+  const done = () => void dispatch({ type: 'settings', patch: { onboarded: true } });
   return (
     <Dialog open={!state.settings.onboarded} onClose={done} title={t('on.title')}>
       <ol style={{ paddingLeft: '1.2rem' }}>

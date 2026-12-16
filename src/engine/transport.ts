@@ -6,7 +6,7 @@
  *  - a volunteer is never booked for two trips in the same hour (no double-booking);
  *  - a volunteer makes at most `maxTrips` trips.
  */
-import { KIND_BY_ID } from './catalog';
+import { kindOf } from './catalog';
 import { overlap, zoneDistance } from './compat';
 import type { Allocation, Community, Goal, Listing, TransportOffer, Trip, Window } from './types';
 
@@ -56,7 +56,7 @@ export class TransportPool {
    * `preferTransportId` lets replanning keep a volunteer that is still available.
    */
   tryAdd(alloc: Allocation, listing: Listing, goal: Goal, preferTransportId?: string): boolean {
-    const itemVolume = KIND_BY_ID[listing.kind]?.volume ?? 1;
+    const itemVolume = kindOf(listing)?.volume ?? 1;
     const load = itemVolume * alloc.quantity;
     const key = this.groupKey(listing, goal);
 

@@ -98,8 +98,12 @@ describe('two people in one exchange', () => {
     expect((await alice.act(A, { type: 'add-listing', listing: listing(A, 0) })).status).toBe(400);
     expect((await alice.act(A, { type: 'add-listing', listing: { ...listing(A), kind: 'not-a-kind' } })).status).toBe(400);
     expect((await alice.act(A, { type: 'add-listing', listing: { ...listing(A), photo: 'javascript:alert(1)' } })).status).toBe(400);
-    const r = await alice.act(A, { type: 'add-listing', listing: { ...listing(A), id: 'chosen-by-client' } });
-    expect(r.data.result[0]).not.toBe('chosen-by-client');
+    // a client may propose an id, but never take one that already exists
+    const r1 = await alice.act(A, { type: 'add-listing', listing: { ...listing(A), id: 'l-proposed-by-client' } });
+    const r2 = await alice.act(A, { type: 'add-listing', listing: { ...listing(A), id: 'l-proposed-by-client' } });
+    expect(r1.data.result[0]).toBe('l-proposed-by-client');
+    expect(r2.data.result[0]).not.toBe('l-proposed-by-client');
+    expect((await alice.act(A, { type: 'add-listing', listing: { ...listing(A), id: '../../etc' } })).data.result[0]).not.toBe('../../etc');
   });
   it('nobody can act as someone else', async () => {
     expect((await carol.act(B, { type: 'advance', alloc: { id: allocId }, to: 'reserved', by: B })).status).toBe(403);

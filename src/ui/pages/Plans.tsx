@@ -6,7 +6,10 @@ import { ChainGraph, GraphLegend } from '../ChainGraph';
 import { participant, participantName, Progress, remaining, toast, useQuery, zoneName } from '../common';
 import { graphFor } from '../graphData';
 import { fmtWindow, fnLabel, kindLabel, pkLabel, reasonText, reqLabel, unmetLabel, useT } from '../i18n';
-import { COORDINATOR, handoffCode, uid, useStore } from '../store';
+import { COORDINATOR, stepAllowed, useStore } from '../store';
+import { errorText } from '../errors';
+import { HandoffCode, ScanCode } from '../Handoff';
+import { partiesOf } from '../../shared/state';
 
 export function Plans() {
   const { t, lang } = useT();
@@ -51,7 +54,7 @@ const NEXT: Partial<Record<AllocationState, AllocationState>> = { reserved: 'con
 
 export function PlanPage({ goalId }: { goalId: string }) {
   const { t, lang } = useT();
-  const { state, plan, dispatch, disrupt } = useStore();
+  const { state, plan, dispatch, disrupt, codeFor, mode } = useStore();
   const c = state.community;
   const shareView = useQuery().get('share') === '1';
   const goal = c.goals.find((g) => g.id === goalId);
@@ -66,17 +69,18 @@ export function PlanPage({ goalId }: { goalId: string }) {
   const fully = goal.needs.filter((n) => met(n) >= n.quantity).length;
   const lockedCount = allocs.filter((a) => LOCKED_STATES.includes(a.state)).length;
   const essentialsMissing = goal.needs.filter((n) => n.essential && met(n) < n.quantity).length;
-  const by = participantName(c, me);
 
-  const sys = (alloc: Allocation, text: string) => dispatch({ type: 'message', message: { id: uid('m'), thread: alloc.id, from: 'relay', at: Date.now(), system: true, text } });
-  const advance = (a: Allocation, to: AllocationState) => {
-    dispatch({ type: 'advance', alloc: a, to, by: me });
-    sys(a, to === 'reserved' ? `reserved|${by}` : to === 'confirmed' ? `confirmed|${handoffCode(a.id)}` : to);
+  const coordinator = me === COORDINATOR;
+  const may = (a: Allocation, to: AllocationState) => stepAllowed(c, a, to, me, coordinator);
+  const advance = async (a: Allocation, to: AllocationState, code?: string) => {
+    const r = await dispatch({ type: 'advance', alloc: a, to, by: me, code });
+    if (!r.ok && r.error !== 'wrong-code') toast(errorText(t, r.error));
+    return r;
   };
-  const reserveAll = () => {
-    for (const a of allocs) if (a.state === 'proposed' && a.approved && !plan.atRisk.includes(a.id)) advance(a, 'reserved');
+  const reserveAll = async () => {
+    for (const a of allocs) if (a.state === 'proposed' && a.approved && !plan.atRisk.includes(a.id) && may(a, 'reserved')) { const r = await advance(a, 'reserved'); if (!r.ok) break; }
   };
-  const proposedReady = allocs.filter((a) => a.state === 'proposed' && a.approved).length;
+  const proposedReady = allocs.filter((a) => a.state === 'proposed' && a.approved && may(a, 'reserved')).length;
 
   const steps = nextSteps();
   return (
@@ -154,7 +158,7 @@ export function PlanPage({ goalId }: { goalId: string }) {
         else if (a.state === 'proposed') out.push(t('plan.step.reserve', { label: n.label, name: donor }));
         else if (a.state === 'reserved') out.push(t('plan.step.confirm', { label: n.label, name: donor }));
         else if (a.state === 'confirmed') out.push(t('plan.step.collect', { label: n.label, route }));
-        else if (a.state === 'collected') out.push(t('plan.step.deliver', { label: n.label, code: canSeePrivate ? handoffCode(a.id) : '••••••' }));
+        else if (a.state === 'collected') out.push(t('plan.step.deliver', { label: n.label, code: me === goal!.requesterId ? (codeFor(a.id) ?? '••••••') : '••••••' }));
       }
       const u = plan.unmet.find((x) => x.needId === n.id);
       if (u) out.push(t('plan.step.unmet', { label: n.label, reason: unmetLabel(lang, u.reason) }));
@@ -238,26 +242,33 @@ export function PlanPage({ goalId }: { goalId: string }) {
         </details>
         {!shareView && (
           <div className="btn-row" style={{ marginTop: '.4rem' }}>
-            {a.state === 'proposed' && a.substitute && !a.approved && <>
+            {a.state === 'proposed' && a.substitute && !a.approved && may(a, 'reserved') && <>
               <button className="small-btn primary" onClick={() => dispatch({ type: 'approve', allocId: a.id, by: me })}>{t('act.approve')}</button>
               <button className="small-btn" onClick={() => dispatch({ type: 'decline', alloc: a, by: me })}>{t('act.decline')}</button>
             </>}
-            {a.state === 'proposed' && (!a.substitute || a.approved) && <button className="small-btn primary" onClick={() => advance(a, 'reserved')}>{t('act.reserve')}</button>}
-            {a.state === 'reserved' && <button className="small-btn primary" onClick={() => advance(a, NEXT.reserved!)}>{t('act.confirm')}</button>}
-            {a.state === 'confirmed' && <>
-              {canSeePrivate && <span className="small">{t('act.code')}: <span className="code">{handoffCode(a.id)}</span></span>}
-              <button className="small-btn primary" onClick={() => advance(a, isService ? 'completed' : a.route === 'delivery' ? 'collected' : 'collected')}>{isService ? t('act.complete') : t('act.collect')}</button>
-            </>}
-            {a.state === 'collected' && (
-              <form className="btn-row" onSubmit={(e) => { e.preventDefault(); if (code.trim() === handoffCode(a.id)) { setCodeErr(false); advance(a, 'delivered'); } else setCodeErr(true); }}>
+            {a.state === 'proposed' && (!a.substitute || a.approved) && may(a, 'reserved') && <button className="small-btn primary" onClick={() => advance(a, 'reserved')}>{t('act.reserve')}</button>}
+            {a.state === 'reserved' && may(a, 'confirmed') && <button className="small-btn primary" onClick={() => advance(a, NEXT.reserved!)}>{t('act.confirm')}</button>}
+            {a.state === 'reserved' && !may(a, 'confirmed') && <span className="small muted">{t('plan.waitDonor')}</span>}
+            {(a.state === 'confirmed' || a.state === 'collected') && codeFor(a.id) && (me === g.requesterId || (mode === 'demo' && coordinator)) && <HandoffCode code={codeFor(a.id)!} />}
+            {a.state === 'confirmed' && may(a, isService ? 'completed' : 'collected') && (
+              <button className="small-btn primary" onClick={() => advance(a, isService ? 'completed' : 'collected')}>{isService ? t('act.complete') : t('act.collect')}</button>
+            )}
+            {a.state === 'collected' && may(a, 'delivered') && (
+              <form className="btn-row" onSubmit={async (e) => {
+                e.preventDefault();
+                if (mode === 'demo') { if (code.trim() !== codeFor(a.id)) { setCodeErr(true); return; } }
+                const r = await advance(a, 'delivered', code.trim());
+                setCodeErr(!r.ok && r.error === 'wrong-code');
+              }}>
                 <label htmlFor={`code-${a.id}`} className="small" style={{ margin: 0 }}>{t('act.codePrompt')}</label>
                 <input id={`code-${a.id}`} inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} style={{ width: '8rem' }} aria-invalid={codeErr} />
+                <ScanCode onCode={setCode} />
                 <button className="small-btn primary" type="submit">{t('act.deliver')}</button>
                 {codeErr && <span className="field-error" role="alert">{t('act.codeWrong')}</span>}
               </form>
             )}
-            {a.state === 'delivered' && <button className="small-btn primary" onClick={() => advance(a, 'completed')}>{t('act.complete')}</button>}
-            {(a.state === 'reserved' || a.state === 'confirmed') && <button className="small-btn ghost" onClick={() => { dispatch({ type: 'release', allocId: a.id, by: me }); }}>{t('act.release')}</button>}
+            {a.state === 'delivered' && may(a, 'completed') && <button className="small-btn primary" onClick={() => advance(a, 'completed')}>{t('act.complete')}</button>}
+            {(a.state === 'reserved' || a.state === 'confirmed') && (coordinator || partiesOf(c, a).includes(me)) && <button className="small-btn ghost" onClick={() => { dispatch({ type: 'release', allocId: a.id, by: me }); }}>{t('act.release')}</button>}
             {v && a.state !== 'completed' && a.state !== 'delivered' && (me === COORDINATOR || me === v.ownerId) && (
               <button className="small-btn ghost danger" onClick={() => disrupt({ type: 'cancel-transport', transportId: v.id }, t('ev.cancel', { name: v.name }))}>{t('act.driverCancel')}</button>
             )}
