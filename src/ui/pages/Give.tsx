@@ -242,8 +242,8 @@ export function Give() {
               </fieldset>
               {d.when === 'flexible' && <p className="hint">{t('give.when.flexible.help')}</p>}
               {d.when === 'custom' && <><WindowsEditor groups={d.groups} onChange={(g) => set('groups', g)} idPrefix="g" />{err('windows').map((e, i) => <p key={i} className="field-error">{e.message}</p>)}</>}
-              {!isService && (isBulky || d.canDeliver) && (
-                <div className="callout plain" style={{ marginTop: '.6rem' }}>
+              {!isService && (
+                <div className={isBulky ? 'callout plain' : ''} style={{ marginTop: '.6rem' }}>
                   {isBulky && <p className="small" style={{ marginTop: 0 }}>{t('give.bulky')}</p>}
                   <label className="check"><input type="checkbox" checked={d.canDeliver} onChange={(e) => set('canDeliver', e.target.checked)} />{t('give.deliver')}</label>
                   {d.canDeliver && <div className="field" style={{ maxWidth: '14rem' }}><label htmlFor="g-range">{t('give.range')}</label><input id="g-range" type="number" min={1} max={50} value={d.deliveryRangeKm} onChange={(e) => set('deliveryRangeKm', Number(e.target.value))} /></div>}
@@ -255,7 +255,6 @@ export function Give() {
               <summary>{t('give.advanced')}</summary>
               <div className="field"><label htmlFor="g-title">{t('give.titleF')} <span className="muted small">({t('give.titleAuto')})</span></label><input id="g-title" value={d.title} maxLength={80} onChange={(e) => set('title', e.target.value)} placeholder={d.custom?.label ?? kind?.label[lang] ?? ''} /></div>
               <div className="field"><label htmlFor="g-desc">{t('give.desc')}</label><textarea id="g-desc" value={d.description} onChange={(e) => set('description', e.target.value)} style={{ minHeight: '3.5rem' }} /></div>
-              {!isService && !isBulky && <label className="check"><input type="checkbox" checked={d.canDeliver} onChange={(e) => set('canDeliver', e.target.checked)} />{t('give.deliver')}</label>}
               <div className="field"><label htmlFor="g-rec">{t('give.recurring2')}</label>
                 <select id="g-rec" value={d.recurringEvery} onChange={(e) => set('recurringEvery', e.target.value as Draft2['recurringEvery'])}><option value="">{t('give.rec.none')}</option><option value="weekly">{t('give.rec.weekly')}</option><option value="monthly">{t('give.rec.monthly')}</option></select>
                 <p className="hint">{t('give.rec.help')}</p></div>

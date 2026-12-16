@@ -19,7 +19,8 @@ export class Relay {
   db: DB;
   state: AppState;
   plan: PlanResult;
-  version = 1;
+  /** Starts from the clock so it keeps increasing across server restarts (clients ignore older views). */
+  version = Date.now();
   private clients = new Set<ServerResponse>();
   private loginLimiter = new RateLimiter(10, 15 * 60_000);
   private signupLimiter = new RateLimiter(20, 60 * 60_000);

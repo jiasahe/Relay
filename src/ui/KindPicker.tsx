@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, FN_BY_ID, FUNCTIONS, KIND_BY_ID, KINDS } from '../engine/catalog';
 import { useT } from './i18n';
 
@@ -35,6 +35,8 @@ export function KindPicker({ value, onChange, invalid, id = 'g-kind' }: { value:
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [customOpen, setCustomOpen] = useState(!!value.custom);
+  // keep the text in step when the choice changes from outside (e.g. filled from a description)
+  useEffect(() => { setQ(current); setCustomOpen(!!value.custom); }, [value.kind, value.custom?.label]); // eslint-disable-line react-hooks/exhaustive-deps
   const listId = `${id}-list`;
   const input = useRef<HTMLInputElement>(null);
   const results = useMemo(() => searchKinds(q), [q]);

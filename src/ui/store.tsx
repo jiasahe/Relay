@@ -112,7 +112,11 @@ export function StoreProvider({ children, initial }: { children: ReactNode; init
   useEffect(() => { if (!initial) api.health().then((h) => { setHealth(h); setLiveAvailable(!!h); }).catch(() => setLiveAvailable(false)); }, [initial]);
 
   // ---- live sync ----
+  // responses can arrive out of order (a refetch started before our own action finished): never go backwards
+  const newest = useRef<{ user: string; version: number }>({ user: '', version: -1 });
   const acceptView = useCallback((v: LiveView) => {
+    if (v.me.id === newest.current.user && v.version < newest.current.version) return;
+    newest.current = { user: v.me.id, version: v.version };
     setLive(v);
     setOnline(true);
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(v)); } catch { /* quota: offline copy is best effort */ }

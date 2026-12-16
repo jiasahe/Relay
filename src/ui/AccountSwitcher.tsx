@@ -49,7 +49,8 @@ export function AccountSwitcher() {
 
   return (
     <div className="switcher" ref={box}>
-      <button className="switcher-btn" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((x) => !x)} title={mode === 'demo' ? t('acting.help') : t('acting.help.live')}>
+      <button className="switcher-btn" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((x) => !x)} title={mode === 'demo' ? t('acting.help') : t('acting.help.live')}
+        aria-label={`${mode === 'demo' ? t('acting.demoAs') : t('acting.label')}: ${currentOpt?.name ?? '—'}`}>
         <span className="avatar" aria-hidden="true">{(currentOpt?.name ?? '?').slice(0, 1)}</span>
         <span className="switcher-text"><span className="small muted">{mode === 'demo' ? t('acting.demoAs') : t('acting.label')}</span><b>{currentOpt?.name ?? '—'}</b></span>
         <span aria-hidden="true">▾</span>

@@ -64,16 +64,16 @@ test('a driver cancelling from inside a plan triggers a live replan', async ({ p
 
 test('request flow: informal text → editable checklist, private details removed', async ({ page }) => {
   await fresh(page, '#/request');
-  await page.getByLabel('Ask for help', { exact: true }).fill("I'm undocumented and live at 42 Elm Street. I need 2 beds and a laptop for my son's homework at home. We don't have a car, urgent.");
+  await page.getByLabel('What do you need?').fill("I'm undocumented and live at 42 Elm Street. I need 2 beds and a laptop for my son's homework at home. We don't have a car, urgent.");
   await page.getByRole('button', { name: 'Turn this into a checklist' }).click();
   await expect(page.getByText(/We removed private details/)).toBeVisible();
   await expect(page.getByText(/immigration status/).first()).toBeVisible();
   await page.getByRole('button', { name: 'Save and build my plan' }).click();
   await expect(page).toHaveURL(/#\/plans\/goal-/);
   await expect(page.getByText(/needs fully matched/)).toBeVisible();
-  // the stored text no longer contains the removed details
+  // by default the person's own words are not kept at all (only the checklist); never the removed details
+  await expect.poll(async () => page.evaluate(() => (localStorage.getItem('relay:v2') ?? '').includes('goal-'))).toBe(true);
   const stored = await page.evaluate(() => localStorage.getItem('relay:v2') ?? '');
-  await expect.poll(async () => page.evaluate(() => localStorage.getItem('relay:v2') ?? '')).toContain('[removed]');
   expect(stored).not.toContain('undocumented');
   expect(stored).not.toContain('Elm Street');
 });
@@ -81,13 +81,27 @@ test('request flow: informal text → editable checklist, private details remove
 test('give flow: validation, assisted fill, publish, matches shown', async ({ page }) => {
   await fresh(page, '#/give');
   await page.getByRole('button', { name: 'Publish listing' }).click();
-  await expect(page.getByRole('alert')).toContainText('Choose what kind');
+  await expect(page.getByRole('alert').first()).toContainText('Say what it is');
+  await page.getByRole('button', { name: /Describe it/ }).click();
   await page.getByLabel(/Describe it in your own words/).fill('Two kids winter coats, youth L, like new. I can drop off.');
   await page.getByRole('button', { name: 'Fill the form from my description' }).click();
-  await expect(page.getByLabel('Item or service')).toHaveValue('winter-coat');
-  await expect(page.getByLabel('Size')).toHaveValue('youth-L');
+  await expect(page.getByRole('combobox', { name: 'What is it?' })).toHaveValue('Winter coat');
+  await expect(page.locator('#g-a-size')).toHaveValue('youth-L');
+  await expect(page.locator('#g-qty')).toHaveValue('2');
   await page.getByRole('button', { name: 'Publish listing' }).click();
-  await expect(page.getByText(/Listed!|Listed\./)).toBeVisible();
+  await expect(page.getByText(/Listed!|Listed\./).first()).toBeVisible();
+});
+
+test('give: a custom item outside the catalog, with the quantity stepper', async ({ page }) => {
+  await fresh(page, '#/give');
+  await page.getByRole('combobox', { name: 'What is it?' }).fill('Folding study table');
+  await page.getByRole('option', { name: /Add “Folding study table”/ }).click();
+  await page.getByLabel('What is it used for?').selectOption('desk');
+  await page.getByRole('button', { name: 'One more' }).click();
+  await expect(page.locator('#g-qty')).toHaveValue('2');
+  await page.getByRole('button', { name: 'Publish listing' }).click();
+  await expect(page.getByText(/Listed!|Listed\./).first()).toBeVisible();
+  await expect(page.locator('aside')).toContainText('Folding study table');
 });
 
 test('CSV bulk import validates rows and imports the valid ones', async ({ page }) => {
@@ -126,7 +140,7 @@ test('allocation lab compares methods with computed numbers and runs a disruptio
 
 test('Spanish UI persists across reloads', async ({ page }) => {
   await fresh(page);
-  await page.getByRole('button', { name: 'ES' }).click();
+  await page.getByRole('button', { name: 'ES', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Convertir lo que tenemos');
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Convertir lo que tenemos');

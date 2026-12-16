@@ -275,7 +275,8 @@ export function applyLive(ctx: Ctx, actingAs: string, a: LiveAction, deps: { fin
       }
       // the server's own copy of the allocation is used — never the client's
       const next = apply({ type: 'advance', alloc: current, to: a.to, by: actingAs });
-      if (a.to === 'collected') deps.issueCode(current.id);
+      // issued once the donor confirms, so the recipient has it ready for the handoff (services need none)
+      if (a.to === 'confirmed' && current.route !== 'none') deps.issueCode(current.id);
       return { state: next };
     }
     case 'release': {
