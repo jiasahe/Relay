@@ -1,5 +1,5 @@
 {
- "ranAt": "2026-12-16T13:54:30.141Z",
+ "ranAt": "2026-12-16T20:09:07.482Z",
  "node": "v24.14.1",
  "note": "Synthetic data only. Deterministic seeds.",
  "seed": {
@@ -16,7 +16,7 @@
     "volunteerKm": 109.4,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 28.6
+    "ms": 72.5
    },
    "fcfs": {
     "unitsMatched": 127,
@@ -30,7 +30,7 @@
     "volunteerKm": 169.3,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 8
+    "ms": 14.3
    },
    "nearest": {
     "unitsMatched": 127,
@@ -44,7 +44,7 @@
     "volunteerKm": 155.5,
     "substitutes": 4,
     "unresolvedDependencies": 0,
-    "ms": 8.8
+    "ms": 16.8
    },
    "manual": {
     "unitsMatched": 105,
@@ -58,7 +58,7 @@
     "volunteerKm": 0,
     "substitutes": 0,
     "unresolvedDependencies": 0,
-    "ms": 6.9
+    "ms": 14.2
    }
   },
   "urgent": {
@@ -74,7 +74,7 @@
     "volunteerKm": 109.4,
     "substitutes": 4,
     "unresolvedDependencies": 0,
-    "ms": 14.5
+    "ms": 24.2
    },
    "fcfs": {
     "unitsMatched": 127,
@@ -88,7 +88,7 @@
     "volunteerKm": 169.3,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 8
+    "ms": 9.3
    },
    "nearest": {
     "unitsMatched": 127,
@@ -102,7 +102,7 @@
     "volunteerKm": 155.5,
     "substitutes": 4,
     "unresolvedDependencies": 0,
-    "ms": 7.2
+    "ms": 12.9
    },
    "manual": {
     "unitsMatched": 105,
@@ -116,7 +116,7 @@
     "volunteerKm": 0,
     "substitutes": 0,
     "unresolvedDependencies": 0,
-    "ms": 7.8
+    "ms": 9.8
    }
   },
   "volume": {
@@ -132,7 +132,7 @@
     "volunteerKm": 109.4,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 8.1
+    "ms": 9.9
    },
    "fcfs": {
     "unitsMatched": 127,
@@ -146,7 +146,7 @@
     "volunteerKm": 169.3,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 9.2
+    "ms": 15.2
    },
    "nearest": {
     "unitsMatched": 127,
@@ -160,7 +160,7 @@
     "volunteerKm": 155.5,
     "substitutes": 4,
     "unresolvedDependencies": 0,
-    "ms": 7.4
+    "ms": 7.5
    },
    "manual": {
     "unitsMatched": 105,
@@ -174,7 +174,7 @@
     "volunteerKm": 0,
     "substitutes": 0,
     "unresolvedDependencies": 0,
-    "ms": 7
+    "ms": 11
    }
   },
   "closest": {
@@ -190,7 +190,7 @@
     "volunteerKm": 97.3,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 10.9
+    "ms": 15.7
    },
    "fcfs": {
     "unitsMatched": 127,
@@ -218,7 +218,7 @@
     "volunteerKm": 155.5,
     "substitutes": 4,
     "unresolvedDependencies": 0,
-    "ms": 7.3
+    "ms": 11.4
    },
    "manual": {
     "unitsMatched": 105,
@@ -232,7 +232,7 @@
     "volunteerKm": 0,
     "substitutes": 0,
     "unresolvedDependencies": 0,
-    "ms": 9
+    "ms": 14.2
    }
   }
  },
@@ -477,7 +477,7 @@
    "goals": 29,
    "needs": 60,
    "drivers": 15,
-   "ms": 27.7,
+   "ms": 6.2,
    "iterations": 3
   },
   {
@@ -486,7 +486,7 @@
    "goals": 58,
    "needs": 120,
    "drivers": 30,
-   "ms": 404.2,
+   "ms": 43.5,
    "iterations": 4
   },
   {
@@ -495,7 +495,7 @@
    "goals": 116,
    "needs": 240,
    "drivers": 60,
-   "ms": 1233.4,
+   "ms": 394.5,
    "iterations": 7
   },
   {
@@ -504,8 +504,144 @@
    "goals": 232,
    "needs": 480,
    "drivers": 120,
-   "ms": 1926.9,
+   "ms": 1812.4,
    "iterations": 11
   }
- ]
+ ],
+ "objectives": {
+  "communities": 10,
+  "candidatesPerCommunity": 16,
+  "meanParetoFrontSize": 10.9,
+  "balancedOnFront": 8,
+  "fcfsOnFront": 1,
+  "bestOnEachObjective": {
+   "complete": [
+    [
+     "mix-5",
+     10
+    ],
+    [
+     "mix-3",
+     9
+    ],
+    [
+     "mix-7",
+     9
+    ],
+    [
+     "urgent",
+     8
+    ]
+   ],
+   "recipients": [
+    [
+     "balanced",
+     10
+    ],
+    [
+     "spread",
+     10
+    ],
+    [
+     "mix-8",
+     10
+    ],
+    [
+     "mix-3",
+     8
+    ]
+   ],
+   "units": [
+    [
+     "balanced",
+     9
+    ],
+    [
+     "urgent",
+     9
+    ],
+    [
+     "volume",
+     9
+    ],
+    [
+     "spread",
+     9
+    ]
+   ],
+   "urgent": [
+    [
+     "urgent",
+     10
+    ],
+    [
+     "closest",
+     9
+    ],
+    [
+     "mix-1",
+     9
+    ],
+    [
+     "mix-2",
+     9
+    ]
+   ],
+   "fairness": [
+    [
+     "balanced",
+     10
+    ],
+    [
+     "spread",
+     10
+    ],
+    [
+     "mix-8",
+     10
+    ],
+    [
+     "mix-3",
+     6
+    ]
+   ],
+   "transport": [
+    [
+     "mix-6",
+     9
+    ],
+    [
+     "balanced",
+     8
+    ],
+    [
+     "volume",
+     8
+    ],
+    [
+     "closest",
+     8
+    ]
+   ],
+   "stability": [
+    [
+     "balanced",
+     10
+    ],
+    [
+     "spread",
+     10
+    ],
+    [
+     "mix-8",
+     10
+    ],
+    [
+     "mix-3",
+     5
+    ]
+   ]
+  },
+  "note": "Counts of communities (of 10) in which each option tied for best on that objective. Ties are common."
+ }
 }

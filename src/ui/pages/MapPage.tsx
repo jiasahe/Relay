@@ -82,7 +82,6 @@ export function MapPage() {
                 {z.transportBlocked > 0 && <circle cx={px(z.x)} cy={py(z.y)} r={18 + 34 * Math.sqrt(z.missing / maxMissing)} className="bottleneck" />}
               </g>
             ))}
-            {c.zones.map((z) => <text key={`t${z.id}`} x={px(z.x)} y={py(z.y) - 26} textAnchor="middle" className="zone-label">{z.name}</text>)}
             {on('routes') && d.flows.map((fl) => <line key={fl.id} x1={px(fl.from.x)} y1={py(fl.from.y)} x2={px(fl.to.x)} y2={py(fl.to.y)} className={`flow r-${fl.route} s-${fl.state}`} strokeWidth={0.8 + Math.min(2.5, Math.sqrt(fl.quantity) * 0.6)}><title>{fnLabel(lang, fl.fn)} ×{fl.quantity} · {t(`route.${fl.route}`)} · {t(`state.${fl.state}`)}</title></line>)}
             {on('orgs') && d.orgs.map((o) => (
               <g key={o.id} role="button" tabIndex={0} aria-label={`${o.name}${o.verified ? ` (${t('c.verified')})` : ''}`} onClick={() => setSel({ type: 'org', id: o.id })} onKeyDown={(e) => key(e, { type: 'org', id: o.id })}>
@@ -99,6 +98,7 @@ export function MapPage() {
                 <path d={`M${px(m.x)} ${py(m.y) - 8} L${px(m.x) + 7} ${py(m.y) + 5} L${px(m.x) - 7} ${py(m.y) + 5} Z`} className={`m-req u${m.urgency} ${m.matched >= m.needed ? 'met' : ''} ${sel?.id === m.id ? 'sel' : ''}`} />
               </g>
             ))}
+            {c.zones.map((z) => <text key={`t${z.id}`} x={px(z.x)} y={py(z.y) - 30} textAnchor="middle" className="zone-label" aria-hidden="true">{z.name}</text>)}
             {on('coverage') && d.coverage.map((v) => <text key={`vt${v.id}`} x={px(v.x)} y={py(v.y) + 30} textAnchor="middle" className="cover-label" aria-hidden="true">🚐</text>)}
           </svg>
           <ul className="legend small" aria-label={t('map.legend')}>

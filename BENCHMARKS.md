@@ -129,3 +129,40 @@ The rules extractor still fails 4 test examples. These are recorded, not fixed, 
 - t17: it added "beds" from the sentence "We already have beds".
 
 **Caveat:** 22 examples written by the same author who wrote the rules is a weak test. Text from real users would almost certainly score lower. PERSONAL_TASKS.md asks the participant to write a new, independent test set.
+
+## 6. Allocation objectives (no single winner)
+
+`npm run bench` builds 16 candidate plans for each of 10 perturbed communities (seeds 3000–3009):
+- 6 named weightings;
+- 8 sampled weightings (fixed seed);
+- FCFS and Nearest.
+
+Each candidate is measured on 7 objectives. Source: `bench/results/benchmarks.json` → `objectives`.
+
+- **The Pareto front is large: 10.9 of 16 candidates on average.** Most options are best at *something*, which is why the app shows trade-offs instead of a single "optimal" plan.
+- **Balanced** (the default) is on the front in 8 of 10 communities. It tied for best on households helped (10/10), worst-off coverage (10/10) and items matched (9/10).
+- **Urgent first** ties for best on urgent needs in 10/10 communities. On the seed community it does this by leaving one servable request with nothing: worst-off coverage falls from 17% to 0%.
+- **Complete requests:** a sampled weighting (mix-5) and "urgent" did better than balanced. Relay's concave objective spreads help, so it does **not** maximise whole-request completion.
+- **FCFS** is on the front in 1 of 10 communities. On the seed community it completes one more request than balanced, at the cost of more volunteer driving (169 vs 109 km) and more changes.
+- **Caveat on "stability":** changes are counted against the current plan, which was itself made with balanced, so balanced wins that measure by construction.
+
+## 7. Demand forecasting (synthetic history: read with care)
+
+`src/data/history.ts` **generates** 104 weeks of history with seasonal shapes we wrote ourselves. The backtest covers the last 16 weeks and is shown on the Insights page. It compares three methods: naive (last week), the 4-week average, and seasonal (same week last year × recent level).
+
+| Lowest backtest error | items (of 10) |
+|---|---|
+| naive | 3 |
+| 4-week average | 6 |
+| seasonal | 1 |
+
+**The seasonal method mostly lost, even on data generated with seasonality built in.** The holdout falls in Sep–Dec, where demand drifts week to week. Relay picks the best method per item and shows all three errors. None of this is evidence about real demand.
+
+## 8. Drives (campaign progress)
+
+Campaign progress is computed from the plan and tested:
+- matched units never exceed needed units;
+- "agreed" counts only reserved-or-later handoffs;
+- adding the demo drives leaves the original 29 requests' outcomes unchanged, because drive pledges are campaign-only.
+
+What-ifs re-run the full planner. On the seed community, the meal-kit drive gains +16 items from one more weekday volunteer driver: 31 kits are available, but nobody can move them.

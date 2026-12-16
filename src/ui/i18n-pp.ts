@@ -2,6 +2,7 @@
 export const PP_EN: Record<string, string> = {
   'set.adaption.liveOn': 'This server has an Adaption proxy configured. Requests try it first (redacted text only) and fall back to the rules reader. Not evaluated in this build.',
   'set.adaption.liveOff': 'This server has no Adaption credentials. Requests are read by the rules reader (rules-v1).',
+  'msg.sensitive': 'This message seems to contain: {types}. Only the people in this handoff will see it — consider meeting at the pickup point and using the handoff code instead.',
   'pp.open': 'Item passport', 'pp.eyebrow': 'Item passport', 'pp.notFound': 'Item not found.', 'pp.item': 'About this item',
   'pp.from': 'From', 'pp.neighbour': 'A neighbour in {zone}', 'pp.mode': 'Offered as', 'pp.mode.donate': 'A gift', 'pp.mode.lend': 'A loan ({days} days)', 'pp.mode.service': 'Time or a service',
   'pp.listed': 'Listed', 'pp.bestBefore': 'Best before', 'pp.sealed': 'Sealed', 'pp.allergens': 'Allergens', 'pp.restrictions': 'Conditions',
@@ -16,6 +17,7 @@ export const PP_EN: Record<string, string> = {
 export const PP_ES: Record<string, string> = {
   'set.adaption.liveOn': 'Este servidor tiene un proxy de Adaption configurado. Las solicitudes lo prueban primero (solo texto sin datos personales) y si falla se usa el lector de reglas. No evaluado en esta versión.',
   'set.adaption.liveOff': 'Este servidor no tiene credenciales de Adaption. Las solicitudes las lee el lector de reglas (rules-v1).',
+  'msg.sensitive': 'Este mensaje parece contener: {types}. Solo lo verán las personas de esta entrega; considere encontrarse en el punto de recogida y usar el código de entrega.',
   'pp.open': 'Pasaporte del artículo', 'pp.eyebrow': 'Pasaporte del artículo', 'pp.notFound': 'No se encontró el artículo.', 'pp.item': 'Sobre este artículo',
   'pp.from': 'De', 'pp.neighbour': 'Un vecino de {zone}', 'pp.mode': 'Ofrecido como', 'pp.mode.donate': 'Regalo', 'pp.mode.lend': 'Préstamo ({days} días)', 'pp.mode.service': 'Tiempo o servicio',
   'pp.listed': 'Publicado', 'pp.bestBefore': 'Consumir antes de', 'pp.sealed': 'Sellado', 'pp.allergens': 'Alérgenos', 'pp.restrictions': 'Condiciones',

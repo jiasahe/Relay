@@ -1,3 +1,4 @@
+import { redact } from '../../engine/extract';
 import { useState } from 'react';
 import { participantName } from '../common';
 import { kindLabel, useT } from '../i18n';
@@ -74,6 +75,7 @@ export function Messages() {
                 <input id="msg-draft" className="grow" value={draft} placeholder={t('msg.ph')} onChange={(e) => setDraft(e.target.value)} />
                 <button className="primary" type="submit">{t('msg.send')}</button>
               </form>
+              {redact(draft).removed.length > 0 && <p className="callout warn small" role="status">{t('msg.sensitive', { types: [...new Set(redact(draft).removed.map((r) => t(`sens.${r.type}`)))].join(', ') })}</p>}
             </section>
           )}
         </div>

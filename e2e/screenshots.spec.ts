@@ -9,12 +9,21 @@ const shots: Array<[string, string, (p: import('@playwright/test').Page) => Prom
   ['04-community-bottlenecks', '#/community', async (p) => { await p.getByText(/One more van driver/).waitFor(); }],
   ['05-allocation-lab', '#/simulator', async () => {}],
   ['06-request-spanish', '#/request', async (p) => {
-    await p.getByRole('button', { name: 'ES' }).click();
+    await p.getByRole('button', { name: 'ES', exact: true }).click();
     await p.locator('#req-text').fill('Necesito 2 camas y una computadora para la tarea de mi hijo en casa. No tengo carro. Es urgente.');
     await p.getByRole('button', { name: /Convertir en una lista/ }).click();
   }],
   ['07-network', '#/network', async () => {}],
   ['08-give', '#/give', async () => {}],
+  ['09-drives', '#/campaigns', async () => {}],
+  ['10-drive-meals', '#/campaigns/c-meals', async (p) => { await p.getByRole('button', { name: 'Find out' }).click(); await p.getByText(/items for this drive/).first().waitFor(); }],
+  ['11-tradeoffs', '#/tradeoffs', async (p) => { await p.getByRole('heading', { name: 'Best match for your priorities' }).waitFor(); }],
+  ['12-map', '#/map', async () => {}],
+  ['13-insights', '#/insights', async () => {}],
+  ['14-business', '#/business', async (p) => { await p.getByRole('button', { name: 'Open as Northwind Office Partners' }).click(); }],
+  ['15-business-pickups', '#/business', async (p) => { await p.getByRole('button', { name: 'Open as Northwind Office Partners' }).click(); await p.getByRole('tab', { name: 'Pickups' }).click(); }],
+  ['16-passport', '#/passport/pc-bl-laptops', async () => {}],
+  ['17-volunteer', '#/volunteer', async () => {}],
 ];
 for (const [name, hash, act] of shots) {
   test(name, async ({ page }, info) => {

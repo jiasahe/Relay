@@ -395,3 +395,12 @@ td.best { font-weight: 700; color: var(--brand-deep); }
 .timeline { padding-left: 1.2rem; }
 .timeline > li { margin: .5rem 0; }
 @media print { header, nav, .banner, footer, .btn, button { display: none !important; } }
+@media (max-width: 1100px) {
+  .map-layout { grid-template-columns: minmax(0, 1fr); }
+  .map-canvas { order: -1; }
+}
+@media (max-width: 720px) {
+  .biz-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .biz-tabs button { white-space: nowrap; flex: none; }
+}
+.cmap .zone-label { paint-order: stroke; stroke: #f8f6ef; stroke-width: 4px; stroke-linejoin: round; fill: var(--ink); font-size: 13px; }

@@ -190,7 +190,7 @@ test('works offline after the first visit', async ({ page, context }) => {
   await context.setOffline(false);
 });
 
-for (const route of ['#/', '#/discover', '#/give', '#/request', '#/plans/goal-famA', '#/community', '#/simulator', '#/network']) {
+for (const route of ['#/', '#/discover', '#/give', '#/request', '#/plans/goal-famA', '#/community', '#/simulator', '#/network', '#/campaigns', '#/campaigns/c-winter', '#/map', '#/insights', '#/tradeoffs', '#/business', '#/passport/pc-bl-laptops', '#/volunteer']) {
   test(`accessibility: no serious violations on ${route}`, async ({ page }) => {
     await fresh(page, route);
     await page.waitForTimeout(300);

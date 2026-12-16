@@ -3,6 +3,7 @@
  * These are not field results. Run: npm run bench   → writes bench/results/benchmarks.json
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
+import { generateCandidates, OBJECTIVES, paretoFront } from '../src/engine/objectives';
 import { plan, POLICIES } from '../src/engine/allocate';
 import { metrics, type Metrics } from '../src/engine/analytics';
 import { applyDisruption, replan, replanNaive } from '../src/engine/replan';
@@ -89,6 +90,30 @@ out.scale = [1, 2, 4, 8].map((k) => {
 });
 
 mkdirSync('bench/results', { recursive: true });
+// ---- allocation objectives: which weighting wins on which objective, across perturbed communities ----
+{
+  const objIds = OBJECTIVES.map((o) => o.id);
+  const wins: Record<string, Record<string, number>> = Object.fromEntries(objIds.map((id) => [id, {}]));
+  let frontSizes = 0, balancedOnFront = 0, fcfsOnFront = 0;
+  const M = 10;
+  for (let i = 0; i < M; i++) {
+    const c = perturb(base, 3000 + i);
+    const cur = plan(c);
+    const cs = generateCandidates(c, cur, { previous: cur.allocations }, { samples: 8 });
+    const front = paretoFront(cs, objIds);
+    frontSizes += front.length;
+    if (front.some((x) => x.id === 'balanced')) balancedOnFront++;
+    if (front.some((x) => x.id === 'fcfs')) fcfsOnFront++;
+    for (const o of OBJECTIVES) {
+      const best = Math.max(...cs.map((x) => (o.higherBetter ? x.values[o.id] : -x.values[o.id])));
+      for (const x of cs) if (Math.abs((o.higherBetter ? x.values[o.id] : -x.values[o.id]) - best) < 1e-9) wins[o.id]![x.id] = (wins[o.id]![x.id] ?? 0) + 1;
+    }
+  }
+  out.objectives = { communities: M, candidatesPerCommunity: 16, meanParetoFrontSize: round(frontSizes / M, 2), balancedOnFront, fcfsOnFront,
+    bestOnEachObjective: Object.fromEntries(Object.entries(wins).map(([k, v]) => [k, Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 4)])),
+    note: 'Counts of communities (of 10) in which each option tied for best on that objective. Ties are common.' };
+  console.log('\nobjectives', JSON.stringify(out.objectives, null, 1));
+}
 writeFileSync('bench/results/benchmarks.json', JSON.stringify(out, null, 1));
 console.log(JSON.stringify({ seed: out.seed, replanning: out.replanning, scale: out.scale }, null, 1));
 for (const [o, v] of Object.entries(cmp)) { console.log(`\nrelay vs ${o} over ${N} perturbed communities (better/tie/worse, mean relay vs mean ${o})`); for (const [k, x] of Object.entries(v)) console.log(`  ${k.padEnd(24)} ${x.relayBetter}/${x.tie}/${x.relayWorse}   ${x.meanRelay} vs ${x.meanOther}`); }
