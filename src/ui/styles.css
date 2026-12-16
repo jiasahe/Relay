@@ -324,3 +324,21 @@ button.big { min-height: 48px; padding: .6rem 1.4rem; font-size: 1.05rem; }
 .mainnav { flex-wrap: nowrap; }
 @media (max-width: 1180px) { .mainnav a:nth-child(n+6) { display: none; } }
 .season-banner .btn { margin-left: auto; }
+
+/* ---------- objectives / trade-offs ---------- */
+.obj-weights { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .3rem 1.2rem; margin-top: .6rem; }
+.obj-weights input[type=range] { flex: 1; }
+.tradeoffs { list-style: none; padding: 0; margin: .3rem 0 .6rem; display: grid; gap: .2rem; }
+.tradeoffs .gain span[aria-hidden] { color: var(--brand); }
+.tradeoffs .loss span[aria-hidden] { color: var(--bad, #a33); }
+.scatter { width: 100%; height: auto; max-width: 34rem; display: block; margin: .5rem 0; }
+.scatter .axis { stroke: var(--line); }
+.scatter .axis-label { font-size: 11px; fill: var(--muted); }
+.scatter .tick { font-size: 10px; fill: var(--muted); }
+.scatter .front-line { fill: none; stroke: var(--brand); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.scatter .pt { fill: #fff; stroke: var(--muted); stroke-width: 1.5; }
+.scatter .pt.front { fill: var(--brand); stroke: var(--brand-deep); }
+.scatter .pt.base { stroke: var(--ember); stroke-width: 2; }
+.scatter .pt.chosen { stroke: var(--ink); stroke-width: 2.5; }
+.scatter .pt-label { font-size: 10px; fill: var(--ink); }
+tr.row-chosen td { background: var(--evergreen-tint); }
