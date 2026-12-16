@@ -8,6 +8,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { createCommunity } from '../data/seed';
 import { withSeasonalDrives } from '../data/seasonal';
+import { demoBusinessProfiles } from '../data/business';
 import { POLICIES } from '../engine/allocate';
 import type { Disruption } from '../engine/replan';
 import { LOCKED_STATES, type Allocation, type PlanResult } from '../engine/types';
@@ -28,6 +29,7 @@ export function initialState(): AppState {
   return {
     ...s,
     members: { corps: [{ id: 'm1', name: 'Coordinator (you)', role: 'admin' }] },
+    business: demoBusinessProfiles(),
     settings: { ...s.settings, lang: (typeof navigator !== 'undefined' && navigator.language?.startsWith('es')) ? 'es' : 'en' },
   };
 }
@@ -37,7 +39,7 @@ function migrate(s: AppState): AppState {
   const base = initialState();
   // saved before the seasonal drives existed → add them (their own records only)
   const community = s.community.campaigns ? s.community : withSeasonalDrives(s.community);
-  return { ...base, ...s, notices: s.notices ?? [], noticesRead: s.noticesRead ?? {}, verifications: s.verifications ?? [], community };
+  return { ...base, ...s, notices: s.notices ?? [], noticesRead: s.noticesRead ?? {}, verifications: s.verifications ?? [], business: s.business ?? demoBusinessProfiles(), community };
 }
 function loadDemo(): AppState {
   try {

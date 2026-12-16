@@ -256,3 +256,17 @@ test('winter drive: progress comes from the plan and a pledge counts toward it',
   await page.goto('/#/campaigns/c-winter');
   await expect.poll(ifConfirmed).toBeGreaterThan(before);
 });
+
+test('relay for business: cost inputs drive the savings estimate; records carry no tax claim', async ({ page }) => {
+  await fresh(page, '#/business');
+  await page.getByRole('button', { name: 'Open as Northwind Office Partners' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Northwind Office Partners' })).toBeVisible();
+  await expect(page.getByText('$69.00 per unit', { exact: false })).toBeVisible();
+  await page.getByRole('tab', { name: 'Sites & costs' }).click();
+  await page.getByLabel('Disposal cost per unit (USD)').fill('10');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('tab', { name: 'Overview' }).click();
+  await expect(page.getByText('$34.00 per unit', { exact: false })).toBeVisible();
+  await page.getByRole('tab', { name: 'Records & impact' }).click();
+  await expect(page.getByText(/not tax receipts/)).toBeVisible();
+});

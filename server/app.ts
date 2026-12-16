@@ -79,6 +79,8 @@ export class Relay {
       notices: s.notices.filter((n) => ids.has(n.to)).slice(-200),
       noticesRead: Object.fromEntries(Object.entries(s.noticesRead).filter(([k]) => ids.has(k))),
       verifications: s.verifications.filter((v) => coord || ids.has(v.orgId)),
+      // cost inputs are commercially sensitive: only the organisation itself sees them
+      business: Object.fromEntries(Object.entries(s.business ?? {}).filter(([org]) => ids.has(org))),
     };
     return {
       version: this.version, state, plan: this.plan, codes,

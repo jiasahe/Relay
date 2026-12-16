@@ -5,6 +5,7 @@ import type { Reason } from '../engine/compat';
 import { CAMP_EN, CAMP_ES } from './i18n-camp';
 import { OBJ_EN, OBJ_ES } from './i18n-obj';
 import { MAP_EN, MAP_ES } from './i18n-map';
+import { BIZ_EN, BIZ_ES } from './i18n-biz';
 import { GIVE_EN, GIVE_ES, REQ_EN, REQ_ES } from './i18n-give';
 import { LIVE_EN, LIVE_ES } from './i18n-live';
 import { ORG_EN, ORG_ES } from './i18n-org';
@@ -333,7 +334,7 @@ const es: Dict = {
   'pk.library': 'Biblioteca', 'pk.community-center': 'Centro comunitario', 'pk.food-pantry': 'Banco de alimentos', 'pk.shelter': 'Albergue', 'pk.volunteer-org': 'Organización de voluntarios', 'pk.public-service': 'Servicio público',
 };
 
-export const DICTS: Record<Lang, Dict> = { en: { ...en, ...LIVE_EN, ...GIVE_EN, ...REQ_EN, ...ORG_EN, ...CAMP_EN, ...OBJ_EN, ...MAP_EN }, es: { ...es, ...LIVE_ES, ...GIVE_ES, ...REQ_ES, ...ORG_ES, ...CAMP_ES, ...OBJ_ES, ...MAP_ES } };
+export const DICTS: Record<Lang, Dict> = { en: { ...en, ...LIVE_EN, ...GIVE_EN, ...REQ_EN, ...ORG_EN, ...CAMP_EN, ...OBJ_EN, ...MAP_EN, ...BIZ_EN }, es: { ...es, ...LIVE_ES, ...GIVE_ES, ...REQ_ES, ...ORG_ES, ...CAMP_ES, ...OBJ_ES, ...MAP_ES, ...BIZ_ES } };
 
 export function translate(lang: Lang, key: string, p?: Record<string, string | number>): string {
   let s = DICTS[lang][key] ?? DICTS.en[key] ?? key;

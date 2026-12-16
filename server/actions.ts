@@ -389,6 +389,24 @@ export function applyLive(ctx: Ctx, actingAs: string, a: LiveAction, deps: { fin
       if (camp.endsAt <= camp.startsAt) throw bad('dates-invalid');
       return { state: apply(a.type === 'add-campaign' ? { type: 'add-campaign', campaign: camp } : { type: 'update-campaign', id: camp.id, patch: camp }), result: camp.id };
     }
+    case 'set-business': {
+      if (!can(ctx, a.orgId, 'admin')) throw forbidden('admins-only');
+      const org = c.participants.find((x) => x.id === a.orgId);
+      if (!org || org.kind === 'individual' || org.kind === 'family') throw bad('not-an-organization');
+      const p = a.profile;
+      const money = (v: unknown) => int(Math.round(Number(v) || 0), 0, 10_000_000, 'amount');
+      if (!Array.isArray(p.sites) || p.sites.length > 20) throw bad('sites');
+      const sites = p.sites.map((x, i) => {
+        const zone = str(x.zone, 40, 'zone', 1);
+        if (!c.zones.some((z) => z.id === zone)) throw bad('zone-missing');
+        return { id: /^[a-z0-9-]{1,40}$/.test(String(x.id)) ? String(x.id) : `site-${i + 1}`, name: str(x.name, 60, 'site-name', 2), zone };
+      });
+      const profile = {
+        sites, disposalCentsPerUnit: money(p.disposalCentsPerUnit), storageCentsPerUnitMonth: money(p.storageCentsPerUnitMonth),
+        monthsStored: int(Math.round(Number(p.monthsStored) || 0), 0, 60, 'months'), kgPerUnit: Math.max(0, Math.min(5000, Math.round((Number(p.kgPerUnit) || 0) * 10) / 10)), updatedAt: Date.now(),
+      };
+      return { state: apply({ type: 'set-business', orgId: a.orgId, profile }) };
+    }
     case 'set-policy': {
       if (!isCoord(ctx, actingAs)) throw forbidden('coordinators-only');
       const p = a.policy;

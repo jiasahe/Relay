@@ -27,6 +27,22 @@ export interface HistoryEntry { state: AllocationState | 'released' | 'declined'
 export interface Notice { id: string; to: string; at: number; code: string; p: Record<string, string | number>; link?: string }
 export interface VerificationRequest { id: string; orgId: string; by: string; note: string; at: number; status: 'pending' | 'approved' | 'rejected'; decidedBy?: string; decisionNote?: string }
 
+/** Relay for Business: an organisation's own sites and cost inputs. Private to that organisation. Money in integer cents. */
+export interface BusinessSite { id: string; name: string; zone: string }
+export interface BusinessProfile {
+  sites: BusinessSite[];
+  /** What it would cost the business to dispose of one unit instead (hauling, landfill, e-waste fees). */
+  disposalCentsPerUnit: number;
+  /** What storing one unit costs per month. */
+  storageCentsPerUnitMonth: number;
+  /** How many months the item would otherwise sit in storage. */
+  monthsStored: number;
+  /** Average weight of one unit, for diversion estimates. */
+  kgPerUnit: number;
+  updatedAt: number;
+  synthetic?: boolean;
+}
+
 export interface AppState {
   version: 2;
   community: Community;
@@ -43,6 +59,7 @@ export interface AppState {
   /** participantId → time of the last notice they have read */
   noticesRead: Record<string, number>;
   verifications: VerificationRequest[];
+  business?: Record<string, BusinessProfile>;
   settings: { lang: Lang; actingAs: string; textScale: number; reduceMotion: boolean; policy: Policy; onboarded: boolean };
   /** Demo clock (the synthetic community is dated December 2026); live mode uses the real time. */
   now: number;
@@ -82,6 +99,7 @@ export type Action =
   | { type: 'decide-verification'; id: string; status: 'approved' | 'rejected'; by: string; note: string }
   | { type: 'add-campaign'; campaign: NonNullable<Community['campaigns']>[number] }
   | { type: 'update-campaign'; id: string; patch: Partial<NonNullable<Community['campaigns']>[number]> }
+  | { type: 'set-business'; orgId: string; profile: BusinessProfile }
   | { type: 'scenario'; state: Partial<AppState> };
 
 const push = (h: AppState['history'], id: string, e: HistoryEntry) => ({ ...h, [id]: [...(h[id] ?? []), e] });
@@ -184,6 +202,7 @@ export function reducer(s: AppState, a: Action): AppState {
     }
     case 'add-campaign': return { ...s, community: { ...s.community, campaigns: [...(s.community.campaigns ?? []), a.campaign] } };
     case 'update-campaign': return { ...s, community: { ...s.community, campaigns: (s.community.campaigns ?? []).map((x) => (x.id === a.id ? { ...x, ...a.patch } : x)) } };
+    case 'set-business': return { ...s, business: { ...(s.business ?? {}), [a.orgId]: a.profile } };
   }
 }
 

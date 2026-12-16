@@ -363,7 +363,7 @@ export function csvToListings(text: string, ownerId: string, zones: string[]): A
   });
 }
 
-function BulkImport() {
+export function BulkImport({ site, zone }: { site?: string; zone?: string } = {}) {
   const { t } = useT();
   const { state, dispatch } = useStore();
   const [text, setText] = useState('');
@@ -385,7 +385,7 @@ function BulkImport() {
           <tbody>{rows.map((r) => <tr key={r.row}><td>{r.row}</td><td>{r.listing.title || '—'}</td><td>{r.listing.kind || '—'}</td><td className="num">{r.listing.quantity}</td>
             <td>{r.errors.length ? <span className="field-error">{r.errors.map((e) => e.message).join(' ')}</span> : '✓'}</td></tr>)}</tbody>
         </table></div>
-        <button className="primary" style={{ marginTop: '.75rem' }} disabled={!valid.length} onClick={async () => { const r = await dispatch({ type: 'add-listings', listings: valid.map((v) => v.listing) }); if (!r.ok) { toast(errorText(t, r.error)); return; } toast(t('give.bulk.done', { n: valid.length })); setRows(null); setText(''); }}>{t('give.bulk.import', { n: valid.length })}</button>
+        <button className="primary" style={{ marginTop: '.75rem' }} disabled={!valid.length} onClick={async () => { const r = await dispatch({ type: 'add-listings', listings: valid.map((v) => (site ? { ...v.listing, site, zone: zone ?? v.listing.zone } : v.listing)) }); if (!r.ok) { toast(errorText(t, r.error)); return; } toast(t('give.bulk.done', { n: valid.length })); setRows(null); setText(''); }}>{t('give.bulk.import', { n: valid.length })}</button>
       </>}
     </div>
   );

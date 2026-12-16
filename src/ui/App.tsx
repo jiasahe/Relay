@@ -21,6 +21,7 @@ import { Simulator } from './pages/Simulator';
 import { Volunteer } from './pages/Volunteer';
 import { Tradeoffs } from './pages/Tradeoffs';
 import { MapPage } from './pages/MapPage';
+import { Business } from './pages/Business';
 import { Insights } from './pages/Insights';
 import { CampaignPage, Campaigns } from './pages/Campaigns';
 
@@ -28,7 +29,7 @@ const PRIMARY = [
   ['discover', 'nav.discover'], ['give', 'nav.give'], ['request', 'nav.request'], ['plans', 'nav.plans'], ['campaigns', 'nav.campaigns'], ['map', 'nav.map'], ['community', 'nav.community'],
 ] as const;
 const SECONDARY = [
-  ['volunteer', 'nav.volunteer'], ['network', 'nav.network'], ['insights', 'nav.insights'], ['tradeoffs', 'nav.tradeoffs'], ['simulator', 'nav.simulator'], ['scenarios', 'nav.scenarios'], ['messages', 'nav.messages'],
+  ['volunteer', 'nav.volunteer'], ['network', 'nav.network'], ['business', 'nav.business'], ['insights', 'nav.insights'], ['tradeoffs', 'nav.tradeoffs'], ['simulator', 'nav.simulator'], ['scenarios', 'nav.scenarios'], ['messages', 'nav.messages'],
   ['org', 'nav.org'], ['impact', 'nav.impact'], ['settings', 'nav.settings'],
 ] as const;
 
@@ -83,6 +84,7 @@ function Shell() {
     case 'simulator': content = <Simulator />; break;
     case 'tradeoffs': content = <Tradeoffs />; break;
     case 'map': content = <MapPage />; break;
+    case 'business': content = <Business />; break;
     case 'insights': content = <Insights />; break;
     case 'scenarios': content = mode === 'demo' ? <Scenarios /> : <div className="empty"><p>{t('err.not-allowed-in-live-mode')}</p></div>; break;
     case 'messages': content = <Messages />; break;

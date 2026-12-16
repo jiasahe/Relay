@@ -205,6 +205,15 @@ describe('organisations, moderation and administration', () => {
     expect((await alice.act('corps', { type: 'decide-verification', id: vr.id, status: 'approved', note: 'Checked district list' })).status).toBe(200);
     expect((await carol.state()).data.state.community.participants.find((p: { id: string }) => p.id === org).verified).toBe(true);
   });
+  it('business cost inputs: admin-only to change, visible only to the organisation', async () => {
+    const profile = { sites: [{ id: 'main', name: 'Main building', zone: 'oldtown' }], disposalCentsPerUnit: 1250, storageCentsPerUnitMonth: 100, monthsStored: 2, kgPerUnit: 3, updatedAt: 0 };
+    expect((await bob.act(org, { type: 'set-business', orgId: org, profile })).status).toBe(403); // editor, not admin
+    expect((await carol.act(org, { type: 'set-business', orgId: org, profile: { ...profile, sites: [{ id: 'x', name: 'Bad', zone: 'nowhere' }] } })).status).toBe(400);
+    expect((await carol.act(C, { type: 'set-business', orgId: C, profile })).status).toBe(400); // a person is not an organisation
+    expect((await carol.act(org, { type: 'set-business', orgId: org, profile: { ...profile, disposalCentsPerUnit: 12.7 } })).status).toBe(200);
+    expect((await carol.state()).data.state.business[org].disposalCentsPerUnit).toBe(13); // integer cents
+    expect((await alice.state()).data.state.business[org]).toBeUndefined(); // not even the coordinator
+  });
   it('reports are moderated by coordinators only', async () => {
     const target = (await alice.act(A, { type: 'add-listing', listing: listing(A) })).data.result[0];
     expect((await carol.act(C, { type: 'report', report: { targetType: 'listing', targetId: target, reason: 'scam', note: '' } })).status).toBe(200);
