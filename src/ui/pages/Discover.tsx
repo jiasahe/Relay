@@ -190,6 +190,7 @@ function ListingDialog({ listing, onClose, onReport }: { listing: Listing | null
         ))}</ul>
       </>}
       <div className="btn-row" style={{ marginTop: '1rem' }}>
+        <a className="btn small-btn" href={`#/passport/${listing.id}`} onClick={onClose}>{t('pp.open')}</a>
         <button className="danger small-btn" onClick={() => onReport(listing.id)}>{t('c.report')}</button>
         <span className="muted small">{participantName(c, listing.ownerId)}</span>
       </div>

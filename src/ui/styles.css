@@ -390,3 +390,8 @@ td.best { font-weight: 700; color: var(--brand-deep); }
 .map-detail table th, .map-detail table td { padding-left: .3rem; padding-right: .3rem; }
 .biz-tabs { flex-wrap: wrap; margin-bottom: 1rem; }
 .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; color: var(--brand-deep); margin: 0 0 .2rem; font-weight: 600; }
+.share-wrap { display: inline-flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.share-url { width: min(26rem, 100%); }
+.timeline { padding-left: 1.2rem; }
+.timeline > li { margin: .5rem 0; }
+@media print { header, nav, .banner, footer, .btn, button { display: none !important; } }

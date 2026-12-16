@@ -10,6 +10,7 @@ import { COORDINATOR, stepAllowed, useStore } from '../store';
 import { errorText } from '../errors';
 import { HandoffCode, ScanCode } from '../Handoff';
 import { partiesOf } from '../../shared/state';
+import { api } from '../live';
 
 export function Plans() {
   const { t, lang } = useT();
@@ -98,7 +99,7 @@ export function PlanPage({ goalId }: { goalId: string }) {
         </div>
         <div className="btn-row">
           {!shareView && <button className="primary" disabled={!proposedReady} onClick={reserveAll}>{t('plan.reserveAll')} ({proposedReady})</button>}
-          <button onClick={() => { const url = `${location.origin}${location.pathname}#/plans/${goal.id}?share=1`; navigator.clipboard?.writeText(url).catch(() => undefined); toast(t('plan.shared')); }}>{t('plan.shareLink')}</button>
+          {(me === goal.requesterId || mode === 'demo') && <ShareButton goalId={goal.id} />}
         </div>
       </div>
       <ChangePanel />
@@ -280,4 +281,25 @@ export function PlanPage({ goalId }: { goalId: string }) {
       </li>
     );
   }
+}
+
+/** Live: a server-issued, unguessable token for a public read-only page. Demo: a preview of what that page shows. */
+function ShareButton({ goalId }: { goalId: string }) {
+  const { t } = useT();
+  const { mode } = useStore();
+  const [url, setUrl] = useState('');
+  const make = async () => {
+    try {
+      const u = mode === 'live' ? `${location.origin}${location.pathname}#/s/${(await api.share(goalId)).token}` : `${location.origin}${location.pathname}#/plans/${goalId}?share=1`;
+      setUrl(u);
+      await navigator.clipboard?.writeText(u).catch(() => undefined);
+      toast(t('plan.shared'));
+    } catch (e) { toast(errorText(t, (e as { code?: string }).code)); }
+  };
+  return (
+    <span className="share-wrap">
+      <button onClick={() => void make()}>{mode === 'live' ? t('plan.shareLink') : t('plan.sharePreview')}</button>
+      {url && <input className="mono small share-url" readOnly value={url} aria-label={t('plan.shareUrl')} onFocus={(e) => e.currentTarget.select()} />}
+    </span>
+  );
 }

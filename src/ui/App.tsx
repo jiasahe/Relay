@@ -22,6 +22,8 @@ import { Volunteer } from './pages/Volunteer';
 import { Tradeoffs } from './pages/Tradeoffs';
 import { MapPage } from './pages/MapPage';
 import { Business } from './pages/Business';
+import { Passport } from './pages/Passport';
+import { SharedRequest } from './pages/SharedRequest';
 import { Insights } from './pages/Insights';
 import { CampaignPage, Campaigns } from './pages/Campaigns';
 
@@ -66,7 +68,7 @@ function Shell() {
     return () => window.removeEventListener('keydown', close);
   }, [moreOpen]);
 
-  const needsAuth = mode === 'live' && !me;
+  const needsAuth = mode === 'live' && !me && page !== 's';
   const secondary = SECONDARY.filter(([p]) => mode === 'demo' || p !== 'scenarios');
 
   let content;
@@ -85,6 +87,8 @@ function Shell() {
     case 'tradeoffs': content = <Tradeoffs />; break;
     case 'map': content = <MapPage />; break;
     case 'business': content = <Business />; break;
+    case 'passport': content = <Passport id={route[1] ?? ''} />; break;
+    case 's': content = <SharedRequest token={route[1] ?? ''} />; break;
     case 'insights': content = <Insights />; break;
     case 'scenarios': content = mode === 'demo' ? <Scenarios /> : <div className="empty"><p>{t('err.not-allowed-in-live-mode')}</p></div>; break;
     case 'messages': content = <Messages />; break;

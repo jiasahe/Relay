@@ -99,3 +99,32 @@ test('a reload keeps the session and the data (persisted on the server)', async 
   await expect(family.getByText(`Signed in as ${FAMILY.name}`)).toBeVisible();
   await expect(family.locator('.state.completed').first()).toBeVisible();
 });
+
+test('a share link opens for someone signed out and shows no private details; the item passport shows the handoff chain', async ({ browser }) => {
+  await family.getByRole('button', { name: 'Copy share link' }).click();
+  const url = await family.getByLabel('Share link').inputValue();
+  expect(url).toMatch(/#\/s\/[A-Za-z0-9_-]{16,}/);
+  const anon = await liveContext(browser);
+  await anon.goto(`/${new URL(url).hash}`);
+  await expect(anon.getByText('Shared request')).toBeVisible();
+  await expect(anon.getByText(/no names, addresses/)).toBeVisible();
+  await expect(anon.getByText('Oak Street')).toHaveCount(0);
+  await expect(anon.getByText(FAMILY.name)).toHaveCount(0);
+  // a forged token is refused
+  await anon.goto('/#/s/not-a-real-token-123456');
+  await expect(anon.getByText('This link is not valid any more.')).toBeVisible();
+  await anon.context().close();
+
+  // the donor's passport for the laptop lists the completed handoff, and does not name the household
+  // (a fully handed-over item no longer shows in Discover, so open its passport by id)
+  const listingId = await donor.evaluate(async () => {
+    const s = await (await fetch('/api/state', { headers: { 'x-relay-client': '1' } })).json();
+    // the first account administers the community and listed as the coordinators' identity
+    return s.state.community.listings.find((x: { kind: string }) => x.kind === 'laptop').id as string;
+  });
+  await donor.goto(`/#/passport/${listingId}`);
+  await expect(donor.getByRole('heading', { name: 'Where it has been' })).toBeVisible();
+  await expect(donor.locator('.timeline .state.completed')).toBeVisible();
+  // (the donor took part in this handoff, so they may see the household's display name; others see "A household in …")
+  await expect(donor.locator('.timeline')).toContainText('handoff code checked');
+});

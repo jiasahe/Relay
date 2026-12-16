@@ -60,7 +60,7 @@ export function Business() {
               <thead><tr><th>{t('c.what')}</th><th>{t('biz.col.site')}</th><th className="num">{t('biz.col.qty')}</th><th className="num">{t('biz.col.free')}</th><th className="num">{t('biz.col.matched')}</th><th className="num">{t('biz.col.agreed')}</th><th className="num">{t('biz.col.done')}</th><th>{t('biz.col.repeat')}</th><th /></tr></thead>
               <tbody>{rep.stock.map((s) => (
                 <tr key={s.listing.id} className={s.listing.status === 'paused' ? 'muted' : undefined}>
-                  <td>{s.listing.title}{s.listing.status === 'paused' && <span className="tag" style={{ marginLeft: '.3rem' }}>{t('biz.paused')}</span>}</td>
+                  <td><a href={`#/passport/${s.listing.id}`}>{s.listing.title}</a>{s.listing.status === 'paused' && <span className="tag" style={{ marginLeft: '.3rem' }}>{t('biz.paused')}</span>}</td>
                   <td className="small">{s.listing.site || zoneName(c, s.listing.zone)}</td>
                   <td className="num"><QtyEdit l={s.listing} min={s.agreed + s.done} onSave={(q) => act({ type: 'update-listing', id: s.listing.id, patch: { quantity: q } }, t('biz.saved'))} /></td>
                   <td className="num">{s.free}</td><td className="num">{s.proposed}</td><td className="num">{s.agreed}</td><td className="num">{s.done}</td>
