@@ -36,6 +36,27 @@ export function sanitizeRemote(x: unknown): RemoteExtraction | null {
   return { needs, canPickUp: typeof o.canPickUp === 'boolean' ? o.canPickUp : null, urgency: o.urgency === 1 || o.urgency === 2 || o.urgency === 3 ? o.urgency : undefined };
 }
 
+/** Combine a validated remote answer with the local result (which keeps redaction and questions). */
+export function mergeRemote(local: Extraction, remote: RemoteExtraction | null): Extraction {
+  if (!remote || !remote.needs.length) return local;
+  return {
+    ...local, extractor: 'adaption-remote',
+    canPickUp: remote.canPickUp ?? local.canPickUp,
+    needs: remote.needs.map((n) => ({ ...n, label: FN_BY_ID[n.fn]!.label[local.language], urgency: remote.urgency ?? local.urgency, evidence: '', confidence: 0.8 })),
+  };
+}
+
+/** Live mode: ask the Relay server's proxy (which holds the key). Any error → the local rules result. */
+export async function extractVia(text: string, call: (redacted: string) => Promise<unknown>, timeoutMs = 6000): Promise<Extraction> {
+  const local = extractRequest(text);
+  try {
+    const remote = await Promise.race([call(local.cleanText), new Promise<null>((r) => setTimeout(() => r(null), timeoutMs))]);
+    return mergeRemote(local, sanitizeRemote(remote));
+  } catch {
+    return local;
+  }
+}
+
 export const adaption = {
   isConfigured: () => !!URL_,
   status: () => (URL_ ? `Adaption proxy configured: ${URL_}` : 'Adaption Labs: not connected in this build — using rules-v1 (offline)'),
@@ -48,13 +69,8 @@ export const adaption = {
       const timer = setTimeout(() => ctl.abort(), timeoutMs);
       const res = await fetch(URL_, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: local.cleanText }), signal: ctl.signal });
       clearTimeout(timer);
-      const remote = sanitizeRemote(await res.json());
-      if (!res.ok || !remote || !remote.needs.length) return local;
-      return {
-        ...local, extractor: 'adaption-remote',
-        canPickUp: remote.canPickUp ?? local.canPickUp,
-        needs: remote.needs.map((n) => ({ ...n, label: FN_BY_ID[n.fn]!.label[local.language], urgency: remote.urgency ?? local.urgency, evidence: '', confidence: 0.8 })),
-      };
+      if (!res.ok) return local;
+      return mergeRemote(local, sanitizeRemote(await res.json()));
     } catch {
       return local;
     }

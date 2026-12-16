@@ -6,6 +6,10 @@
  */
 import { redact } from '../src/engine/extract';
 import { sanitizeRemote, type RemoteExtraction } from '../src/engine/adapters/adaption';
+import { FUNCTIONS } from '../src/engine/catalog';
+
+// Same instruction as the training file (scripts/adaption-dataset.ts), so train and serve match.
+const INSTRUCTION = `Extract the resources requested as JSON: {"needs":[{"fn","kind","quantity","requires"}],"canPickUp":true|false|null,"urgency":1|2|3}. fn must be one of: ${FUNCTIONS.map((f) => f.id).join(', ')}. Output JSON only.`;
 
 export async function extractRemote(text: string): Promise<RemoteExtraction | null> {
   const key = process.env.ADAPTION_API_KEY, endpoint = process.env.ADAPTION_ENDPOINT, model = process.env.ADAPTION_MODEL ?? '';
@@ -14,13 +18,14 @@ export async function extractRemote(text: string): Promise<RemoteExtraction | nu
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 8000);
-    // OpenAI-compatible chat-completions shape; adjust in one place if the provider differs.
+    // Adaption documents an OpenAI-compatible endpoint, POST /api/v1/chat/completions (docs.adaptionlabs.ai, read Dec 16 2026).
+    // The base URL and the raw-HTTP auth header were NOT stated in the pages read: Bearer is an assumption — verify it.
     const res = await fetch(endpoint, {
       method: 'POST', signal: ctl.signal,
       headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model, temperature: 0, messages: [
-        { role: 'system', content: 'Extract the resources requested as JSON: {"needs":[{"fn","kind","quantity","requires"}],"canPickUp":bool|null,"urgency":1|2|3}. Use only ids from the Relay catalog. Output JSON only.' },
-        { role: 'user', content: clean },
+      body: JSON.stringify({ model, temperature: 0, ...(process.env.ADAPTION_JSON_MODE === '1' ? { response_format: { type: 'json_object' } } : {}), messages: [
+        { role: 'system', content: INSTRUCTION },
+        { role: 'user', content: `Request: ${clean}` },
       ] }),
     });
     clearTimeout(t);

@@ -7,3 +7,4 @@ playwright-report/
 .env*
 scratch/
 data/*.db*
+adaption/adapted.jsonl

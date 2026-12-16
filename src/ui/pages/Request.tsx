@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { CATEGORIES, FN_BY_ID, FUNCTIONS, KINDS, kindsForFunction } from '../../engine/catalog';
 import { VoiceButton, voiceSupported } from '../capture';
 import { extractRequest, type Extraction } from '../../engine/extract';
+import { extractVia } from '../../engine/adapters/adaption';
+import { api } from '../live';
 import type { Goal, Need, Urgency } from '../../engine/types';
 import { validateGoal, type Issue } from '../../engine/validate';
 import { go, participant, toast, useQuery } from '../common';
@@ -26,7 +28,7 @@ const ATTRS_FOR_FN = (fn: string) => [...new Set(kindsForFunction(fn).flatMap((k
 
 export function RequestPage() {
   const { t, lang } = useT();
-  const { state, dispatch } = useStore();
+  const { state, dispatch, mode, health } = useStore();
   const c = state.community;
   const me = participant(c, state.settings.actingAs);
   const [text, setText] = useState('');
@@ -44,8 +46,9 @@ export function RequestPage() {
   const [keepText, setKeepText] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const understand = () => {
-    const e = extractRequest(text);
+  const understand = async () => {
+    // live + the server reports an Adaption proxy → try it (redacted text only); otherwise / on any error: rules-v1
+    const e = mode === 'live' && health?.adaption ? await extractVia(text, (clean) => api.extract(clean)) : extractRequest(text);
     setEx(e);
     setNeeds(e.needs.map((n) => ({ key: uid('dn'), fn: n.fn, kind: n.kind ?? '', label: n.label, quantity: n.quantity, urgency: n.urgency, essential: true, acceptSubstitutes: true, requires: n.requires, dependsOn: '', confidence: n.confidence })));
     if (e.canPickUp !== null) setCanPickUp(e.canPickUp);
@@ -94,7 +97,7 @@ export function RequestPage() {
         <label htmlFor="req-text">{t('req.say')}</label>
         <textarea id="req-text" value={text} placeholder={t('req.text.ph')} onChange={(e) => setText(e.target.value)} />
         <div className="btn-row" style={{ marginTop: '.5rem' }}>
-          <button className="primary" disabled={!text.trim()} onClick={understand}>{t('req.understand')}</button>
+          <button className="primary" disabled={!text.trim()} onClick={() => void understand()}>{t('req.understand')}</button>
           <VoiceButton lang={lang} onText={(txt, final) => { setText(txt); if (final && txt) setTimeout(() => document.getElementById('req-understand-hint')?.focus(), 0); }} />
         </div>
         {voiceSupported() && <p className="hint">{t('voice.privacy')}</p>}
