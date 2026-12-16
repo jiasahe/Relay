@@ -90,7 +90,8 @@ export function transportCandidates(c: Community, listing: Listing, goal: Goal):
   });
 }
 
-export function checkMatch(c: Community, need: Need, goal: Goal, listing: Listing, requester?: Participant): MatchCheck {
+export function checkMatch(c: Community, need: Need, goal: Goal, listing: Listing, requesterArg?: Participant): MatchCheck {
+  const requester = requesterArg ?? c.participants.find((p) => p.id === goal.requesterId);
   const reasons: string[] = [];
   const blockers: string[] = [];
   const kind = KIND_BY_ID[listing.kind];
@@ -152,7 +153,8 @@ export function checkMatch(c: Community, need: Need, goal: Goal, listing: Listin
   }
 
   // ---- soft score ----
-  const fit = exact ? 1 : kind.substituteFit;
+  // a generic need ("any computer") still prefers the best-fitting kind
+  const fit = need.kind ? (exact ? 1 : kind.substituteFit) : kind.substituteFit;
   const prefKeys = Object.keys(need.prefers);
   const prefMet = prefKeys.filter((k) => String(prop(listing, k)) === String(need.prefers[k])).length;
   const prefScore = prefKeys.length ? prefMet / prefKeys.length : 1;

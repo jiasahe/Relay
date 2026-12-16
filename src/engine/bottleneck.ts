@@ -25,11 +25,18 @@ export interface BottleneckResult {
   after: Metrics;
 }
 
-const HUB = 'oldtown';
+/** The zone closest to the middle of the community — where a hypothetical resource is placed. */
+function hubZone(c: Community): string {
+  const cx = c.zones.reduce((s, z) => s + z.x, 0) / c.zones.length;
+  const cy = c.zones.reduce((s, z) => s + z.y, 0) / c.zones.length;
+  return [...c.zones].sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0]?.id ?? '';
+}
 const BROAD: Window[] = [0, 1, 2, 3, 4].map((d) => ({ day: d, start: 9, end: 17 }));
 
 export function candidateInterventions(c: Community, base: PlanResult): Intervention[] {
   const out: Intervention[] = [];
+  const hub = hubZone(c);
+  const hubName = c.zones.find((z) => z.id === hub)?.name ?? hub;
   const needById = new Map(c.goals.flatMap((g) => g.needs.map((n) => [n.id, n] as const)));
   const transportish = base.unmet.filter((u) => u.reason === 'transport-unavailable' || u.reason === 'schedule-conflict');
   if (transportish.length) {
@@ -37,14 +44,14 @@ export function candidateInterventions(c: Community, base: PlanResult): Interven
       out.push({
         id: `vol-weekday-${vehicle}`, kind: 'volunteer',
         title: `One more ${vehicle} driver, weekday daytime`,
-        detail: `A volunteer ${vehicle} (capacity ${cap}) based in Old Town, Mon–Fri 9–17, up to 4 trips.`,
-        apply: (x) => ({ ...x, transport: [...x.transport, mkVol(`what-if-${vehicle}-wd`, vehicle, cap, BROAD, 4)] }),
+        detail: `A volunteer ${vehicle} (capacity ${cap}) based in ${hubName}, Mon–Fri 9–17, up to 4 trips.`,
+        apply: (x) => ({ ...x, transport: [...x.transport, mkVol(`what-if-${vehicle}-wd`, hub, vehicle, cap, BROAD, 4)] }),
       });
     }
     out.push({
       id: 'vol-weekend-van', kind: 'volunteer', title: 'One more van driver, Saturday',
-      detail: 'A volunteer van (capacity 30) based in Old Town, Saturday 9–17, up to 4 trips.',
-      apply: (x) => ({ ...x, transport: [...x.transport, mkVol('what-if-van-sat', 'van', 30, [{ day: 5, start: 9, end: 17 }], 4)] }),
+      detail: `A volunteer van (capacity 30) based in ${hubName}, Saturday 9–17, up to 4 trips.`,
+      apply: (x) => ({ ...x, transport: [...x.transport, mkVol('what-if-van-sat', hub, 'van', 30, [{ day: 5, start: 9, end: 17 }], 4)] }),
     });
   }
   // supply: for each function with unmet demand, add the most-requested exact kind
@@ -63,8 +70,8 @@ export function candidateInterventions(c: Community, base: PlanResult): Interven
     const attrs = mostMissingAttrs(c, base, kind);
     out.push({
       id: `supply-${kind}`, kind: 'supply', title: `${units} more: ${label}${Object.keys(attrs).length ? ` (${Object.values(attrs).join(', ')})` : ''}`,
-      detail: `${units} units dropped off at the Old Town hub, deliverable within 12 km on weekdays.`,
-      apply: (x) => ({ ...x, listings: [...x.listings, mkListing(`what-if-${kind}`, kind, units, attrs)] }),
+      detail: `${units} units dropped off at a ${hubName} hub, deliverable within 12 km on weekdays.`,
+      apply: (x) => ({ ...x, listings: [...x.listings, mkListing(`what-if-${kind}`, hub, kind, units, attrs)] }),
     });
   }
   // windows: donors whose items were compatible but blocked by schedule → add a Saturday window
@@ -100,14 +107,14 @@ function mostMissingAttrs(c: Community, base: PlanResult, kind: string): Record<
   return Object.fromEntries(best.split('&').map((p) => p.split('=')).filter(([, v]) => v).map(([a, v]) => [a!, Number.isNaN(Number(v)) ? v! : Number(v)]));
 }
 
-function mkVol(id: string, vehicle: TransportOffer['vehicle'], capacity: number, windows: Window[], maxTrips: number): TransportOffer {
-  return { id, ownerId: 'what-if', name: 'Hypothetical volunteer', vehicle, capacity, zone: HUB, rangeKm: 14, windows, maxTrips, status: 'active' };
+function mkVol(id: string, zone: string, vehicle: TransportOffer['vehicle'], capacity: number, windows: Window[], maxTrips: number): TransportOffer {
+  return { id, ownerId: 'what-if', name: 'Hypothetical volunteer', vehicle, capacity, zone, rangeKm: 14, windows, maxTrips, status: 'active' };
 }
 
-function mkListing(id: string, kind: string, quantity: number, attributes: Record<string, string | number>): Listing {
+function mkListing(id: string, zone: string, kind: string, quantity: number, attributes: Record<string, string | number>): Listing {
   return {
     id, ownerId: 'what-if', title: `Hypothetical ${KIND_BY_ID[kind]?.label.en ?? kind}`, description: '', kind, attributes, quantity,
-    condition: 'good', mode: KIND_BY_ID[kind]!.volume === 0 ? 'service' : 'donate', zone: HUB, windows: [...BROAD, { day: 5, start: 9, end: 13 }],
+    condition: 'good', mode: KIND_BY_ID[kind]!.volume === 0 ? 'service' : 'donate', zone, windows: [...BROAD, { day: 5, start: 9, end: 13 }],
     canDeliver: true, deliveryRangeKm: 12, restrictions: [], status: 'active', createdAt: Date.UTC(2026, 11, 20),
   };
 }

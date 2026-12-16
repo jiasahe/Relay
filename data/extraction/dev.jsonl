@@ -1,0 +1,20 @@
+{"id":"d01","lang":"en","text":"We just moved here with 3 kids and need beds and winter coats. No car.","expected":{"needs":[{"fn":"sleeping","quantity":3},{"fn":"coat","quantity":3}],"canPickUp":false}}
+{"id":"d02","lang":"es","text":"Necesito una computadora para que mi hija haga la tarea en casa.","expected":{"needs":[{"fn":"computing","quantity":1,"requires":{"home":true}}],"canPickUp":null}}
+{"id":"d03","lang":"en","text":"Our pantry needs 3 shelves and some office supplies. We can pick up.","expected":{"needs":[{"fn":"storage","quantity":3},{"fn":"office-supplies","quantity":1}],"canPickUp":true}}
+{"id":"d04","lang":"en","text":"Looking for a tutor for 5th grade math, twice a week.","expected":{"needs":[{"fn":"tutoring","quantity":1}],"canPickUp":null}}
+{"id":"d05","lang":"es","text":"Somos cuatro y necesitamos comida y ollas. No tenemos carro.","expected":{"needs":[{"fn":"food-box","quantity":4},{"fn":"kitchen","quantity":1}],"canPickUp":false}}
+{"id":"d06","lang":"en","text":"Science teacher here: 10 microscopes that can see cells, plus goggles for 20 students.","expected":{"needs":[{"fn":"microscopy","quantity":10,"requires":{"magnification400":true}},{"fn":"lab-safety","quantity":20}],"canPickUp":null}}
+{"id":"d07","lang":"en","text":"I need an interpreter (Arabic) for a parent-teacher meeting.","expected":{"needs":[{"fn":"language-help","quantity":1,"requires":{"language":"ar"}}],"canPickUp":null}}
+{"id":"d08","lang":"es","text":"Quiero aprender inglés, ¿hay clases de inglés por la noche?","expected":{"needs":[{"fn":"english-classes","quantity":1}],"canPickUp":null}}
+{"id":"d09","lang":"en","text":"Need help moving a couch and two dressers this Saturday, urgent.","expected":{"needs":[{"fn":"labor","quantity":1},{"fn":"storage","quantity":2}],"canPickUp":null,"urgency":3}}
+{"id":"d10","lang":"en","text":"Two backpacks and school supplies for 2nd grade and 4th grade please.","expected":{"needs":[{"fn":"backpack","quantity":2},{"fn":"school-kit","quantity":1,"requires":{"grade":2}},{"fn":"school-kit","quantity":1,"requires":{"grade":4}}],"canPickUp":null}}
+{"id":"d11","lang":"en","text":"Community garden: lumber and hand tools, we have a truck.","expected":{"needs":[{"fn":"lumber","quantity":1},{"fn":"tools-hand","quantity":1}],"canPickUp":true}}
+{"id":"d12","lang":"es","text":"Mis 2 hijos necesitan zapatos y mochilas para la escuela.","expected":{"needs":[{"fn":"shoes","quantity":2},{"fn":"backpack","quantity":2}],"canPickUp":null}}
+{"id":"d13","lang":"en","text":"Laptop with a USB-C charger for online classes. My wifi works.","expected":{"needs":[{"fn":"computing","quantity":1},{"fn":"charging","quantity":1,"requires":{"connector":"usb-c"}}],"canPickUp":null}}
+{"id":"d14","lang":"en","text":"Shelter needs 6 chairs and 2 tables for a study room. We don't have a vehicle.","expected":{"needs":[{"fn":"seating","quantity":6},{"fn":"desk","quantity":2}],"canPickUp":false}}
+{"id":"d15","lang":"en","text":"Sheets, blankets and towels for a family of five.","expected":{"needs":[{"fn":"bedding","quantity":1}],"canPickUp":null}}
+{"id":"d16","lang":"es","text":"Necesitamos 3 camas y un escritorio, es urgente.","expected":{"needs":[{"fn":"sleeping","quantity":3},{"fn":"desk","quantity":1}],"canPickUp":null,"urgency":3}}
+{"id":"d17","lang":"en","text":"Our library would like storage space for the book drive.","expected":{"needs":[{"fn":"space","quantity":1}],"canPickUp":null}}
+{"id":"d18","lang":"en","text":"Any computer access to print my resume, no internet at home.","expected":{"needs":[{"fn":"computing","quantity":1}],"canPickUp":null}}
+{"id":"d19","lang":"es","text":"Busco tutoría de lectura para mi hijo de primer grado.","expected":{"needs":[{"fn":"tutoring","quantity":1}],"canPickUp":null}}
+{"id":"d20","lang":"en","text":"Grandma is moving in, she needs a real bed — a cot won't work.","expected":{"needs":[{"fn":"sleeping","quantity":1,"requires":{"permanent":true}}],"canPickUp":null}}
