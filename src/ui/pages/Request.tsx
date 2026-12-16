@@ -5,7 +5,7 @@ import { VoiceButton, voiceSupported } from '../capture';
 import { extractRequest, type Extraction } from '../../engine/extract';
 import type { Goal, Need, Urgency } from '../../engine/types';
 import { validateGoal, type Issue } from '../../engine/validate';
-import { go, participant, toast } from '../common';
+import { go, participant, toast, useQuery } from '../common';
 import { fnLabel, useT } from '../i18n';
 import { uid, useStore } from '../store';
 import { groupsToWindows, WindowsEditor, type WindowGroup } from './WindowsEditor';
@@ -38,6 +38,8 @@ export function RequestPage() {
   const [range, setRange] = useState(5);
   const [groups, setGroups] = useState<WindowGroup[]>([{ days: [0, 1, 2, 3, 4], start: 17, end: 20 }, { days: [5], start: 9, end: 15 }]);
   const [errors, setErrors] = useState<Issue[]>([]);
+  const campaignParam = useQuery().get('campaign') ?? '';
+  const campaign = (c.campaigns ?? []).find((k) => k.id === campaignParam && k.status === 'active' && (k.openToRequests || k.organizerId === state.settings.actingAs));
   const [whenSel, setWhenSel] = useState<When>('evenings');
   const [keepText, setKeepText] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -57,7 +59,7 @@ export function RequestPage() {
     const gid = uid('goal');
     const idOf = new Map(needs.map((n) => [n.key, `${gid}-${n.key}`]));
     const goal: Goal = {
-      id: gid, requesterId: state.settings.actingAs, title: title.trim() || needs.map((n) => fnLabel(lang, n.fn)).join(', '), text: keepText ? (ex?.cleanText ?? text) : '', keepText, zone,
+      id: gid, requesterId: state.settings.actingAs, title: title.trim() || needs.map((n) => fnLabel(lang, n.fn)).join(', '), text: keepText ? (ex?.cleanText ?? text) : '', keepText, zone, campaignId: campaign?.id,
       windows: groupsToWindows(whenSel === 'custom' ? groups : WHEN_GROUPS[whenSel]), canPickUp, pickupRangeKm: canPickUp ? range : 0, createdAt: Date.now(),
       needs: needs.map((n): Need => ({
         id: idOf.get(n.key)!, goalId: gid, fn: n.fn, kind: n.kind || undefined, label: n.label || fnLabel(lang, n.fn), quantity: n.quantity, urgency: n.urgency,
@@ -87,6 +89,7 @@ export function RequestPage() {
   return (
     <>
       <div className="page-head"><div><h1>{t('req.title')}</h1><p className="muted">{t('req.lede2')}</p></div></div>
+      {campaign && <div className={`callout camp-callout theme-${campaign.theme}`}><b>{t('camp.askingIn', { title: campaign.title })}</b> <a className="small" href="#/request">{t('camp.notDrive')}</a></div>}
       <div className="panel">
         <label htmlFor="req-text">{t('req.say')}</label>
         <textarea id="req-text" value={text} placeholder={t('req.text.ph')} onChange={(e) => setText(e.target.value)} />

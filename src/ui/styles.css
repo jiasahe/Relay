@@ -302,3 +302,25 @@ button.big { min-height: 48px; padding: .6rem 1.4rem; font-size: 1.05rem; }
 .need-cards { list-style: none; padding: 0; margin: 0; }
 .need-card { margin-bottom: .8rem; }
 .need-more summary { cursor: pointer; font-size: .9rem; color: var(--brand-deep); min-height: 36px; display: flex; align-items: center; }
+
+/* ---------- seasonal drives: evergreen + warm cream, restrained ---------- */
+:root { --evergreen: #2f5d46; --evergreen-tint: #e6efe7; --cream: #faf5e8; --ember: #b07a24; }
+.season-banner { display: flex; align-items: center; gap: 1.1rem; background: var(--cream); border: 1px solid #e7dcc2; border-left: 4px solid var(--evergreen); border-radius: var(--radius); padding: 1rem 1.2rem; margin: 1rem 0 0; flex-wrap: wrap; }
+.season-banner h2 { font-family: var(--serif); font-size: 1.2rem; margin: 0 0 .2rem; color: var(--evergreen); }
+.season-banner p { margin: .2rem 0; }
+.season-banner .progress { max-width: 30rem; }
+.season-mark { flex: none; }
+.season-glyph { display: inline-grid; place-items: center; border-radius: 50%; background: var(--sunk); color: var(--brand-deep); font-size: 1.3rem; flex: none; }
+.camp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+.camp-card { display: flex; flex-direction: column; gap: .5rem; }
+.camp-card.theme-winter, .camp-head.theme-winter { background: var(--cream); border-color: #e7dcc2; }
+.camp-head.theme-winter { border: 1px solid #e7dcc2; border-radius: var(--radius); padding: 1rem; }
+.camp-card .h3 a { color: var(--ink); text-decoration: none; }
+.camp-card .h3 a:hover { text-decoration: underline; }
+.camp-lines { list-style: none; margin: 0; padding: 0; font-size: .9rem; }
+.camp-lines li { display: flex; justify-content: space-between; border-top: 1px dashed var(--line); padding: .2rem 0; }
+.camp-callout.theme-winter { border-color: var(--evergreen); background: var(--cream); }
+.camp-callout { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; }
+.mainnav { flex-wrap: nowrap; }
+@media (max-width: 1180px) { .mainnav a:nth-child(n+6) { display: none; } }
+.season-banner .btn { margin-left: auto; }

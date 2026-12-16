@@ -85,7 +85,8 @@ function sanitizeListing(s: AppState, raw: Partial<Listing>, ownerId: string, ex
   } else if (!KIND_BY_ID[kind]) throw bad('kind-missing');
   const photos = Array.isArray(raw.photos) ? raw.photos.slice(0, 4).map(photo).filter((x): x is string => !!x) : undefined;
   const campaignId = raw.campaignId ? str(raw.campaignId, 80, 'campaign') : undefined;
-  if (campaignId && !(s.community.campaigns ?? []).some((c) => c.id === campaignId && c.status === 'active')) throw bad('campaign-missing');
+  // joining a drive needs it to be active; a listing already in a drive keeps its link after the drive closes
+  if (campaignId && campaignId !== existing?.campaignId && !(s.community.campaigns ?? []).some((c) => c.id === campaignId && c.status === 'active')) throw bad('campaign-missing');
   const d = raw.details ?? {};
   const l: Listing = {
     id: existing?.id ?? pickId(raw.id, (x) => s.community.listings.some((l) => l.id === x), 'l'), ownerId, kind, custom,
@@ -345,7 +346,7 @@ export function applyLive(ctx: Ctx, actingAs: string, a: LiveAction, deps: { fin
       return { state: next };
     }
     case 'create-org': {
-      if (actingAs !== ctx.user.participant_id) throw forbidden('create-as-yourself');
+      // the signed-in person becomes the first admin, whichever identity they were acting as
       const kind = ORG_KINDS.find((k) => k === a.kind);
       if (!kind) throw bad('kind-invalid');
       const zone = str(a.zone, 40, 'zone', 1);
@@ -376,7 +377,7 @@ export function applyLive(ctx: Ctx, actingAs: string, a: LiveAction, deps: { fin
       const existing = a.type === 'update-campaign' ? (c.campaigns ?? []).find((x) => x.id === a.id) : undefined;
       if (a.type === 'update-campaign' && !existing) throw bad('campaign-missing');
       const organizerId = existing?.organizerId ?? raw.organizerId;
-      if (!can(ctx, organizerId)) throw forbidden();
+      if (!can(ctx, organizerId) && !(existing && isCoord(ctx, actingAs))) throw forbidden();
       const zone = str(raw.zone, 40, 'zone', 1);
       if (!c.zones.some((z) => z.id === zone)) throw bad('zone-missing');
       const camp: Campaign = {

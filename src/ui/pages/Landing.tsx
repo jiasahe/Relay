@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { metrics } from '../../engine/analytics';
 import { useT } from '../i18n';
 import { useStore } from '../store';
+import { SeasonBanner } from './Campaigns';
 
 export function Landing() {
   const { t } = useT();
@@ -11,6 +12,7 @@ export function Landing() {
   const active = c.listings.filter((l) => l.status === 'active');
   return (
     <>
+      <SeasonBanner />
       <section className="hero">
         <div>
           <h1>{t('land.title')}</h1>

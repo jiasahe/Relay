@@ -29,7 +29,7 @@ export interface FunctionDef {
 
 export type CategoryId =
   | 'school' | 'electronics' | 'furniture' | 'clothing' | 'household' | 'food' | 'tools'
-  | 'lab' | 'office' | 'building' | 'services' | 'facilities';
+  | 'lab' | 'office' | 'building' | 'services' | 'facilities' | 'kids';
 
 export const CATEGORIES: Array<{ id: CategoryId; en: string; es: string; icon: string }> = [
   { id: 'school', en: 'School supplies & books', es: 'Útiles escolares y libros', icon: 'book' },
@@ -37,6 +37,7 @@ export const CATEGORIES: Array<{ id: CategoryId; en: string; es: string; icon: s
   { id: 'furniture', en: 'Furniture & beds', es: 'Muebles y camas', icon: 'sofa' },
   { id: 'clothing', en: 'Clothing', es: 'Ropa', icon: 'shirt' },
   { id: 'household', en: 'Household essentials', es: 'Artículos del hogar', icon: 'home' },
+  { id: 'kids', en: 'Toys & children’s items', es: 'Juguetes y artículos infantiles', icon: 'gift' },
   { id: 'food', en: 'Food', es: 'Alimentos', icon: 'apple' },
   { id: 'tools', en: 'Tools & equipment', es: 'Herramientas', icon: 'wrench' },
   { id: 'lab', en: 'Laboratory equipment', es: 'Equipo de laboratorio', icon: 'flask' },
@@ -84,6 +85,13 @@ export const FUNCTIONS: FunctionDef[] = [
   { id: 'tutoring', label: { en: 'Tutoring', es: 'Tutoría' }, category: 'services', flags: [] },
   { id: 'labor', label: { en: 'Volunteer help (moving, assembly)', es: 'Ayuda voluntaria (mudanza, armado)' }, category: 'services', flags: [] },
   { id: 'space', label: { en: 'Space to store or meet', es: 'Espacio para guardar o reunirse' }, category: 'facilities', flags: [] },
+  // seasonal drives (winter, holidays, back-to-school, relief)
+  { id: 'toys', label: { en: 'Toys and games', es: 'Juguetes y juegos' }, category: 'kids', flags: [] },
+  { id: 'books', label: { en: 'Books to read', es: 'Libros para leer' }, category: 'school', flags: [] },
+  { id: 'meal', label: { en: 'A family meal or holiday food', es: 'Una comida familiar o de temporada' }, category: 'food', flags: [] },
+  { id: 'hygiene', label: { en: 'Hygiene and personal care', es: 'Higiene y cuidado personal' }, category: 'household', flags: [] },
+  { id: 'warm-layers', label: { en: 'Hats, gloves and scarves', es: 'Gorros, guantes y bufandas' }, category: 'clothing', flags: [] },
+  { id: 'event-help', label: { en: 'Event and drive volunteers', es: 'Voluntariado para eventos y campañas' }, category: 'services', flags: [] },
 ];
 
 export const KINDS: KindDef[] = [
@@ -132,6 +140,14 @@ export const KINDS: KindDef[] = [
   { id: 'esl-class', fn: 'english-classes', label: { en: 'English class seat', es: 'Lugar en clase de inglés' }, props: {}, volume: 0, matchAttrs: [], substituteFit: 1, keywords: ['english class', 'esl', 'clases de inglés'] },
   { id: 'tutor', fn: 'tutoring', label: { en: 'Tutor (sessions)', es: 'Tutor (sesiones)' }, props: {}, volume: 0, matchAttrs: ['subject'], substituteFit: 1, keywords: ['tutor', 'tutoring', 'homework help', 'tutoría'] },
   { id: 'moving-help', fn: 'labor', label: { en: 'Moving/assembly help (hours)', es: 'Ayuda con mudanza/armado (horas)' }, props: {}, volume: 0, matchAttrs: [], substituteFit: 1, keywords: ['moving help', 'assembly', 'labor'] },
+  { id: 'toy', fn: 'toys', label: { en: 'Toy or game (new or like new)', es: 'Juguete o juego (nuevo o como nuevo)' }, props: {}, volume: 1, matchAttrs: [], substituteFit: 1, keywords: ['toy', 'toys', 'game', 'board game', 'puzzle', 'lego', 'doll', 'juguete', 'juguetes', 'juego de mesa', 'rompecabezas', 'muñeca'] },
+  { id: 'kids-book', fn: 'books', label: { en: 'Children’s or young adult book', es: 'Libro infantil o juvenil' }, props: {}, volume: 0.2, matchAttrs: [], substituteFit: 1, keywords: ['children’s book', 'picture book', 'novel', 'books', 'storybook', 'libro infantil', 'cuento', 'cuentos', 'novela'] },
+  { id: 'meal-kit', fn: 'meal', label: { en: 'Holiday meal kit (sealed groceries)', es: 'Kit de comida de temporada (alimentos sellados)' }, props: {}, volume: 2, matchAttrs: [], substituteFit: 1, keywords: ['meal kit', 'holiday meal', 'dinner', 'turkey', 'ham', 'cena', 'comida de fiestas', 'pavo'] },
+  { id: 'grocery-card-meal', fn: 'meal', label: { en: 'Shared community meal seat', es: 'Lugar en comida comunitaria' }, props: {}, volume: 0, matchAttrs: [], substituteFit: 0.8, keywords: ['community meal', 'shared meal', 'comida comunitaria'] },
+  { id: 'hygiene-kit', fn: 'hygiene', label: { en: 'Hygiene kit', es: 'Kit de higiene' }, props: {}, volume: 0.5, matchAttrs: [], substituteFit: 1, keywords: ['hygiene', 'toiletries', 'soap', 'shampoo', 'toothbrush', 'diapers', 'higiene', 'jabón', 'pañales'] },
+  { id: 'warm-set', fn: 'warm-layers', label: { en: 'Hat, gloves and scarf set', es: 'Juego de gorro, guantes y bufanda' }, props: {}, volume: 0.3, matchAttrs: [], substituteFit: 1, keywords: ['hat', 'gloves', 'scarf', 'mittens', 'beanie', 'gorro', 'guantes', 'bufanda'] },
+  { id: 'blanket', fn: 'bedding', label: { en: 'Warm blanket', es: 'Cobija gruesa' }, props: {}, volume: 1, matchAttrs: [], substituteFit: 0.9, keywords: ['blanket', 'comforter', 'quilt', 'cobija', 'manta', 'frazada', 'edredón'] },
+  { id: 'event-volunteer', fn: 'event-help', label: { en: 'Drive or event volunteer (hours)', es: 'Voluntario para campaña o evento (horas)' }, props: {}, volume: 0, matchAttrs: [], substituteFit: 1, keywords: ['volunteer', 'sorting', 'wrapping', 'serving', 'setup', 'voluntario', 'clasificar', 'servir'] },
   { id: 'storage-space', fn: 'space', label: { en: 'Storage space (pallet spots)', es: 'Espacio de almacenamiento' }, props: {}, volume: 0, matchAttrs: [], substituteFit: 1, keywords: ['storage', 'warehouse', 'space'] },
 ];
 

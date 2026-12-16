@@ -7,6 +7,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { createCommunity } from '../data/seed';
+import { withSeasonalDrives } from '../data/seasonal';
 import { POLICIES } from '../engine/allocate';
 import type { Disruption } from '../engine/replan';
 import { LOCKED_STATES, type Allocation, type PlanResult } from '../engine/types';
@@ -23,7 +24,7 @@ export const DEMO_NOW = Date.UTC(2026, 11, 16, 15);
 export type Mode = 'demo' | 'live';
 
 export function initialState(): AppState {
-  const s = emptyState(createCommunity(), POLICIES.balanced!, DEMO_NOW);
+  const s = emptyState(withSeasonalDrives(createCommunity()), POLICIES.balanced!, DEMO_NOW);
   return {
     ...s,
     members: { corps: [{ id: 'm1', name: 'Coordinator (you)', role: 'admin' }] },
@@ -34,7 +35,9 @@ export function initialState(): AppState {
 function migrate(s: AppState): AppState {
   // older saved demo states predate notices/verifications/campaigns
   const base = initialState();
-  return { ...base, ...s, notices: s.notices ?? [], noticesRead: s.noticesRead ?? {}, verifications: s.verifications ?? [], community: { ...s.community, campaigns: s.community.campaigns ?? base.community.campaigns } };
+  // saved before the seasonal drives existed → add them (their own records only)
+  const community = s.community.campaigns ? s.community : withSeasonalDrives(s.community);
+  return { ...base, ...s, notices: s.notices ?? [], noticesRead: s.noticesRead ?? {}, verifications: s.verifications ?? [], community };
 }
 function loadDemo(): AppState {
   try {

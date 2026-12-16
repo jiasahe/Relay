@@ -239,3 +239,20 @@ test('allocation lab shows who got the scarce computers under each method', asyn
   await expect(row).toBeVisible();
   await expect(row.getByRole('cell')).not.toHaveCount(0);
 });
+
+test('winter drive: progress comes from the plan and a pledge counts toward it', async ({ page }) => {
+  await fresh(page, '#/campaigns/c-winter');
+  await expect(page.getByRole('heading', { level: 1, name: 'Winter warmth drive' })).toBeVisible();
+  const ifConfirmed = async () => Number((await page.locator('.stat', { hasText: 'if every match is confirmed' }).locator('b').textContent())!.replace('%', ''));
+  const before = await ifConfirmed();
+  await page.getByRole('link', { name: 'Give to this drive' }).click();
+  await expect(page.getByText('Giving to: Winter warmth drive')).toBeVisible();
+  await page.getByRole('button', { name: /Describe it/ }).click();
+  await page.getByLabel(/Describe it in your own words/).fill('Five winter coats, adult L, like new.');
+  await page.getByRole('button', { name: 'Fill the form from my description' }).click();
+  await expect(page.locator('#g-a-size')).toHaveValue('adult-L');
+  await page.getByRole('button', { name: 'Publish listing' }).click();
+  await expect(page.getByText(/Listed!|Listed\./).first()).toBeVisible();
+  await page.goto('/#/campaigns/c-winter');
+  await expect.poll(ifConfirmed).toBeGreaterThan(before);
+});

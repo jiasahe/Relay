@@ -1,0 +1,33 @@
+/** Strings for volunteering, organisations and verification. */
+export const ORG_EN: Record<string, string> = {
+  'nav.volunteer': 'Volunteer to drive',
+  'vol.title': 'Volunteer to drive', 'vol.lede': 'Offer a few trips. Relay only gives you a trip that fits your area, times and vehicle, and you can cancel anytime — the plan is rebuilt around you.',
+  'vol.vehicle': 'Vehicle', 'vol.from': 'Starting area', 'vol.range': 'How far (km)', 'vol.trips': 'Trips you can do', 'vol.when': 'When you can drive',
+  'vol.safety': 'Pickups happen at agreed public or doorstep handoffs. You see an exact address only after both sides confirm. Never carry people you do not know through Relay.',
+  'vol.submit': 'Offer to drive', 'vol.added': 'Thank you — Relay will plan trips around your times.', 'vol.mine': 'My driving offers', 'vol.none': 'No offers yet.',
+  'vol.jobs': '{n} trips in the current plan', 'vol.cancelled': 'Cancelled', 'vol.cancel': 'I can’t make it',
+  'org.memberEmail': 'Add by email', 'org.memberEmail.help': 'They need a Relay account with this email first.', 'org.created': 'Organisation created. You are its admin.',
+  'org.create': 'Create an organisation', 'org.create.help': 'For schools, nonprofits, businesses and groups. You become its admin and can add members. A coordinator can verify it later.',
+  'org.create.name': 'Organisation name', 'org.create.kind': 'Type',
+  'ver.title': 'Verification', 'ver.help': 'Verified organisations get a badge. A community coordinator checks what you write here — for example a public listing, registration number or a contact at a known partner.',
+  'ver.note': 'How can a coordinator confirm you?', 'ver.note.ph': 'e.g. We are listed on the school district site as …', 'ver.request': 'Ask for verification', 'ver.sent': 'Sent to coordinators.',
+  'ver.pending': 'Waiting for a coordinator to review your request.', 'ver.rejected': 'Not approved: {note}. You can ask again with more detail.',
+  'ver.queue': 'Verification requests', 'ver.none': 'No pending requests.', 'ver.approve': 'Approve', 'ver.reject': 'Decline', 'ver.reason': 'Reason (shown to the organisation)',
+  'ver.coordHelp': 'Check the evidence outside Relay before approving. Approval only adds a badge; it is not an endorsement or a legal check.',
+};
+export const ORG_ES: Record<string, string> = {
+  'nav.volunteer': 'Ser conductor voluntario',
+  'vol.title': 'Ser conductor voluntario', 'vol.lede': 'Ofrezca algunos viajes. Relay solo le asigna viajes que encajan con su zona, horario y vehículo, y puede cancelar cuando quiera: el plan se rehace sin usted.',
+  'vol.vehicle': 'Vehículo', 'vol.from': 'Zona de salida', 'vol.range': 'Distancia (km)', 'vol.trips': 'Viajes que puede hacer', 'vol.when': 'Cuándo puede manejar',
+  'vol.safety': 'Las entregas son en puntos acordados o en la puerta. Solo ve una dirección exacta cuando ambas partes confirman. No transporte personas desconocidas a través de Relay.',
+  'vol.submit': 'Ofrecerme a manejar', 'vol.added': 'Gracias: Relay planificará viajes según sus horarios.', 'vol.mine': 'Mis ofertas de manejo', 'vol.none': 'Aún no hay ofertas.',
+  'vol.jobs': '{n} viajes en el plan actual', 'vol.cancelled': 'Cancelado', 'vol.cancel': 'No puedo ir',
+  'org.memberEmail': 'Agregar por correo', 'org.memberEmail.help': 'Primero necesita una cuenta de Relay con este correo.', 'org.created': 'Organización creada. Usted la administra.',
+  'org.create': 'Crear una organización', 'org.create.help': 'Para escuelas, organizaciones, negocios y grupos. Usted la administra y puede agregar miembros. Coordinación puede verificarla después.',
+  'org.create.name': 'Nombre de la organización', 'org.create.kind': 'Tipo',
+  'ver.title': 'Verificación', 'ver.help': 'Las organizaciones verificadas reciben una insignia. Coordinación revisa lo que escriba aquí, por ejemplo un registro público, un número de registro o un contacto en una organización conocida.',
+  'ver.note': '¿Cómo puede confirmarlo coordinación?', 'ver.note.ph': 'p. ej. Aparecemos en el sitio del distrito escolar como …', 'ver.request': 'Pedir verificación', 'ver.sent': 'Enviado a coordinación.',
+  'ver.pending': 'Esperando la revisión de coordinación.', 'ver.rejected': 'No aprobado: {note}. Puede pedirlo de nuevo con más detalle.',
+  'ver.queue': 'Solicitudes de verificación', 'ver.none': 'No hay solicitudes pendientes.', 'ver.approve': 'Aprobar', 'ver.reject': 'Rechazar', 'ver.reason': 'Motivo (lo verá la organización)',
+  'ver.coordHelp': 'Revise la evidencia fuera de Relay antes de aprobar. Aprobar solo agrega una insignia; no es un respaldo ni una revisión legal.',
+};

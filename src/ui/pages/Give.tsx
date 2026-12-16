@@ -5,7 +5,7 @@ import { checkMatch } from '../../engine/compat';
 import { extractRequest } from '../../engine/extract';
 import type { Condition, Listing, ListingMode, Window } from '../../engine/types';
 import { findDuplicates, validateListing, type Issue } from '../../engine/validate';
-import { participant, toast } from '../common';
+import { participant, toast, useQuery } from '../common';
 import { kindLabel, useT } from '../i18n';
 import { uid, useStore } from '../store';
 import { CameraCapture, FilePick, VoiceButton, cameraSupported, voiceSupported } from '../capture';
@@ -59,6 +59,9 @@ export function Give() {
   const me = participant(c, state.settings.actingAs);
   const isOrg = !!me && !['individual', 'family'].includes(me.kind);
   const prefs = useMemo(loadPrefs, []);
+  const campaignParam = useQuery().get('campaign') ?? '';
+  const campaign = (c.campaigns ?? []).find((k) => k.id === campaignParam && k.status === 'active');
+  const [onlyDrive, setOnlyDrive] = useState(true);
   const blank = (): Draft2 => ({
     title: '', description: '', kind: '', attributes: {}, quantity: 1, condition: 'good', mode: 'donate', lendDays: 14,
     zone: prefs.zone && c.zones.some((z) => z.id === prefs.zone) ? prefs.zone : me?.zone ?? c.zones[0]!.id,
@@ -103,7 +106,7 @@ export function Give() {
       attributes: Object.fromEntries(Object.entries(d.attributes).filter(([k, v]) => v !== '' && attrs.includes(k)).map(([k, v]) => [k, /^\d+$/.test(v) ? Number(v) : v])),
       quantity: d.quantity, condition: isService ? 'good' : d.condition, mode: isService ? 'service' : d.mode, lendDays: d.mode === 'lend' ? d.lendDays : undefined, zone: d.zone,
       windows, canDeliver: !isService && d.canDeliver, deliveryRangeKm: !isService && d.canDeliver ? d.deliveryRangeKm : 0,
-      restrictions: d.restrictions, status: 'active', createdAt: Date.now(), photo: d.photos[0], photos: d.photos.length ? d.photos : undefined,
+      restrictions: campaign && onlyDrive ? [...new Set([...d.restrictions, 'campaign-only'])] : d.restrictions, campaignId: campaign?.id, status: 'active', createdAt: Date.now(), photo: d.photos[0], photos: d.photos.length ? d.photos : undefined,
       recurring: d.recurringEvery || undefined, details: details && Object.keys(details).length ? details : undefined,
     };
   };
@@ -146,6 +149,13 @@ export function Give() {
       {tab === 'bulk' && isOrg ? <BulkImport /> : (
         <div className="split">
           <form className="give-form" onSubmit={(e) => { e.preventDefault(); void submit(); }} noValidate>
+            {campaign && (
+              <div className={`callout camp-callout theme-${campaign.theme}`}>
+                <b>{t('camp.givingTo', { title: campaign.title })}</b>
+                <label className="check"><input type="checkbox" checked={onlyDrive} onChange={(e) => setOnlyDrive(e.target.checked)} />{t('camp.onlyDrive')}</label>
+                <a className="small" href="#/give">{t('camp.notDrive')}</a>
+              </div>
+            )}
             <section className="panel" aria-labelledby="g-start">
               <h2 id="g-start" className="h3">{t('give.start')}</h2>
               <div className="methods">
