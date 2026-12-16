@@ -76,6 +76,10 @@ Counts show runs where Relay was **better / tied / worse**, followed by the mean
 | Volunteer km (fewer is better) | 27 / 0 / **3** · 117 vs 144 | 24 / 0 / **6** · 117 vs 139 | Manual uses none |
 | Needs held back for a missing dependency | 4 / 26 / 0 | 4 / 26 / 0 | 8 / 22 / 0 |
 
+![Relay vs baselines over 30 communities](docs/charts/relay-vs-baselines.svg)
+
+The charts are generated from `bench/results/benchmarks.json` by `npx tsx scripts/charts.ts`.
+
 How to read this honestly:
 - Relay most reliably helps **more different requests** and leaves fewer with nothing (29/30 vs FCFS).
 - On **completing whole requests** it beats Nearest in only 9 of 30 runs and loses in 6, so the gain there is small and inconsistent.
@@ -101,10 +105,14 @@ What does matter is the hard guarantee. Reserved and confirmed handoffs are **lo
 
 | Copies | Listings | Requests | Needs | Drivers | Plan time | Repair iterations |
 |---|---|---|---|---|---|---|
-| 1 | 101 | 29 | 60 | 15 | 28 ms | 3 |
-| 2 | 202 | 58 | 120 | 30 | 404 ms | 4 |
-| 4 | 404 | 116 | 240 | 60 | 1.23 s | 7 |
-| 8 | 808 | 232 | 480 | 120 | 1.93 s | 11 |
+| 1 | 101 | 29 | 60 | 15 | 6 ms | 3 |
+| 2 | 202 | 58 | 120 | 30 | 44 ms | 4 |
+| 4 | 404 | 116 | 240 | 60 | 395 ms | 7 |
+| 8 | 808 | 232 | 480 | 120 | 1.81 s | 11 |
+
+Run on 16 Dec 2026 (afternoon). An earlier run the same morning measured 28 ms / 404 ms / 1.23 s / 1.93 s. Timings vary with machine load, and small sizes vary most. Only the order of magnitude is meaningful.
+
+![Planning time](docs/charts/planning-time.svg)
 
 Growth is clearly super-linear. SPFA-based successive shortest paths is simple but not fast. It is fine for a neighbourhood or a town in the browser. A city-scale deployment would need a faster solver, for example network simplex or OR-Tools, running on a server. Listed in PERSONAL_TASKS.md.
 

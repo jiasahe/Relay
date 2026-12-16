@@ -1,11 +1,11 @@
 # Test results
 
-These are actual results from runs on 16 Dec 2026, around 09:00 EST, on macOS with Node 24, Chromium 1255 (Playwright 1.65.2) and Vitest 5. Re-run them yourself; don't trust this file blindly.
+These are actual results from runs on 16 Dec 2026, around 15:30 EST, on macOS with Node 24, Chromium 1255 (Playwright 1.65.2) and Vitest 5. Re-run them yourself; don't trust this file blindly.
 
 ```bash
 npm run typecheck   # tsc --noEmit (strict, noUncheckedIndexedAccess)
-npm test            # Vitest: engine (node) + ui (jsdom)
-npm run test:e2e    # Playwright on the production build, desktop 1440×900 + Pixel 5
+npm test            # Vitest: engine (node) + server (node, real SQLite in a temp dir) + ui (jsdom)
+npm run test:e2e    # Playwright: production build on desktop 1440×900 + Pixel 5, plus a live server project
 npm run bench       # benchmarks + extraction evaluation (see BENCHMARKS.md)
 ```
 
@@ -13,11 +13,12 @@ npm run bench       # benchmarks + extraction evaluation (see BENCHMARKS.md)
 
 | Suite | Result |
 |---|---|
-| TypeScript strict typecheck | **pass**, 0 errors |
-| Vitest, engine (34 tests) | **34 / 34 pass** |
+| TypeScript strict typecheck | **pass**, 0 errors. No linter is configured. |
+| Vitest, engine (60 tests) | **60 / 60 pass** |
+| Vitest, server (22 tests) | **22 / 22 pass** |
 | Vitest, UI (20 tests) | **20 / 20 pass** |
-| Playwright e2e | **50 pass, 0 fail**. 2 are skipped by design: the keyboard test is desktop-only and the overflow test mobile-only. The 16 screenshot captures run only with `SHOTS=1`. |
-| axe-core accessibility (WCAG 2 A/AA, serious and critical only) | **0 violations** on 8 pages × 2 viewports |
+| Playwright e2e (desktop + mobile + live) | **78 pass, 0 fail.** 36 skipped by design: 34 screenshot captures run only with `SHOTS=1`, the keyboard test is desktop-only, and the overflow test is mobile-only. |
+| axe-core accessibility (WCAG 2 A/AA, serious and critical only) | **0 violations** on 16 pages × 2 viewports |
 
 Machine-readable results: `bench/results/e2e.json`, `bench/results/benchmarks.json`, `bench/results/extraction-*.json`.
 
@@ -60,6 +61,24 @@ Machine-readable results: `bench/results/e2e.json`, `bench/results/benchmarks.js
   - Beats the keyword baseline on the held-out set.
   - Listing and goal validation, prohibited items, duplicates and stale listings.
 
+- **Objectives:** Pareto dominance and front, normalised weighted scores, and that the chosen plan is on the front. The urgent weighting really raises urgent coverage.
+- **Drives:** progress never exceeds need, "agreed" counts only reserved-or-later handoffs, drive pledges don't change the 29 original requests, and what-ifs are positive and limited to the drive.
+- **Map and forecasts:** positions are approximate and deterministic, filters work, households are unnamed, and the backtest uses a true holdout.
+- **Business:** savings = quantity × the business's own per-unit cost; "realized" counts only completed handoffs; the CSV header says the records are not tax receipts; households are unnamed.
+- **Adaption adapter (no network):** only redacted text is sent; it falls back to rules on error, timeout or a malformed answer; unknown ids and absurd quantities are dropped.
+
+### Server (`tests/server/`)
+- Sign-up and login: bad passwords and duplicate emails are rejected, login is rate-limited, every mutation needs the CSRF header, and the first account administers the community. Cookie flags are not asserted by a test.
+- **Cross-user permissions:**
+  - one person cannot act as another, or as an organisation they don't belong to;
+  - viewers cannot edit;
+  - only the right party can move each handoff step.
+- **Conflicting reservations:** two simultaneous reservations of the last unit give one success and one 409.
+- Per-viewer views: request text, members, notifications and business cost inputs are hidden from others.
+- Each handoff step belongs to the right person. Delivery needs the recipient's one-time code, and the code locks after 5 wrong tries, even against the right code. Share links show no names or private words.
+- Inventory cannot drop below what is already promised. Messages are visible only to the people in the exchange. Coordinators moderate. Everything survives a restart.
+- Business settings are admin-only, use integer cents, and validate sites.
+
 ### UI (`tests/ui/`)
 - Every `t('…')` key used in the UI exists in **both** English and Spanish. The dictionaries have identical key sets and matching `{placeholders}`.
 - Every route renders without crashing. Switching to Spanish sets `<html lang="es">`.
@@ -88,7 +107,18 @@ Machine-readable results: `bench/results/e2e.json`, `bench/results/benchmarks.js
 - Keyboard: the skip link and graph nodes work with Enter.
 - Mobile: no horizontal overflow on 7 pages, compared against the device width, and the bottom navigation and More menu work.
 - **Offline:** after one visit, reloading with the network off still loads the app and shows the offline notice.
-- axe-core on 8 pages.
+- axe-core on 16 pages: the original 8, plus drives, a drive page, map, insights, compare objectives, business, passport and volunteer.
+- **Drives:** a winter-drive pledge raises "if every match is confirmed".
+- **Business:** cost inputs change the savings estimate, and the records page says they are not tax receipts.
+
+### Live server (`e2e/live.spec.ts`, real server on port 4182)
+- Two accounts in two browsers:
+  - one reserves, and the other's view updates by push;
+  - the handoff code is visible only to the requester;
+  - the server checks the code.
+- Organisation acting and permissions.
+- A reload keeps the session and the data.
+- A share link opens signed-out and shows no names; a forged token says the link is not valid; the item passport shows the handoff chain.
 
 ## Bugs the tests found (and the fixes)
 
@@ -102,10 +132,16 @@ Machine-readable results: `bench/results/e2e.json`, `bench/results/benchmarks.js
 | Browser check | Spanish street addresses ("Calle Las Flores 221, apto 3") were only partly removed. | Added a Spanish address pattern and a unit suffix. |
 | Browser check | The default request title was the first sentence of the person's own words, which could be private. | The title is built from the extracted needs instead. |
 | Writing the docs | The button said "random cancellations", but the code cancels each driver in turn. | The label now says what it does. |
+| e2e live | The service worker could cache private `/api` responses, and a stale view could overwrite a newer one. | `/api/*` is never cached, and the stale-view race was fixed. |
+| e2e live | A fully-used listing disappeared from Discover, so its passport was unreachable from there. | The passport opens by id from the plan and the business stock. |
+| e2e mobile | The business tab strip grew wider than the phone (inline-flex in a scroll container), so one tab covered another. | `display: flex; max-width: 100%` with horizontal scroll. |
+| Browser check | The drive what-if default (coats without a size) never matched anything, so it showed 0. | The default is laptops ×3, with a note that added items have no size. |
+| Browser check | The trade-offs chart clipped labels at the right edge. | Labels on the right half anchor at their end. |
 
 ## Not tested / known gaps
 - No screen-reader testing with real assistive technology (VoiceOver, NVDA). Only axe rules and keyboard checks.
 - Not tested in Safari or Firefox, and not on real phones (only emulated Pixel 5).
-- There is no server, so no multi-user concurrency. Data lives in one browser's localStorage. Two people cannot actually coordinate yet.
-- No load testing beyond the scaling benchmark (808 listings in 1.9 s).
+- The live server is tested with a few concurrent accounts only. No load test, and no external security review.
+- No load testing of the planner beyond the scaling benchmark (808 listings in about 1.8 s).
+- Adaption: only the offline glue is tested. The remote path has never been called.
 - The extraction test set is small (22) and was written by the same author as the rules. See BENCHMARKS.md.

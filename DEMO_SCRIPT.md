@@ -48,8 +48,25 @@ Before recording:
 7. **Coordinators (2:40–2:55).** On **Community**, the bottleneck list is computed by re-running the planner, and the zone map shows supply vs need.
 8. **Close (2:55–3:00).** "Free for individuals and nonprofits. Everything you saw is a synthetic demo community. The next step is a pilot with a real newcomer network."
 
+## Extra segments (pick one or two if you have time)
+- **Holiday drive (30 s).** Open Drives → Winter warmth drive.
+  - Progress shows matched / agreed / done, plus "if every match is confirmed".
+  - Click **Find out**: the planner is re-run with one more donation or driver.
+  - "Every number is computed from the plan. Nothing is typed in."
+- **Compare objectives (30 s).** Move the *urgent* slider up.
+  - The recommendation moves along the Pareto front. Urgent coverage rises (63% → 74%), and worst-off coverage falls to 0.
+  - "There's no single fair policy. Relay shows the price of each one."
+- **For business (30 s).** Open as Northwind, then Sites & costs: change the disposal cost.
+  - The savings estimate updates, using *their* numbers, shown as estimated vs realized.
+  - Records & impact: the CSV says it is not a tax receipt.
+- **Live mode (30 s).** Use two browser profiles signed in as two accounts.
+  - One reserves; the other sees it appear without a reload.
+  - The handoff code is shown only to the requester.
+
 ## Things not to say
 - "Thousands of families": there are no real users.
 - "X% more efficient" as a real-world claim. Only quote synthetic benchmark numbers, and say they're synthetic.
-- "Powered by Adaption", unless you finished PERSONAL_TASKS P3 and it is actually running.
+- "Powered by Adaption", unless you finished PERSONAL_TASKS P3 and it is actually running and evaluated.
+- "Tax-deductible". Relay's records are transaction records, not tax receipts.
+- Anything from Insights' forecasts as real demand: the history is generated.
 - "Nobody else does this". See COMPETITORS.md for what others already do.

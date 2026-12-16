@@ -14,19 +14,36 @@ Turn what we have into what we need. Relay turns one plain-language request into
 [YOU: why *you* care. A personal or local story, if you have one. Don't invent one.]
 
 ## What it does
-- **Ask in your own words, in English or Spanish.** "Necesito 2 camas y una computadora para la tarea de mi hijo, no tengo carro" becomes a checklist you can edit. Private details (addresses, ID numbers, immigration status, health) are removed before anything is saved. Relay never asks for them.
-- **One plan, many helpers.** Relay finds items from several donors and books volunteer drivers who are free at the same time as both sides. It shows the whole chain as a graph and explains every match.
-- **Fair when things are scarce.** When three schools need more laptops than exist, Relay spreads them (6/5/3) instead of first-come-first-served (12/2/0). The policy is visible and adjustable, and Relay shows where it does worse: on the demo data it completes one fewer request than FCFS.
-- **Plans that survive change.** If a driver cancels, agreed handoffs are kept and re-routed, and everyone sees "what changed and why".
-- **What would help most.** Relay tests interventions by re-running the planner. For example, one more weekday van driver would complete two more requests.
-- For donors and organisations: assisted listings, CSV import, inventory, members, wishlist, moderation, impact export. It works offline and on phones, with no payments.
+- **Ask in your own words, in English or Spanish.** "Necesito 2 camas y una computadora para la tarea de mi hijo, no tengo carro" becomes a checklist you can edit. Relay never asks for immigration status, IDs or health details. If such details are typed, they are removed before anything is stored. By default the text itself isn't stored at all.
+- **One plan, many helpers.** Relay finds items from several donors and books volunteer drivers who are free at the same time as both sides. Every match comes with an explanation. Each handoff moves through proposed → reserved → confirmed → collected → delivered → completed, and a proposal is never shown as agreed.
+- **Real multi-user coordination.** Accounts, organisations with roles, live updates across browsers, and one-time handoff codes issued by the server. Every action is permission-checked on the server.
+- **Fairness you can see, not assume.** The Compare objectives page runs the real planner on about 20 weightings and shows the Pareto front across 7 objectives. On the demo data, "urgent first" raises urgent coverage from 63% to 74% but leaves one servable request with nothing. Relay says so, and doesn't call any policy universally fair.
+- **Plans that survive change.** When a driver cancels, agreed handoffs are kept and re-routed, and everyone sees "what changed and why".
+- **Drives:** for example winter warmth, toys and books, or meals. Progress is computed from the plan (matched / agreed / done). What-ifs re-run the planner: for the meal-kit drive, one more weekday driver moves 16 more kits.
+- **Community map and insights:**
+  - unmet demand, transport blockers, and the donations that would unlock the most;
+  - forecasts with honest backtests on clearly labelled synthetic history. The seasonal model mostly lost.
+- **Relay for Business:**
+  - surplus stock, recurring batches, multi-site, bulk CSV;
+  - grouped pickups;
+  - savings estimated from the business's *own* cost inputs, shown as estimated vs realized;
+  - equipment lending and employee volunteering;
+  - CSV records that say they are not tax receipts.
+- Item passports with QR codes, private share links, CSV import, moderation, offline support, accessibility (axe: 0 serious issues on 16 pages × 2 viewports). No payments.
 
 ## How we built it
-- TypeScript, React 19, Vite. The engine is pure TypeScript and fully separate from the UI.
-- Allocation is **min-cost flow** with concave per-need value for fairness. A repair loop books volunteer transport (capacity, range, shared free hour, consolidated trips) and enforces dependencies. Three baselines use the same constraints.
+- TypeScript, React 19 and Vite. The engine is pure TypeScript, separate from the UI. One shared reducer runs in the browser (demo mode) **and** on a Node server (live mode), with SQLite (`node:sqlite`), Server-Sent Events, scrypt and HttpOnly sessions.
+- Allocation is **min-cost flow** with concave per-need value for fairness:
+  - a repair loop books volunteer transport (capacity, range, shared free hour, consolidated trips) and enforces dependencies;
+  - three baselines use the same constraints;
+  - multi-objective comparison works by re-running the planner and computing the exact Pareto front.
 - Matching is **hard constraints first**, so text similarity can never make an incompatible item score.
-- Request understanding uses an offline rules extractor (en/es) with redaction. It was evaluated on a held-out synthetic test set against a keyword baseline.
-- Tests: 54 unit/UI tests, 50 Playwright end-to-end tests on desktop and mobile, and axe accessibility checks. Results are in TEST_RESULTS.md and BENCHMARKS.md.
+- Request understanding uses an offline rules extractor (en/es) with redaction, evaluated on a held-out synthetic set. An Adaption Labs path is prepared (dataset, guarded adaptation script, server proxy, validated fallback, evaluation script) but **not connected**.
+- Tests:
+  - 102 Vitest tests (engine, server and UI), including cross-user permission tests and concurrent-reservation conflicts;
+  - 78 Playwright end-to-end tests on desktop and mobile, including live multi-user flows and axe accessibility checks.
+
+  See TEST_RESULTS.md and BENCHMARKS.md.
 
 ## Challenges we ran into
 [YOU: write about what *you* struggled with while doing your part (PERSONAL_TASKS).] Honest technical ones from the build, which you can use if you understand them:
@@ -41,19 +58,20 @@ Turn what we have into what we need. Relay turns one plain-language request into
 [YOU]
 
 ## What's next
-- A pilot with one real newcomer network or school district.
-- A multi-user server. Today Relay runs on one device, which is the main gap.
-- Real notifications, verified organisations, faster server-side planning.
+- A pilot with one real newcomer network, school district or food bank.
+- Connecting and evaluating Adaption Labs on real-style requests (with consent), and keeping whichever reader is measurably better.
+- Real notifications, identity and organisation verification, and a faster incremental solver.
 
 ## Built with
-typescript, react, vite, vitest, playwright, axe-core [YOU: add Adaption only if PERSONAL_TASKS P3 is done and running]
+typescript, react, vite, node.js, sqlite, server-sent-events, vitest, playwright, axe-core, qrcode [YOU: add Adaption only if PERSONAL_TASKS P3 is done and running]
 
 ## Business model
-- **Free** for individuals, households, nonprofits, schools and mutual-aid groups, always. No payment processing, no ads, no selling data.
-- Possible revenue (ideas, **not validated**):
-  - paid plans for corporations to route surplus and get audit-ready donation reports;
-  - city or county licences for disaster-response coordination dashboards;
+- **Free** for individuals, households, nonprofits, schools and mutual-aid groups, always. That covers giving, requesting, matching, plans and handoffs. No payment processing, no ads, no selling data.
+- Possible revenue (ideas, **not validated**, and **no billing exists in the app**):
+  - paid business tools: automated bulk matching, multi-site reporting, downloadable records;
+  - city or county licences for disaster-response coordination;
   - grants.
+- Relay never implies that a donation is tax-deductible. Records are transaction records only.
 
 ## AI disclosure (required by LaunchHacks V rules)
 > [YOU: rewrite this truthfully, at the time you submit.]
@@ -67,7 +85,7 @@ All people, organisations, listings and requests in the demo are **synthetic** (
 
 ## Prize tracks
 - **Overall / Best Solo:** [YOU: confirm you're solo.]
-- **Best Use of Adaption:** only if the Adaption integration is actually connected and evaluated (PERSONAL_TASKS P3). The current build does **not** use Adaption.
+- **Best Use of Adaption:** only if the Adaption integration is actually connected and evaluated (PERSONAL_TASKS P3). The current build has everything prepared (docs/ADAPTION.md) but does **not** use Adaption.
 
 ## Judge Q&A prep
 
@@ -78,7 +96,7 @@ Those move one item to one person, first come. Relay plans a whole goal across s
 Those refer *people to agencies*, with case management and HIPAA compliance we don't have. Relay moves *things, services and volunteer time to a goal*. A real deployment would likely connect to them.
 
 **"Is the AI doing the matching?"**
-No. Matching is a deterministic optimiser with hard constraints, so it is explainable and testable. Text understanding is rule-based today, and Adaption could improve it. Any model output would be validated against the catalog, with a fallback.
+No. Matching is a deterministic optimiser with hard constraints, so it is explainable and testable. Text understanding is rule-based today. An Adaption path is prepared but not connected, so we make no claim about it. Any model output would be validated against the catalog, with a fallback.
 
 **"Does fairness cost anything?"**
 Yes. On the demo data, Relay completes 13 requests vs FCFS's 14, but helps 22 vs 21 and leaves 7 vs 8 with nothing. Across 30 random variations it helped more requests in 29, but completed fewer in 5 of 30 vs FCFS. You can change the policy live.
@@ -90,4 +108,7 @@ We don't yet. Everything is synthetic, and the extraction test set is small and 
 No immigration status, IDs or health information is asked for, and if typed they are stripped before saving. That is tested end to end. There are no street addresses, only neighbourhoods. The original text is visible only to the requester and agreed helpers.
 
 **"Does it scale?"**
-808 listings plan in about 1.9 s in the browser. City scale would need a server-side solver.
+808 listings plan in about 1.8 s (docs/charts/planning-time.svg), and the time grows faster than linearly. City scale would need an incremental or server-side solver, run off the request path.
+
+**"Is it really multi-user?"**
+Yes, in live mode: accounts, organisations with roles, server-side permission checks on every action, and live push to every open browser. The e2e suite runs two real accounts against the server. It has not been load-tested or externally security-reviewed (SECURITY.md).

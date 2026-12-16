@@ -400,7 +400,7 @@ td.best { font-weight: 700; color: var(--brand-deep); }
   .map-canvas { order: -1; }
 }
 @media (max-width: 720px) {
-  .biz-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .biz-tabs { display: flex; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
   .biz-tabs button { white-space: nowrap; flex: none; }
 }
 .cmap .zone-label { paint-order: stroke; stroke: #f8f6ef; stroke-width: 4px; stroke-linejoin: round; fill: var(--ink); font-size: 13px; }

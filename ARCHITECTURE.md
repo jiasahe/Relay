@@ -1,37 +1,84 @@
 # Architecture
 
-Relay is a single TypeScript codebase: a **pure engine** with no UI and no I/O, plus a **React UI** that calls it. There is no server. Everything runs in the browser and is stored in `localStorage` on that device. This was chosen for a reliable hackathon demo, with offline support and no secrets. It is also the main limitation (see "What a real deployment needs").
+Relay is one TypeScript codebase in three layers:
+- a **pure engine** with no UI and no I/O;
+- a **shared state reducer** that runs both in the browser and on the server;
+- a **React UI**.
+
+It runs in two modes:
+
+- **Demo** (default): everything runs in the browser, and state is kept in `localStorage`. The synthetic town of Riverbend is preloaded. Switch between personas with **Viewing as**. It works offline.
+- **Live**: a Node server (`server/`) holds accounts, sessions and the shared state in SQLite. Every action is checked on the server, then pushed to every open browser by Server-Sent Events. Each person receives a view filtered to what they may see.
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[React pages] --> Store[store.tsx]
+    Store -->|demo| Reducer1[shared/state.ts reducer]
+    Store -->|plan memo| Engine1[engine: plan, objectives, map, campaign...]
+  end
+  subgraph Server["Node server (live mode)"]
+    API[app.ts /api/*] --> Auth[auth.ts scrypt + sessions]
+    API --> Actions[actions.ts validate + permissions]
+    Actions --> Reducer2[shared/state.ts reducer]
+    Reducer2 --> DB[(SQLite db.ts)]
+    API --> View[per-viewer view filter]
+    API --> Proxy[extract-proxy.ts → Adaption, optional]
+  end
+  Store -->|live: POST /api/action, X-Relay-Client| API
+  View -->|SSE version push + GET /api/state| Store
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> proposed: planner suggests (never stored, recomputed)
+  proposed --> reserved: requester or donor accepts
+  reserved --> confirmed: donor confirms (server issues one-time handoff code)
+  confirmed --> collected: driver or requester picks up
+  collected --> delivered: handoff code checked by server
+  delivered --> completed: requester confirms
+  reserved --> broken: cancellation (replan keeps or re-routes)
+  confirmed --> broken
+```
 
 ```
 src/
   engine/            pure functions, unit-tested in Node; no React, no DOM
-    types.ts         data model (Participant, Listing, TransportOffer, Goal/Need, Allocation, PlanResult…)
-    catalog.ts       12 categories, ~30 resource functions, ~70 kinds with properties, volume, substitute fit
+    types.ts         data model (Participant, Listing, TransportOffer, Goal/Need, Allocation, Campaign…)
+    catalog.ts       categories, ~30 resource functions, ~70 kinds with properties, volume, substitute fit
     compat.ts        hard constraints + soft score + structured reasons
     flow.ts          min-cost flow (successive shortest paths, SPFA)
     transport.ts     volunteer trip booking: capacity, range, trip limits, shared free hour, consolidation
     allocate.ts      plan(): Relay + FCFS / nearest / manual baselines, policies, locking
     analytics.ts     metrics (coverage, Jain fairness, min coverage…), unmet demand, idle supply
-    replan.ts        disruptions, diff between plans, stable vs from-scratch replanning
+    replan.ts        disruptions, plan diff, stable vs from-scratch replanning
     bottleneck.ts    candidate interventions, each evaluated by re-running plan()
-    extract.ts       request text (en/es) → structured needs; private-detail redaction; keyword baseline
+    objectives.ts    7 objectives, candidate weightings, Pareto front, trade-off explanations
+    campaign.ts      drive progress from the plan; drive-limited what-ifs
+    mapdata.ts       map layers from the plan; approximate (zone) positions; filters
+    forecast.ts      naive / 4-week / seasonal forecasts with a holdout backtest
+    business.ts      business report: stock, pickups, savings from the business's own cost inputs, CSV records
+    extract.ts       request text (en/es) → structured needs; redaction; keyword baseline
     validate.ts      listing/goal validation, prohibited items, duplicates, stale listings
-    adapters/adaption.ts   optional remote extractor (NOT connected) with strict validation + rules fallback
-  data/seed.ts       deterministic synthetic community "Riverbend" (seeded PRNG)
-  ui/                React 19, hash router, no UI framework
-    store.tsx        app state, reducer, persistence, plan memo, disrupt()
-    i18n.ts          English + Spanish dictionaries, formatters
-    pages/*.tsx      one file per screen
-    ChainGraph.tsx   donor → driver → recipient graph (SVG, keyboard-focusable)
-public/sw.js         service worker for offline use
+    adapters/adaption.ts   remote extractor glue: strict validation + rules fallback (NOT connected)
+  shared/state.ts    AppState, actions, reducer, stepAllowed(): who may move a handoff to each state
+  data/              synthetic Riverbend seed, seasonal drives, business profiles, 104-week synthetic history
+  ui/                React 19, hash router, no UI framework; i18n-*.ts dictionaries (en + es)
+server/
+  app.ts             HTTP API, static files, SSE, security headers, rate limits, per-viewer view
+  actions.ts         server-side validation and permission checks for every action
+  auth.ts            scrypt passwords, session tokens (SHA-256 stored), rate limiter
+  db.ts              SQLite (node:sqlite): users, sessions, state docs, handoff codes, share tokens, audit
+  extract-proxy.ts   optional Adaption chat-completions proxy (key stays on the server)
+public/sw.js         service worker (never caches /api)
 ```
 
 ## Data flow
 
-1. The state holds the community (listings, transport, goals), the **locked** allocations (anything reserved or later), approvals, history, messages, reports, events and settings.
-2. `computePlan(state)` calls `plan(community, { policy, locked, previous })` on every change, memoised. **The plan is never stored.** Only locked agreements are stored, and every proposal is recomputed. A proposal therefore can never silently become "confirmed".
-3. When a user reserves something, its snapshot moves into `locked`. Later states (confirmed → collected → delivered → completed) update the snapshot.
-4. A disruption (a driver cancels, an item is withdrawn) runs `replan()`. Locked allocations are kept, re-routed or marked broken. A `PlanDiff` is written as an event, and affected people get a system message.
+1. The state holds the community (listings, transport, goals, campaigns), the **locked** allocations (anything reserved or later), approvals, history, messages, reports, events and settings.
+2. `plan(community, { policy, locked, previous })` runs on every change, memoised. **The plan is never stored.** Only locked agreements are stored, and every proposal is recomputed, so a proposal can never silently become "confirmed".
+3. When someone reserves an item, its snapshot moves into `locked`. Later steps (confirmed → collected → delivered → completed) are allowed only to the right party (`stepAllowed`). In live mode this is enforced on the server.
+4. A disruption (a driver cancels, an item is withdrawn) runs `replan()`. Locked allocations are kept, re-routed or marked broken. A `PlanDiff` is written as an event, and the affected people get a system message.
 
 ## The allocation engine
 
@@ -98,20 +145,44 @@ This is a deterministic rule-based extractor (`rules-v1`) with en/es lexicons, n
 
 The Adaption adapter (`adapters/adaption.ts`) is an optional replacement that is **not connected**. It would send only the redacted text to a server-side proxy the participant controls. Its answer is validated strictly against the catalog, and on any failure it falls back to the rules. No API key is ever in the browser. See `docs/ADAPTION.md`.
 
+### Objectives and trade-offs (`objectives.ts`)
+- **Seven measured objectives:** whole requests completed, households helped, items matched, urgent coverage, worst-off coverage, volunteer km, and changes to open proposals.
+- **Candidates:**
+  - named policy presets;
+  - spread and essential weightings;
+  - 14 seeded random weightings;
+  - the FCFS and Nearest baselines.
+
+  Each candidate runs the real planner with the same locks.
+- **Ranking:** the Pareto front is computed exactly. The recommendation is the best point on the front under the user's weights, with min-max normalisation.
+- **No universally fair policy is claimed.** The UI shows what each choice gains and costs, measured.
+
+### Drives, map, forecasts, business
+- **`campaign.ts`** reads drive progress straight from the plan: needed, proposed, agreed and done. The what-if for a drive runs `candidateInterventions` limited to that drive.
+- **`mapdata.ts`** places markers at the zone centre plus a fixed offset (≤0.9 km) taken from the record id. Planned routes come from the plan's transport legs. Shortages are unmet needs.
+- **`forecast.ts`** backtests three simple methods on a 16-week holdout and picks the best per item. It reports all three errors. The history it runs on is generated (`data/history.ts`) and labelled synthetic everywhere.
+- **`business.ts`** reports savings only as quantities × the business's own cost inputs:
+  - **estimated** = proposed + agreed;
+  - **realized** = completed.
+
+  The CSV records state that they are not tax receipts.
+
 ## Privacy and safety decisions
 
-- No immigration status, ID numbers or health details are asked for. If they are typed anyway, they are removed before storage. This is verified by an e2e test that inspects localStorage.
-- Locations are **zones** (neighbourhoods), never street addresses. Distances are between zone centres.
-- The original request text is visible only to the requester, the coordinator, and the donors or drivers on an agreed (reserved or later) match. Share links (`?share=1`) hide it.
-- Handoffs are confirmed with a 6-digit code derived from the allocation id. A wrong code is rejected. *This is a demo mechanism, not security*: anyone with the app state can compute the code. A real version needs server-issued, one-time codes.
-- No payments, no real messaging, no external network calls. The only `fetch` is in the unconnected Adaption adapter.
-- Prohibited items (weapons, medication, alcohol, etc.) are blocked at listing validation.
-- The legal and government referral feature from the brief was **not built**, deliberately. Without verified, dated sources it would risk giving fabricated guidance.
+The full review is in [SECURITY.md](SECURITY.md). In short:
+- No immigration status, ID numbers or health details are asked for.
+- Request text is not stored unless the person opts in, and then it is redacted.
+- Locations are zones, never addresses.
+- Households are unnamed outside agreed handoffs.
+- Handoff codes are one-time, issued by the server, and checked by the server (live mode). In demo mode the code is local and only for demonstration.
+- Share links are random tokens and show no names.
+- There is no legal, benefits or immigration guidance, deliberately: without verified, dated sources it would risk fabricated guidance.
 
-## What a real deployment needs (not built)
+## What a real deployment still needs (not built)
 
-- A server and database with authentication. Today it is one device: two people cannot actually coordinate. This is the biggest gap.
-- Real notifications (SMS/email), real identity and organisation verification, and abuse handling beyond the local moderation queue.
-- Server-side planning with a faster solver for large communities (see the scaling benchmark).
-- Proper geocoding, with privacy-preserving distance, instead of fixed zones.
-- An audit log, data export and deletion per person, and a legal review of data handling.
+- Real notifications (SMS/email/push). Today they are in-app only.
+- Identity and organisation verification beyond the coordinator's manual review.
+- A faster or incremental solver for large communities (the full re-plan takes 1.8 s at 808 listings), and planning off the request path.
+- A database with replication and backups. SQLite on one disk is fine for a pilot.
+- Proper geocoding with privacy-preserving distance, instead of fixed zones.
+- A legal review of data handling, and an external security review.

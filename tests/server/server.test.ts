@@ -174,6 +174,15 @@ describe('two people in one exchange', () => {
     expect((await bob.act(B, { type: 'advance', alloc: { id: allocId }, to: 'completed', by: B })).status).toBe(200);
     expect((await bob.act(B, { type: 'advance', alloc: { id: allocId }, to: 'completed', by: B })).status).toBe(409);
   });
+  it('a handoff code locks after 5 wrong tries, even against the right code', () => {
+    const r = relay as unknown as { db: { prepare: (q: string) => { run: (...a: unknown[]) => void } }; checkCode: (id: string, c: string) => boolean };
+    r.db.prepare('INSERT INTO handoff_codes(alloc_id, code, attempts, created_at) VALUES (?, ?, 0, ?)').run('lock-test', '424242', Date.now());
+    for (let i = 0; i < 5; i++) expect(r.checkCode('lock-test', '000000')).toBe(false);
+    expect(r.checkCode('lock-test', '424242')).toBe(false);
+    r.db.prepare('INSERT INTO handoff_codes(alloc_id, code, attempts, created_at) VALUES (?, ?, 0, ?)').run('ok-test', '515151', Date.now());
+    expect(r.checkCode('ok-test', '515151')).toBe(true);
+    expect(r.checkCode('ok-test', '515151')).toBe(false); // one-time
+  });
   it('a share link shows needs and progress without names or private words', async () => {
     const t = (await bob.req('POST', '/api/share', { goalId })).data.token;
     expect((await carol.req('POST', '/api/share', { goalId })).status).toBe(403);
