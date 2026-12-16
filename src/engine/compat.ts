@@ -124,6 +124,8 @@ export function checkMatch(c: Community, need: Need, goal: Goal, listing: Listin
     return fail(R('orgs-only'), 'restriction', true);
   if (listing.restrictions.includes('schools-only') && requester && !['school', 'university'].includes(requester.kind))
     return fail(R('schools-only'), 'restriction', true);
+  if (listing.restrictions.includes('campaign-only') && listing.campaignId && goal.campaignId !== listing.campaignId)
+    return fail(R('campaign-only'), 'restriction', true);
 
   reasons.push(exact ? R('exact', { kind: kind.id }) : R('substitute', { kind: kind.id, wanted: need.kind ?? '' }));
   for (const key of Object.keys(need.requires)) reasons.push(R('meets', { key }));

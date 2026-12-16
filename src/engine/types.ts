@@ -58,7 +58,21 @@ export interface Listing {
   createdAt: number;
   /** Demo data flag — always true for the seeded community. */
   synthetic?: boolean;
+  /** Donated toward a campaign. With the 'campaign-only' restriction it can only go to that campaign's requests. */
+  campaignId?: string;
+  /** First photo (thumbnail, compressed data URL). */
   photo?: string;
+  /** Up to 4 compressed photos. */
+  photos?: string[];
+  /** A custom item not in the catalog: matched by the chosen resource function. */
+  custom?: { label: string; fn: string; bulky: boolean };
+  recurring?: 'weekly' | 'monthly';
+  /** Business site this stock is held at (Relay for Business). */
+  site?: string;
+  /** Optional details shown to recipients; never inferred from photos. */
+  details?: { dimensions?: string; weightKg?: number; bestBefore?: string; storage?: 'shelf' | 'fridge' | 'frozen'; sealed?: boolean; allergens?: string };
+  /** Optional business accounting inputs (Relay for Business), per unit, in the owner's currency. */
+  costs?: { disposalPerUnit?: number; storagePerUnitMonth?: number; spaceM2PerUnit?: number };
 }
 
 export type Vehicle = 'car' | 'suv' | 'van' | 'truck';
@@ -117,6 +131,34 @@ export interface Goal {
   needs: Need[];
   createdAt: number;
   synthetic?: boolean;
+  /** Part of a campaign (see Campaign). */
+  campaignId?: string;
+  /** Whether the person chose to keep their original words (off by default; data minimisation). */
+  keepText?: boolean;
+}
+
+/** Reusable campaign themes (seasonal drives, back to school, disaster relief, events…). */
+export type CampaignTheme = 'winter' | 'school' | 'relief' | 'event' | 'general';
+
+/**
+ * A campaign groups several requests (goals) toward one shared outcome, e.g. "Winter warmth drive"
+ * or "Equip the Room 12 science lab". Progress is always computed from the plan, never stored.
+ */
+export interface Campaign {
+  id: string;
+  organizerId: string;
+  title: string;
+  description: string;
+  theme: CampaignTheme;
+  zone: string;
+  /** ms timestamps */
+  startsAt: number;
+  endsAt: number;
+  status: 'active' | 'closed';
+  createdAt: number;
+  /** Families or groups may attach their own requests to an open campaign. */
+  openToRequests: boolean;
+  synthetic?: boolean;
 }
 
 export interface Community {
@@ -125,6 +167,7 @@ export interface Community {
   listings: Listing[];
   transport: TransportOffer[];
   goals: Goal[];
+  campaigns?: Campaign[];
 }
 
 /** Lifecycle of an allocation. Only `proposed` is computed; the rest are human actions. */
