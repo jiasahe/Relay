@@ -1,10 +1,10 @@
 {
- "ranAt": "2026-12-16T13:53:39.899Z",
+ "ranAt": "2026-12-16T14:02:26.736Z",
  "stats": {
-  "startTime": "2026-12-16T13:53:39.899Z",
-  "duration": 18684.075999999997,
-  "expected": 40,
-  "skipped": 2,
+  "startTime": "2026-12-16T14:02:26.736Z",
+  "duration": 17428.958,
+  "expected": 50,
+  "skipped": 18,
   "unexpected": 0,
   "flaky": 0
  },
@@ -13,253 +13,409 @@
    "title": "Scenario A: a Spanish request becomes a complete, reservable plan",
    "project": "desktop",
    "status": "passed",
-   "ms": 1796
+   "ms": 1428
   },
   {
    "title": "Scenario A: a Spanish request becomes a complete, reservable plan",
    "project": "mobile",
    "status": "passed",
-   "ms": 956
+   "ms": 923
   },
   {
    "title": "full handoff lifecycle with confirmation code",
    "project": "desktop",
    "status": "passed",
-   "ms": 2343
+   "ms": 1846
   },
   {
    "title": "full handoff lifecycle with confirmation code",
    "project": "mobile",
    "status": "passed",
-   "ms": 2128
+   "ms": 1627
   },
   {
    "title": "Scenario E: volunteer cancels, confirmed items are kept and transport is rebuilt",
    "project": "desktop",
    "status": "passed",
-   "ms": 1698
+   "ms": 1287
   },
   {
    "title": "Scenario E: volunteer cancels, confirmed items are kept and transport is rebuilt",
    "project": "mobile",
    "status": "passed",
-   "ms": 1335
+   "ms": 893
   },
   {
    "title": "a driver cancelling from inside a plan triggers a live replan",
    "project": "desktop",
    "status": "passed",
-   "ms": 1644
+   "ms": 1359
   },
   {
    "title": "a driver cancelling from inside a plan triggers a live replan",
    "project": "mobile",
    "status": "passed",
-   "ms": 1504
+   "ms": 1146
   },
   {
    "title": "request flow: informal text \u2192 editable checklist, private details removed",
    "project": "desktop",
    "status": "passed",
-   "ms": 1981
+   "ms": 1524
   },
   {
    "title": "request flow: informal text \u2192 editable checklist, private details removed",
    "project": "mobile",
    "status": "passed",
-   "ms": 1589
+   "ms": 1304
   },
   {
    "title": "give flow: validation, assisted fill, publish, matches shown",
    "project": "desktop",
    "status": "passed",
-   "ms": 1309
+   "ms": 889
   },
   {
    "title": "give flow: validation, assisted fill, publish, matches shown",
    "project": "mobile",
    "status": "passed",
-   "ms": 1271
+   "ms": 997
   },
   {
    "title": "CSV bulk import validates rows and imports the valid ones",
    "project": "desktop",
    "status": "passed",
-   "ms": 1252
+   "ms": 884
   },
   {
    "title": "CSV bulk import validates rows and imports the valid ones",
    "project": "mobile",
    "status": "passed",
-   "ms": 1056
+   "ms": 1002
   },
   {
    "title": "discover, report, and moderate",
    "project": "desktop",
    "status": "passed",
-   "ms": 1451
+   "ms": 1090
   },
   {
    "title": "discover, report, and moderate",
    "project": "mobile",
    "status": "passed",
-   "ms": 1306
+   "ms": 973
   },
   {
    "title": "allocation lab compares methods with computed numbers and runs a disruption test",
    "project": "desktop",
    "status": "passed",
-   "ms": 1220
+   "ms": 1080
   },
   {
    "title": "allocation lab compares methods with computed numbers and runs a disruption test",
    "project": "mobile",
    "status": "passed",
-   "ms": 843
+   "ms": 764
   },
   {
    "title": "Spanish UI persists across reloads",
    "project": "desktop",
    "status": "passed",
-   "ms": 1081
+   "ms": 916
   },
   {
    "title": "Spanish UI persists across reloads",
    "project": "mobile",
    "status": "passed",
-   "ms": 848
+   "ms": 691
   },
   {
    "title": "keyboard: skip link and graph nodes",
    "project": "desktop",
    "status": "passed",
-   "ms": 1133
+   "ms": 1022
   },
   {
    "title": "keyboard: skip link and graph nodes",
    "project": "mobile",
    "status": "skipped",
-   "ms": 157
+   "ms": 76
   },
   {
    "title": "mobile layout: bottom navigation and no horizontal overflow",
    "project": "desktop",
    "status": "skipped",
-   "ms": 92
+   "ms": 128
   },
   {
    "title": "mobile layout: bottom navigation and no horizontal overflow",
    "project": "mobile",
    "status": "passed",
-   "ms": 2699
+   "ms": 2341
   },
   {
    "title": "works offline after the first visit",
    "project": "desktop",
    "status": "passed",
-   "ms": 1574
+   "ms": 1240
   },
   {
    "title": "works offline after the first visit",
    "project": "mobile",
    "status": "passed",
-   "ms": 1260
+   "ms": 1032
   },
   {
    "title": "accessibility: no serious violations on #/",
    "project": "desktop",
    "status": "passed",
-   "ms": 2123
+   "ms": 1966
   },
   {
    "title": "accessibility: no serious violations on #/",
    "project": "mobile",
    "status": "passed",
-   "ms": 1512
+   "ms": 1470
   },
   {
    "title": "accessibility: no serious violations on #/discover",
    "project": "desktop",
    "status": "passed",
-   "ms": 3242
+   "ms": 2976
   },
   {
    "title": "accessibility: no serious violations on #/discover",
    "project": "mobile",
    "status": "passed",
-   "ms": 3002
+   "ms": 2328
   },
   {
    "title": "accessibility: no serious violations on #/give",
    "project": "desktop",
-   "status": "passed",
-   "ms": 2357
-  },
-  {
-   "title": "accessibility: no serious violations on #/give",
-   "project": "mobile",
-   "status": "passed",
-   "ms": 1932
-  },
-  {
-   "title": "accessibility: no serious violations on #/request",
-   "project": "desktop",
-   "status": "passed",
-   "ms": 1547
-  },
-  {
-   "title": "accessibility: no serious violations on #/request",
-   "project": "mobile",
-   "status": "passed",
-   "ms": 1683
-  },
-  {
-   "title": "accessibility: no serious violations on #/plans/goal-famA",
-   "project": "desktop",
-   "status": "passed",
-   "ms": 2360
-  },
-  {
-   "title": "accessibility: no serious violations on #/plans/goal-famA",
-   "project": "mobile",
    "status": "passed",
    "ms": 2055
   },
   {
+   "title": "accessibility: no serious violations on #/give",
+   "project": "mobile",
+   "status": "passed",
+   "ms": 1519
+  },
+  {
+   "title": "accessibility: no serious violations on #/request",
+   "project": "desktop",
+   "status": "passed",
+   "ms": 1505
+  },
+  {
+   "title": "accessibility: no serious violations on #/request",
+   "project": "mobile",
+   "status": "passed",
+   "ms": 1285
+  },
+  {
+   "title": "accessibility: no serious violations on #/plans/goal-famA",
+   "project": "desktop",
+   "status": "passed",
+   "ms": 2457
+  },
+  {
+   "title": "accessibility: no serious violations on #/plans/goal-famA",
+   "project": "mobile",
+   "status": "passed",
+   "ms": 2062
+  },
+  {
    "title": "accessibility: no serious violations on #/community",
    "project": "desktop",
    "status": "passed",
-   "ms": 2064
+   "ms": 2323
   },
   {
    "title": "accessibility: no serious violations on #/community",
    "project": "mobile",
    "status": "passed",
-   "ms": 1787
+   "ms": 1879
   },
   {
    "title": "accessibility: no serious violations on #/simulator",
    "project": "desktop",
    "status": "passed",
-   "ms": 1993
+   "ms": 2173
   },
   {
    "title": "accessibility: no serious violations on #/simulator",
    "project": "mobile",
    "status": "passed",
-   "ms": 1671
+   "ms": 1909
   },
   {
    "title": "accessibility: no serious violations on #/network",
    "project": "desktop",
    "status": "passed",
-   "ms": 1930
+   "ms": 2003
   },
   {
    "title": "accessibility: no serious violations on #/network",
    "project": "mobile",
    "status": "passed",
-   "ms": 1320
+   "ms": 1605
+  },
+  {
+   "title": "Scenario B: lab equipment from several donors, slides held for microscopes",
+   "project": "desktop",
+   "status": "passed",
+   "ms": 628
+  },
+  {
+   "title": "Scenario B: lab equipment from several donors, slides held for microscopes",
+   "project": "mobile",
+   "status": "passed",
+   "ms": 563
+  },
+  {
+   "title": "Scenario C: business furniture moves only because a volunteer driver is booked",
+   "project": "desktop",
+   "status": "passed",
+   "ms": 728
+  },
+  {
+   "title": "Scenario C: business furniture moves only because a volunteer driver is booked",
+   "project": "mobile",
+   "status": "passed",
+   "ms": 742
+  },
+  {
+   "title": "Scenario D: schools compete for computers \u2014 fair split vs first come",
+   "project": "desktop",
+   "status": "passed",
+   "ms": 759
+  },
+  {
+   "title": "Scenario D: schools compete for computers \u2014 fair split vs first come",
+   "project": "mobile",
+   "status": "passed",
+   "ms": 506
+  },
+  {
+   "title": "Scenario F: the community dashboard names the resource that unlocks the most",
+   "project": "desktop",
+   "status": "passed",
+   "ms": 666
+  },
+  {
+   "title": "Scenario F: the community dashboard names the resource that unlocks the most",
+   "project": "mobile",
+   "status": "passed",
+   "ms": 606
+  },
+  {
+   "title": "allocation lab shows who got the scarce computers under each method",
+   "project": "desktop",
+   "status": "passed",
+   "ms": 517
+  },
+  {
+   "title": "allocation lab shows who got the scarce computers under each method",
+   "project": "mobile",
+   "status": "passed",
+   "ms": 498
+  },
+  {
+   "title": "01-landing",
+   "project": "desktop",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "01-landing",
+   "project": "mobile",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "02-plan-famA",
+   "project": "desktop",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "02-plan-famA",
+   "project": "mobile",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "03-scenario-e-replanned",
+   "project": "desktop",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "03-scenario-e-replanned",
+   "project": "mobile",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "04-community-bottlenecks",
+   "project": "desktop",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "04-community-bottlenecks",
+   "project": "mobile",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "05-allocation-lab",
+   "project": "desktop",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "05-allocation-lab",
+   "project": "mobile",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "06-request-spanish",
+   "project": "desktop",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "06-request-spanish",
+   "project": "mobile",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "07-network",
+   "project": "desktop",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "07-network",
+   "project": "mobile",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "08-give",
+   "project": "desktop",
+   "status": "skipped",
+   "ms": 0
+  },
+  {
+   "title": "08-give",
+   "project": "mobile",
+   "status": "skipped",
+   "ms": 0
   }
  ]
 }

@@ -1,0 +1,131 @@
+# Benchmarks
+
+**Every number here comes from synthetic data.** The data is the seeded demo community, Riverbend, plus random variations of it. None of it is field data, and it says nothing about real-world outcomes.
+
+Reproduce:
+
+```bash
+npm run bench
+```
+
+The command writes `bench/results/benchmarks.json`, `bench/results/extraction-test.json` and `bench/results/extraction-dev.json`. The figures below are from the run on 16 Dec 2026 (Node 24, Apple Silicon laptop).
+
+## Methods compared
+
+All four methods use the **same** compatibility checks (hard constraints), the same transport pool and the same data. Only the allocation decision differs.
+
+| Method | What it does |
+|---|---|
+| **Relay** | Min-cost flow with concave per-need value. The first unit of a need is worth more, which spreads scarce items. It also has a transport repair loop and dependency caps. Policy weights are in `src/engine/allocate.ts` (`POLICIES`). |
+| **FCFS** | Requests are served in the order they were posted. Each gets the best compatible item available. |
+| **Nearest** | Like FCFS, but each need takes the *closest* compatible item. |
+| **Manual** | A model of coordinating by hand: FCFS, but only items the donor delivers or the requester can pick up are used. No volunteer drivers are organised. |
+
+"Manual" is a **model**, not a measurement of real coordinators.
+
+## 1. Seed community (101 listings, 29 requests, 60 needs, 223 units, 15 drivers), balanced policy
+
+| Metric | Relay | FCFS | Nearest | Manual |
+|---|---|---|---|---|
+| Units matched (of 223) | **129** | 127 | 127 | 105 |
+| Needs fully met (of 60) | 36 | **37** | **37** | 28 |
+| Requests that got anything (of 29) | **22** | 21 | 21 | 18 |
+| Requests 100% complete | 13 | **14** | **14** | 10 |
+| Requests left with nothing (servable ones) | **7** | 8 | 8 | 11 |
+| Least-served request's coverage | **17%** | 0% | 0% | 0% |
+| Jain fairness index (1 = equal) | **0.874** | 0.841 | 0.841 | 0.727 |
+| Volunteer trips | 11 | 15 | 15 | 0 |
+| Volunteer km | 109.4 | 169.3 | 155.5 | 0 |
+| Run time (ms) | 28.6 | 8.0 | 8.8 | 6.9 |
+
+**Where Relay does worse on the seed:**
+- It completes **one fewer request** (13 vs 14) and fully meets one fewer need. This is the cost of the fairness policy. It spreads scarce items, such as giving laptops to three schools at 6/5/3 instead of FCFS's 12/2/0, so fewer requests reach 100%.
+- It is about 3× slower, though still well under a second.
+- The `urgent` and `volume` presets reach 14 complete. `volume` (no spreading bonus) reproduces FCFS's fairness, at Jain 0.841.
+
+This is a real trade-off, not a bug. The Allocation lab page lets you move the sliders and watch it change.
+
+| Policy preset | Units | Needs met | Complete | Helped | Min coverage | Jain |
+|---|---|---|---|---|---|---|
+| balanced (default) | 129 | 36 | 13 | 22 | 0.167 | 0.874 |
+| urgent | 129 | 37 | 14 | 22 | 0.125 | 0.847 |
+| volume | 129 | 37 | 14 | 21 | 0 | 0.841 |
+| closest | 127 | 35 | 13 | 21 | 0 | 0.843 |
+
+## 2. Thirty randomly varied communities
+
+Each variation is built from the seed:
+- about 25% of listings removed;
+- quantities scaled ×0.5–1.5;
+- about 30% of drivers removed;
+- request order reshuffled.
+
+Seeds 1000–1029, deterministic.
+
+Counts show runs where Relay was **better / tied / worse**, followed by the means (Relay vs the other method).
+
+| Metric | vs FCFS | vs Nearest | vs Manual |
+|---|---|---|---|
+| Units matched | 22 / 5 / **3** · 100.8 vs 98.6 | 20 / 6 / **4** · 100.8 vs 99.3 | 30 / 0 / 0 · 100.8 vs 79.3 |
+| Needs fully met | 20 / 8 / **2** · 28.6 vs 27.7 | 10 / 16 / **4** · 28.6 vs 28.3 | 30 / 0 / 0 |
+| Requests helped | 29 / 1 / 0 · 19.7 vs 17.2 | 28 / 2 / 0 · 19.7 vs 17.4 | 30 / 0 / 0 |
+| Requests complete | 17 / 8 / **5** · 8.6 vs 8.0 | 9 / 15 / **6** · 8.6 vs 8.4 | 29 / 1 / 0 |
+| Left with nothing (fewer is better) | 29 / 1 / 0 · 9.3 vs 11.8 | 28 / 2 / 0 · 9.3 vs 11.6 | 30 / 0 / 0 |
+| Min coverage | 24 / 5 / **1** | 23 / 5 / **2** | 25 / 5 / 0 |
+| Jain fairness | 29 / 0 / **1** · 0.83 vs 0.75 | 29 / 0 / **1** · 0.83 vs 0.76 | 30 / 0 / 0 |
+| Volunteer km (fewer is better) | 27 / 0 / **3** · 117 vs 144 | 24 / 0 / **6** · 117 vs 139 | Manual uses none |
+| Needs held back for a missing dependency | 4 / 26 / 0 | 4 / 26 / 0 | 8 / 22 / 0 |
+
+How to read this honestly:
+- Relay most reliably helps **more different requests** and leaves fewer with nothing (29/30 vs FCFS).
+- On **completing whole requests** it beats Nearest in only 9 of 30 runs and loses in 6, so the gain there is small and inconsistent.
+- In 3–6 runs it matches fewer units or uses more volunteer km than a simple baseline.
+- The average gains over FCFS are modest: about +2 units, +2.5 requests helped and −2.5 requests left with nothing per run. **We do not claim a percentage improvement for real communities.**
+
+## 3. Replanning after a driver cancels
+
+The test cancelled every driver used in the plan, one at a time, across the seed and 10 variations: 60 cancellations in total.
+
+| | Relay replan (keeps agreements, prefers old plan) | Replan from scratch |
+|---|---|---|
+| Mean allocations changed per cancellation | 2.40 | 2.43 |
+| Mean units matched afterwards | 99.7 | 99.7 |
+| Cancellations with fewer changes | 1 | 0 |
+| Equal | 59 | 59 |
+
+**Honest result: the "prefer the old plan" stability bonus made almost no measurable difference** (1 of 60 cases). In these communities a from-scratch solve already lands on nearly the same plan, so the bonus rarely matters.
+
+What does matter is the hard guarantee. Reserved and confirmed handoffs are **locked** and kept or explicitly marked broken, never silently moved. That is enforced by tests in `tests/engine/engine.test.ts`, not measured here. Scenario E shows it: a confirmed bed delivery is moved to another driver and the family is told what changed.
+
+## 4. Run time as the community grows (copies of the seed)
+
+| Copies | Listings | Requests | Needs | Drivers | Plan time | Repair iterations |
+|---|---|---|---|---|---|---|
+| 1 | 101 | 29 | 60 | 15 | 28 ms | 3 |
+| 2 | 202 | 58 | 120 | 30 | 404 ms | 4 |
+| 4 | 404 | 116 | 240 | 60 | 1.23 s | 7 |
+| 8 | 808 | 232 | 480 | 120 | 1.93 s | 11 |
+
+Growth is clearly super-linear. SPFA-based successive shortest paths is simple but not fast. It is fine for a neighbourhood or a town in the browser. A city-scale deployment would need a faster solver, for example network simplex or OR-Tools, running on a server. Listed in PERSONAL_TASKS.md.
+
+## 5. Request understanding (text → checklist)
+
+Datasets are in `data/extraction/`: `dev.jsonl` (20) and `test.jsonl` (22, held out). Both are **synthetic examples written for this project**, in English and Spanish, and labelled by hand. The rules were tuned on dev only, and the test set was not used for tuning.
+
+| Test set (22) | Rules extractor (`rules-v1`) | Keyword baseline |
+|---|---|---|
+| Item precision | 97.2% | 87.2% |
+| Item recall | 100% | 97.1% |
+| Item F1 | **98.6%** | 91.9% |
+| Quantity correct | 91.4% | 70.6% |
+| Requirements correct (size, grade, home use…) | 100% | 0% |
+| "Can pick up" correct | 100% | 81.8% |
+| Private details removed (addresses, IDs, status…) | 100% | 0% |
+
+The rules extractor still fails 4 test examples. These are recorded, not fixed, because fixing them would mean tuning on the test set:
+- t01: kitchen kit quantity 2, expected 1;
+- t10: textbooks quantity 1, expected 12;
+- t13: English classes quantity 1, expected 8;
+- t17: it added "beds" from the sentence "We already have beds".
+
+**Caveat:** 22 examples written by the same author who wrote the rules is a weak test. Text from real users would almost certainly score lower. PERSONAL_TASKS.md asks the participant to write a new, independent test set.

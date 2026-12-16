@@ -57,8 +57,8 @@ export function ChainGraph({ nodes, edges, titles, height: minH = 0, onSelect }:
           <g key={n.id} className={`node${sel === n.id ? ' sel' : ''}${dim ? ' dim' : ''}`} transform={`translate(${p.x},${p.y})`} tabIndex={0} role="button"
             aria-pressed={sel === n.id} aria-label={`${n.label}${n.sub ? `, ${n.sub}` : ''}`} onClick={() => choose(n.id)} onKeyDown={(e) => onKey(e, n.id)}>
             <rect width={nodeW} height={nodeH} rx={8} style={n.emphasis ? { fill: 'var(--brand-tint)', stroke: 'var(--brand)' } : undefined} />
-            <text x={10} y={n.sub ? 17 : 25} fontWeight={600}>{clip(n.label, 30)}</text>
-            {n.sub && <text x={10} y={32} fill="var(--muted)" fontSize={11}>{clip(n.sub, 34)}</text>}
+            <text x={10} y={n.sub ? 17 : 25} fontWeight={600}>{clip(n.label, 26)}<title>{n.label}{n.sub ? ` — ${n.sub}` : ''}</title></text>
+            {n.sub && <text x={10} y={32} fill="var(--muted)" fontSize={11}>{clip(n.sub, 32)}</text>}
           </g>
         );
       })}

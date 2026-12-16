@@ -4,7 +4,8 @@ import { goalProgress, metrics, type Metrics } from '../../engine/analytics';
 import { applyDisruption, replan, replanNaive } from '../../engine/replan';
 import type { Method, Policy } from '../../engine/types';
 import { toast } from '../common';
-import { useT } from '../i18n';
+import { fnLabel, useT } from '../i18n';
+import { FUNCTIONS } from '../../engine/catalog';
 import { useStore } from '../store';
 
 const METHODS: Method[] = ['relay', 'fcfs', 'nearest', 'manual'];
@@ -30,8 +31,9 @@ const ROWS: Array<{ key: Key; fmt: (m: Metrics) => string }> = [
 ];
 
 export function Simulator() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { state, dispatch } = useStore();
+  const [focusFn, setFocusFn] = useState('computing');
   const c = state.community;
   const [policy, setPolicy] = useState<Policy>(state.settings.policy);
   const results = useMemo(() => METHODS.map((method) => {
@@ -56,6 +58,32 @@ export function Simulator() {
     const n = Math.max(1, used.length);
     setDisrupt({ n: used.length, stable: stable / n, naive: naive / n, stableUnits: su / n, naiveUnits: nu / n, base: base.allocations.reduce((s, x) => s + x.quantity, 0) });
   };
+
+  // Who got the scarce items? Per request, units of one resource function under each method.
+  function ScarceTable() {
+    const rows = c.goals.flatMap((g) => g.needs.filter((n) => n.fn === focusFn).map((n) => ({ g, n })));
+    const fns = FUNCTIONS.filter((f) => c.goals.some((g) => g.needs.some((n) => n.fn === f.id)));
+    const got = (method: number, needId: string) => results[method]!.r.allocations.filter((a) => a.needId === needId).reduce((s, a) => s + a.quantity, 0);
+    return (
+      <section className="section panel" aria-labelledby="sc-h">
+        <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'space-between' }}>
+          <h2 id="sc-h">{t('sim.scarce')}</h2>
+          <div className="field" style={{ margin: 0 }}>
+            <label htmlFor="sc-fn">{t('sim.scarce.fn')}</label>
+            <select id="sc-fn" value={focusFn} onChange={(e) => setFocusFn(e.target.value)}>{fns.map((f) => <option key={f.id} value={f.id}>{fnLabel(lang, f.id)}</option>)}</select>
+          </div>
+        </div>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('sim.scarce')}>
+          <table>
+            <thead><tr><th scope="col">{t('sim.scarce.request')}</th><th className="num" scope="col">{t('sim.scarce.asked')}</th>{results.map((x) => <th key={x.method} className="num" scope="col">{t(`sim.method.${x.method}`)}</th>)}</tr></thead>
+            <tbody>{rows.map(({ g, n }) => (
+              <tr key={n.id}><th scope="row">{g.title}<div className="small muted">{n.label}</div></th><td className="num">{n.quantity}</td>{results.map((x, i) => <td key={x.method} className="num">{got(i, n.id)}</td>)}</tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </section>
+    );
+  }
 
   const best = (key: Key) => {
     const vals = results.map((x) => x.m[key] as number);
@@ -104,6 +132,7 @@ export function Simulator() {
         </section>
       </div>
 
+      <ScarceTable />
       <section className="section panel" aria-labelledby="cov-h">
         <h2 id="cov-h">{t('sim.coverage')}</h2>
         <CoverageChart series={results.map((x) => ({ name: t(`sim.method.${x.method}`), values: x.cov }))} />

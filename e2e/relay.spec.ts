@@ -118,7 +118,7 @@ test('discover, report, and moderate', async ({ page }) => {
 
 test('allocation lab compares methods with computed numbers and runs a disruption test', async ({ page }) => {
   await fresh(page, '#/simulator');
-  await expect(page.getByRole('columnheader', { name: /First come, first served/ })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: /First come, first served/ }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Most items moved' }).click();
   await page.getByRole('button', { name: /Cancel each of the \d+ drivers/ }).click();
   await expect(page.getByRole('rowheader', { name: /Relay replan \(stable\)/ })).toBeVisible();
@@ -185,3 +185,43 @@ for (const route of ['#/', '#/discover', '#/give', '#/request', '#/plans/goal-fa
     expect(bad.map((v) => `${v.id}: ${v.nodes.length} × ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
   });
 }
+
+test('Scenario B: lab equipment from several donors, slides held for microscopes', async ({ page }) => {
+  await fresh(page, '#/scenarios');
+  await page.getByRole('button', { name: /Run scenario B/ }).click();
+  await expect(page).toHaveURL(/goal-lincoln-lab/);
+  const donors = await page.locator('.alloc').evaluateAll((els) => new Set(els.map((e) => e.textContent?.match(/From ([^\n]+?)(Volunteer|Donor|No transport|Requester|$)/)?.[1])).size);
+  expect(donors).toBeGreaterThanOrEqual(2);
+  // stereo microscopes are never offered for a 400× need, whatever their description says
+  await expect(page.locator('.alloc', { hasText: 'Stereo' })).toHaveCount(0);
+});
+
+test('Scenario C: business furniture moves only because a volunteer driver is booked', async ({ page }) => {
+  await fresh(page, '#/scenarios');
+  await page.getByRole('button', { name: /Run scenario C/ }).click();
+  await expect(page).toHaveURL(/goal-shelter-room/);
+  await expect(page.locator('.alloc', { hasText: 'Northwind' }).first()).toContainText('Volunteer driver');
+});
+
+test('Scenario D: schools compete for computers — fair split vs first come', async ({ page }) => {
+  await fresh(page, '#/scenarios');
+  await page.getByRole('button', { name: /Run scenario D/ }).click();
+  await expect(page).toHaveURL(/simulator/);
+  const row = page.getByRole('row', { name: /Least-served request/ });
+  await expect(row).toContainText('17%');
+});
+
+test('Scenario F: the community dashboard names the resource that unlocks the most', async ({ page }) => {
+  await fresh(page, '#/scenarios');
+  await page.getByRole('button', { name: /Run scenario F/ }).click();
+  await expect(page).toHaveURL(/community/);
+  await expect(page.getByText(/One more van driver, weekday daytime/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('+2 complete requests').first()).toBeVisible();
+});
+
+test('allocation lab shows who got the scarce computers under each method', async ({ page }) => {
+  await fresh(page, '#/simulator');
+  const row = page.getByRole('region', { name: 'Who got the scarce items?' }).getByRole('row', { name: /Take-home computers/ });
+  await expect(row).toBeVisible();
+  await expect(row.getByRole('cell')).not.toHaveCount(0);
+});

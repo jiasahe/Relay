@@ -216,7 +216,7 @@ export function PlanPage({ goalId }: { goalId: string }) {
     const history = state.history[a.id] ?? [];
     const isService = a.route === 'none';
     return (
-      <li>
+      <li className="alloc" data-alloc={a.id}>
         <div className="row" style={{ flexWrap: 'wrap' }}>
           <div className="grow">
             <div><b>{a.quantity}× {l.title}</b> {a.substitute && <span className="tag warn">{t('r.substitute', { kind: kindLabel(lang, l.kind) })}</span>}</div>
