@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Dialog, go, Logo, ToastHost, useRoute } from './common';
 import { LangCtx, pkLabel, translate, type Lang } from './i18n';
 import { COORDINATOR, StoreProvider, useStore, type AppState } from './store';
@@ -116,7 +116,7 @@ function Shell() {
             </div>
           </div>
         </header>
-        <main id="main" ref={mainRef} tabIndex={-1}>{content}</main>
+        <main id="main" ref={mainRef} tabIndex={-1}><PageBoundary key={route.join('/')} lang={lang}>{content}</PageBoundary></main>
         <nav className="bottomnav" aria-label={t('nav.menu')}>
           {([['discover', 'nav.discover', '⌕'], ['give', 'nav.give', '＋'], ['request', 'nav.request', '✋'], ['plans', 'nav.plans', '☰']] as const).map(([p, k, icon]) => (
             <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}><span aria-hidden="true" style={{ fontSize: '1.2rem' }}>{icon}</span>{t(k)}</a>
@@ -149,4 +149,22 @@ function Onboarding() {
 
 export default function App({ initial }: { initial?: AppState }) {
   return <StoreProvider initial={initial}><Shell /></StoreProvider>;
+}
+
+/** Catches a crash in one page so the rest of the app (navigation, data) keeps working. */
+class PageBoundary extends Component<{ children: ReactNode; lang: Lang }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  componentDidCatch(error: Error) { console.error('Relay page error:', error); }
+  render() {
+    if (!this.state.error) return this.props.children;
+    const t = (k: string) => translate(this.props.lang, k);
+    return (
+      <div className="callout bad" role="alert" style={{ marginTop: '1rem' }}>
+        <h1 style={{ fontSize: '1.3rem' }}>{t('c.error')}</h1>
+        <p className="small mono">{this.state.error.message}</p>
+        <div className="btn-row"><button onClick={() => this.setState({ error: null })}>{t('c.retry')}</button><a className="btn" href="#/">{t('nav.home')}</a></div>
+      </div>
+    );
+  }
 }
