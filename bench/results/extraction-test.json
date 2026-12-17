@@ -1,0 +1,60 @@
+{
+  "split": "test",
+  "generatedAt": "2026-12-16T22:25:51.207Z",
+  "rules": {
+    "examples": 22,
+    "precision": 0.9722222222222222,
+    "recall": 1,
+    "f1": 0.9859154929577464,
+    "quantityAccuracy": 0.9142857142857143,
+    "requirementAccuracy": 1,
+    "pickupAccuracy": 1,
+    "sensitiveRecall": 1,
+    "failures": [
+      "t01: kitchen quantity 2 ≠ 1",
+      "t10: textbook quantity 1 ≠ 12",
+      "t13: english-classes quantity 1 ≠ 8",
+      "t17: extra sleeping (\"beds\")"
+    ]
+  },
+  "keywordBaseline": {
+    "examples": 22,
+    "precision": 0.85,
+    "recall": 0.9714285714285714,
+    "f1": 0.9066666666666667,
+    "quantityAccuracy": 0.7058823529411765,
+    "requirementAccuracy": 0,
+    "pickupAccuracy": 0.8181818181818182,
+    "sensitiveRecall": 0,
+    "failures": [
+      "t01: sleeping quantity 1 ≠ 2",
+      "t01: canPickUp null ≠ false",
+      "t03: computing quantity 1 ≠ 4",
+      "t03: canPickUp null ≠ true",
+      "t04: food-box quantity 1 ≠ 6",
+      "t05: lab-safety quantity 1 ≠ 30",
+      "t06: missed school-kit",
+      "t06: extra school-kit (\"school supplies\")",
+      "t07: language-help.language undefined ≠ es",
+      "t10: textbook quantity 1 ≠ 12",
+      "t11: coat quantity 1 ≠ 3",
+      "t11: shoes quantity 1 ≠ 3",
+      "t11: canPickUp null ≠ false",
+      "t13: english-classes quantity 1 ≠ 8",
+      "t14: computing quantity 1 ≠ 5",
+      "t14: extra desk (\"desk\")",
+      "t17: extra sleeping (\"beds\")",
+      "t18: microscopy quantity 1 ≠ 15",
+      "t18: microscopy.magnification400 undefined ≠ true",
+      "t19: extra desk (\"table\")",
+      "t19: canPickUp null ≠ true",
+      "t20: extra seating (\"chair\")",
+      "t21: sensitive immigration not removed",
+      "t21: sensitive street-address not removed",
+      "t21: sensitive phone not removed",
+      "t22: extra toys (\"toy\")",
+      "t22: sensitive health not removed",
+      "t22: sensitive phone not removed"
+    ]
+  }
+}

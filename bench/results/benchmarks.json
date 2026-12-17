@@ -1,0 +1,647 @@
+{
+ "ranAt": "2026-12-16T22:25:47.456Z",
+ "node": "v24.14.1",
+ "note": "Synthetic data only. Deterministic seeds.",
+ "seed": {
+  "balanced": {
+   "relay": {
+    "unitsMatched": 129,
+    "needsFullyMet": 36,
+    "recipientsHelped": 22,
+    "goalsComplete": 13,
+    "goalsWithNothing": 7,
+    "minCoverage": 0.167,
+    "jain": 0.874,
+    "volunteerTrips": 11,
+    "volunteerKm": 109.4,
+    "substitutes": 3,
+    "unresolvedDependencies": 0,
+    "ms": 26.5
+   },
+   "fcfs": {
+    "unitsMatched": 127,
+    "needsFullyMet": 37,
+    "recipientsHelped": 21,
+    "goalsComplete": 14,
+    "goalsWithNothing": 8,
+    "minCoverage": 0,
+    "jain": 0.841,
+    "volunteerTrips": 15,
+    "volunteerKm": 169.3,
+    "substitutes": 3,
+    "unresolvedDependencies": 0,
+    "ms": 7.4
+   },
+   "nearest": {
+    "unitsMatched": 127,
+    "needsFullyMet": 37,
+    "recipientsHelped": 21,
+    "goalsComplete": 14,
+    "goalsWithNothing": 8,
+    "minCoverage": 0,
+    "jain": 0.841,
+    "volunteerTrips": 15,
+    "volunteerKm": 155.5,
+    "substitutes": 4,
+    "unresolvedDependencies": 0,
+    "ms": 7.9
+   },
+   "manual": {
+    "unitsMatched": 105,
+    "needsFullyMet": 28,
+    "recipientsHelped": 18,
+    "goalsComplete": 10,
+    "goalsWithNothing": 11,
+    "minCoverage": 0,
+    "jain": 0.727,
+    "volunteerTrips": 0,
+    "volunteerKm": 0,
+    "substitutes": 0,
+    "unresolvedDependencies": 0,
+    "ms": 6.7
+   }
+  },
+  "urgent": {
+   "relay": {
+    "unitsMatched": 129,
+    "needsFullyMet": 37,
+    "recipientsHelped": 22,
+    "goalsComplete": 14,
+    "goalsWithNothing": 7,
+    "minCoverage": 0.125,
+    "jain": 0.847,
+    "volunteerTrips": 11,
+    "volunteerKm": 109.4,
+    "substitutes": 4,
+    "unresolvedDependencies": 0,
+    "ms": 12.6
+   },
+   "fcfs": {
+    "unitsMatched": 127,
+    "needsFullyMet": 37,
+    "recipientsHelped": 21,
+    "goalsComplete": 14,
+    "goalsWithNothing": 8,
+    "minCoverage": 0,
+    "jain": 0.841,
+    "volunteerTrips": 15,
+    "volunteerKm": 169.3,
+    "substitutes": 3,
+    "unresolvedDependencies": 0,
+    "ms": 6.6
+   },
+   "nearest": {
+    "unitsMatched": 127,
+    "needsFullyMet": 37,
+    "recipientsHelped": 21,
+    "goalsComplete": 14,
+    "goalsWithNothing": 8,
+    "minCoverage": 0,
+    "jain": 0.841,
+    "volunteerTrips": 15,
+    "volunteerKm": 155.5,
+    "substitutes": 4,
+    "unresolvedDependencies": 0,
+    "ms": 6.4
+   },
+   "manual": {
+    "unitsMatched": 105,
+    "needsFullyMet": 28,
+    "recipientsHelped": 18,
+    "goalsComplete": 10,
+    "goalsWithNothing": 11,
+    "minCoverage": 0,
+    "jain": 0.727,
+    "volunteerTrips": 0,
+    "volunteerKm": 0,
+    "substitutes": 0,
+    "unresolvedDependencies": 0,
+    "ms": 5.7
+   }
+  },
+  "volume": {
+   "relay": {
+    "unitsMatched": 129,
+    "needsFullyMet": 37,
+    "recipientsHelped": 21,
+    "goalsComplete": 14,
+    "goalsWithNothing": 8,
+    "minCoverage": 0,
+    "jain": 0.841,
+    "volunteerTrips": 11,
+    "volunteerKm": 109.4,
+    "substitutes": 3,
+    "unresolvedDependencies": 0,
+    "ms": 7.2
+   },
+   "fcfs": {
+    "unitsMatched": 127,
+    "needsFullyMet": 37,
+    "recipientsHelped": 21,
+    "goalsComplete": 14,
+    "goalsWithNothing": 8,
+    "minCoverage": 0,
+    "jain": 0.841,
+    "volunteerTrips": 15,
+    "volunteerKm": 169.3,
+    "substitutes": 3,
+    "unresolvedDependencies": 0,
+    "ms": 5.6
+   },
+   "nearest": {
+    "unitsMatched": 127,
+    "needsFullyMet": 37,
+    "recipientsHelped": 21,
+    "goalsComplete": 14,
+    "goalsWithNothing": 8,
+    "minCoverage": 0,
+    "jain": 0.841,
+    "volunteerTrips": 15,
+    "volunteerKm": 155.5,
+    "substitutes": 4,
+    "unresolvedDependencies": 0,
+    "ms": 5.8
+   },
+   "manual": {
+    "unitsMatched": 105,
+    "needsFullyMet": 28,
+    "recipientsHelped": 18,
+    "goalsComplete": 10,
+    "goalsWithNothing": 11,
+    "minCoverage": 0,
+    "jain": 0.727,
+    "volunteerTrips": 0,
+    "volunteerKm": 0,
+    "substitutes": 0,
+    "unresolvedDependencies": 0,
+    "ms": 6.9
+   }
+  },
+  "closest": {
+   "relay": {
+    "unitsMatched": 127,
+    "needsFullyMet": 35,
+    "recipientsHelped": 21,
+    "goalsComplete": 13,
+    "goalsWithNothing": 8,
+    "minCoverage": 0,
+    "jain": 0.843,
+    "volunteerTrips": 11,
+    "volunteerKm": 97.3,
+    "substitutes": 3,
+    "unresolvedDependencies": 0,
+    "ms": 6.3
+   },
+   "fcfs": {
+    "unitsMatched": 127,
+    "needsFullyMet": 37,
+    "recipientsHelped": 21,
+    "goalsComplete": 14,
+    "goalsWithNothing": 8,
+    "minCoverage": 0,
+    "jain": 0.841,
+    "volunteerTrips": 15,
+    "volunteerKm": 169.3,
+    "substitutes": 3,
+    "unresolvedDependencies": 0,
+    "ms": 5.9
+   },
+   "nearest": {
+    "unitsMatched": 127,
+    "needsFullyMet": 37,
+    "recipientsHelped": 21,
+    "goalsComplete": 14,
+    "goalsWithNothing": 8,
+    "minCoverage": 0,
+    "jain": 0.841,
+    "volunteerTrips": 15,
+    "volunteerKm": 155.5,
+    "substitutes": 4,
+    "unresolvedDependencies": 0,
+    "ms": 7.3
+   },
+   "manual": {
+    "unitsMatched": 105,
+    "needsFullyMet": 28,
+    "recipientsHelped": 18,
+    "goalsComplete": 10,
+    "goalsWithNothing": 11,
+    "minCoverage": 0,
+    "jain": 0.727,
+    "volunteerTrips": 0,
+    "volunteerKm": 0,
+    "substitutes": 0,
+    "unresolvedDependencies": 0,
+    "ms": 5.1
+   }
+  }
+ },
+ "perturbed": {
+  "n": 30,
+  "description": "drop ~25% listings, quantity ×0.5–1.5, remove ~30% drivers, reshuffle request order",
+  "comparison": {
+   "fcfs": {
+    "unitsMatched": {
+     "relayBetter": 22,
+     "tie": 5,
+     "relayWorse": 3,
+     "meanRelay": 100.8,
+     "meanOther": 98.63
+    },
+    "needsFullyMet": {
+     "relayBetter": 20,
+     "tie": 8,
+     "relayWorse": 2,
+     "meanRelay": 28.57,
+     "meanOther": 27.73
+    },
+    "recipientsHelped": {
+     "relayBetter": 29,
+     "tie": 1,
+     "relayWorse": 0,
+     "meanRelay": 19.67,
+     "meanOther": 17.2
+    },
+    "goalsComplete": {
+     "relayBetter": 17,
+     "tie": 8,
+     "relayWorse": 5,
+     "meanRelay": 8.57,
+     "meanOther": 8.03
+    },
+    "goalsWithNothing": {
+     "relayBetter": 29,
+     "tie": 1,
+     "relayWorse": 0,
+     "meanRelay": 9.33,
+     "meanOther": 11.8
+    },
+    "minCoverage": {
+     "relayBetter": 24,
+     "tie": 5,
+     "relayWorse": 1,
+     "meanRelay": 0.13,
+     "meanOther": 0.01
+    },
+    "jain": {
+     "relayBetter": 29,
+     "tie": 0,
+     "relayWorse": 1,
+     "meanRelay": 0.83,
+     "meanOther": 0.75
+    },
+    "volunteerTrips": {
+     "relayBetter": 20,
+     "tie": 6,
+     "relayWorse": 4,
+     "meanRelay": 10.93,
+     "meanOther": 12.17
+    },
+    "volunteerKm": {
+     "relayBetter": 27,
+     "tie": 0,
+     "relayWorse": 3,
+     "meanRelay": 116.61,
+     "meanOther": 144.43
+    },
+    "unresolvedDependencies": {
+     "relayBetter": 4,
+     "tie": 26,
+     "relayWorse": 0,
+     "meanRelay": 0.37,
+     "meanOther": 0.5
+    }
+   },
+   "nearest": {
+    "unitsMatched": {
+     "relayBetter": 20,
+     "tie": 6,
+     "relayWorse": 4,
+     "meanRelay": 100.8,
+     "meanOther": 99.27
+    },
+    "needsFullyMet": {
+     "relayBetter": 10,
+     "tie": 16,
+     "relayWorse": 4,
+     "meanRelay": 28.57,
+     "meanOther": 28.3
+    },
+    "recipientsHelped": {
+     "relayBetter": 28,
+     "tie": 2,
+     "relayWorse": 0,
+     "meanRelay": 19.67,
+     "meanOther": 17.37
+    },
+    "goalsComplete": {
+     "relayBetter": 9,
+     "tie": 15,
+     "relayWorse": 6,
+     "meanRelay": 8.57,
+     "meanOther": 8.43
+    },
+    "goalsWithNothing": {
+     "relayBetter": 28,
+     "tie": 2,
+     "relayWorse": 0,
+     "meanRelay": 9.33,
+     "meanOther": 11.63
+    },
+    "minCoverage": {
+     "relayBetter": 23,
+     "tie": 5,
+     "relayWorse": 2,
+     "meanRelay": 0.13,
+     "meanOther": 0.02
+    },
+    "jain": {
+     "relayBetter": 29,
+     "tie": 0,
+     "relayWorse": 1,
+     "meanRelay": 0.83,
+     "meanOther": 0.76
+    },
+    "volunteerTrips": {
+     "relayBetter": 25,
+     "tie": 2,
+     "relayWorse": 3,
+     "meanRelay": 10.93,
+     "meanOther": 12.7
+    },
+    "volunteerKm": {
+     "relayBetter": 24,
+     "tie": 0,
+     "relayWorse": 6,
+     "meanRelay": 116.61,
+     "meanOther": 138.71
+    },
+    "unresolvedDependencies": {
+     "relayBetter": 4,
+     "tie": 26,
+     "relayWorse": 0,
+     "meanRelay": 0.37,
+     "meanOther": 0.5
+    }
+   },
+   "manual": {
+    "unitsMatched": {
+     "relayBetter": 30,
+     "tie": 0,
+     "relayWorse": 0,
+     "meanRelay": 100.8,
+     "meanOther": 79.27
+    },
+    "needsFullyMet": {
+     "relayBetter": 30,
+     "tie": 0,
+     "relayWorse": 0,
+     "meanRelay": 28.57,
+     "meanOther": 19.47
+    },
+    "recipientsHelped": {
+     "relayBetter": 30,
+     "tie": 0,
+     "relayWorse": 0,
+     "meanRelay": 19.67,
+     "meanOther": 15.3
+    },
+    "goalsComplete": {
+     "relayBetter": 29,
+     "tie": 1,
+     "relayWorse": 0,
+     "meanRelay": 8.57,
+     "meanOther": 6.37
+    },
+    "goalsWithNothing": {
+     "relayBetter": 30,
+     "tie": 0,
+     "relayWorse": 0,
+     "meanRelay": 9.33,
+     "meanOther": 13.7
+    },
+    "minCoverage": {
+     "relayBetter": 25,
+     "tie": 5,
+     "relayWorse": 0,
+     "meanRelay": 0.13,
+     "meanOther": 0
+    },
+    "jain": {
+     "relayBetter": 30,
+     "tie": 0,
+     "relayWorse": 0,
+     "meanRelay": 0.83,
+     "meanOther": 0.66
+    },
+    "volunteerTrips": {
+     "relayBetter": 0,
+     "tie": 0,
+     "relayWorse": 30,
+     "meanRelay": 10.93,
+     "meanOther": 0
+    },
+    "volunteerKm": {
+     "relayBetter": 0,
+     "tie": 0,
+     "relayWorse": 30,
+     "meanRelay": 116.61,
+     "meanOther": 0
+    },
+    "unresolvedDependencies": {
+     "relayBetter": 8,
+     "tie": 22,
+     "relayWorse": 0,
+     "meanRelay": 0.37,
+     "meanOther": 0.63
+    }
+   }
+  }
+ },
+ "replanning": {
+  "cancellations": 60,
+  "stableChanges": 144,
+  "naiveChanges": 146,
+  "stableUnits": 5980,
+  "naiveUnits": 5980,
+  "stableFewer": 1,
+  "equal": 59,
+  "stableMore": 0,
+  "meanStableChanges": 2.4,
+  "meanNaiveChanges": 2.43
+ },
+ "scale": [
+  {
+   "copies": 1,
+   "listings": 101,
+   "goals": 29,
+   "needs": 60,
+   "drivers": 15,
+   "ms": 6.4,
+   "iterations": 3
+  },
+  {
+   "copies": 2,
+   "listings": 202,
+   "goals": 58,
+   "needs": 120,
+   "drivers": 30,
+   "ms": 32.4,
+   "iterations": 4
+  },
+  {
+   "copies": 4,
+   "listings": 404,
+   "goals": 116,
+   "needs": 240,
+   "drivers": 60,
+   "ms": 182.2,
+   "iterations": 7
+  },
+  {
+   "copies": 8,
+   "listings": 808,
+   "goals": 232,
+   "needs": 480,
+   "drivers": 120,
+   "ms": 1110.6,
+   "iterations": 11
+  }
+ ],
+ "objectives": {
+  "communities": 10,
+  "candidatesPerCommunity": 16,
+  "meanParetoFrontSize": 10.9,
+  "balancedOnFront": 8,
+  "fcfsOnFront": 1,
+  "bestOnEachObjective": {
+   "complete": [
+    [
+     "mix-5",
+     10
+    ],
+    [
+     "mix-3",
+     9
+    ],
+    [
+     "mix-7",
+     9
+    ],
+    [
+     "urgent",
+     8
+    ]
+   ],
+   "recipients": [
+    [
+     "balanced",
+     10
+    ],
+    [
+     "spread",
+     10
+    ],
+    [
+     "mix-8",
+     10
+    ],
+    [
+     "mix-3",
+     8
+    ]
+   ],
+   "units": [
+    [
+     "balanced",
+     9
+    ],
+    [
+     "urgent",
+     9
+    ],
+    [
+     "volume",
+     9
+    ],
+    [
+     "spread",
+     9
+    ]
+   ],
+   "urgent": [
+    [
+     "urgent",
+     10
+    ],
+    [
+     "closest",
+     9
+    ],
+    [
+     "mix-1",
+     9
+    ],
+    [
+     "mix-2",
+     9
+    ]
+   ],
+   "fairness": [
+    [
+     "balanced",
+     10
+    ],
+    [
+     "spread",
+     10
+    ],
+    [
+     "mix-8",
+     10
+    ],
+    [
+     "mix-3",
+     6
+    ]
+   ],
+   "transport": [
+    [
+     "mix-6",
+     9
+    ],
+    [
+     "balanced",
+     8
+    ],
+    [
+     "volume",
+     8
+    ],
+    [
+     "closest",
+     8
+    ]
+   ],
+   "stability": [
+    [
+     "balanced",
+     10
+    ],
+    [
+     "spread",
+     10
+    ],
+    [
+     "mix-8",
+     10
+    ],
+    [
+     "mix-3",
+     5
+    ]
+   ]
+  },
+  "note": "Counts of communities (of 10) in which each option tied for best on that objective. Ties are common."
+ }
+}
