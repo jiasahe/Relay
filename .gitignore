@@ -8,3 +8,4 @@ playwright-report/
 scratch/
 data/*.db*
 adaption/adapted.jsonl
+release/

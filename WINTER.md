@@ -62,3 +62,12 @@ After adding the driver and confirming all 13 handoffs, Volunteer A cancels. Res
 - A driver who cancels is replaced only by drivers already in the scenario. Relay does not contact anyone.
 - Offline access to Winter has not been verified, so it is not claimed.
 - The full mobile suite was not rerun; only the Winter and axe tests ran on mobile.
+
+## Static ZIP for a separate deployment (20 Dec 2026)
+`release/relay-winter-static.zip` (git-ignored) holds the static site: 29 files, `index.html` at the root, relative paths, hash routes, so no rewrite rules are needed. Rebuild it with:
+
+```bash
+VITE_START_ROUTE=winter npm run build && (cd dist && zip -qrX ../release/relay-winter-static.zip . -x ".DS_Store")
+```
+
+`VITE_START_ROUTE=winter` only makes a URL with no route open on `#/winter`; a normal `npm run build` is unchanged. The site has no server: `/api/health` returns 404 on a static host, so the app stays in demo mode with synthetic data in each visitor's browser. Verified by serving the extracted ZIP locally: the root opens on Winter, the Pulse driver gives 5 → 4 not fully served, recovery gives 6 kept / 7 rerouted / 3 unresolved, ES works, and the service worker registers. Deploy it as a **new** site so the original Relay site is not overwritten.
