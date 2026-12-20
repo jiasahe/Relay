@@ -1,9 +1,11 @@
-import { adaption } from '../../engine/adapters/adaption';
+import { useState } from 'react';
+import { Dialog } from '../common';
 import { useT, type Lang } from '../i18n';
 import { useStore } from '../store';
 
 export function Settings() {
-  const { t } = useT();
+  const { t,lang } = useT();
+  const [showGuide,setShowGuide] = useState(false);
   const { state, dispatch, mode, health } = useStore();
   const s = state.settings;
   return (
@@ -16,15 +18,17 @@ export function Settings() {
           <input id="set-text" type="range" min={0.9} max={1.5} step={0.05} value={s.textScale} onChange={(e) => dispatch({ type: 'settings', patch: { textScale: Number(e.target.value) } })} /></div>
         <label className="check"><input type="checkbox" checked={s.reduceMotion} onChange={(e) => dispatch({ type: 'settings', patch: { reduceMotion: e.target.checked } })} />{t('set.motion')}</label>
         <hr className="rule" />
-        <h2>{t('set.privacy')}</h2><p className="muted">{t('set.privacy.d')}</p>
-        <h2>{t('set.offline')}</h2><p className="muted">{t('set.offline.d')}</p>
+        <h2>{t('set.privacy')}</h2><p className="muted">{mode==='live'?t('mode.banner.live'):t('set.privacy.d')}</p>
+        <h2>{t('set.offline')}</h2><p className="muted">{mode==='demo'?t('set.offline.d'):lang==='es'?'Sin conexión, la copia local es de solo lectura.':'When offline, the local copy is read-only.'}</p>
         <h2>{t('set.adaption')}</h2><p className="muted">{t('set.adaption.d')}</p>
-        <p className="small"><span className={adaption.isConfigured() || (mode === 'live' && health?.adaption) ? 'tag brand' : 'tag'}>{mode === 'live' ? (health?.adaption ? t('set.adaption.liveOn') : t('set.adaption.liveOff')) : adaption.status()}</span></p>
-        <hr className="rule" />
-        <div className="btn-row">
-          <button onClick={() => dispatch({ type: 'settings', patch: { onboarded: false } })}>{t('set.onboarding')}</button>
+        <p className="small"><span className="tag reader-status">{mode==='live' && health?.adaption ? t('set.adaption.liveOn') : lang==='es'?'Adaption sin conectar · reglas locales':'Adaption disconnected · local rules'}</span></p>
+        {mode==='demo' && <div className="btn-row">
+          <button onClick={()=>setShowGuide(true)}>{t('set.onboarding')}</button>
+          <Dialog open={showGuide} onClose={()=>setShowGuide(false)} title={t('on.title')}>
+            <p>{t('on.1')}</p><p>{t('on.2')}</p><a href="#/scenarios">{t('on.scenarios')}</a>
+          </Dialog>
           <button className="danger" onClick={() => { if (window.confirm(t('set.reset.confirm'))) dispatch({ type: 'reset' }); }}>{t('set.reset')}</button>
-        </div>
+        </div>}
       </div>
     </>
   );

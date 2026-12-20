@@ -1,5 +1,5 @@
 import { errorText } from '../errors';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CATEGORIES, FN_BY_ID, FUNCTIONS, KINDS, kindsForFunction } from '../../engine/catalog';
 import { VoiceButton, voiceSupported } from '../capture';
 import { extractRequest, type Extraction } from '../../engine/extract';
@@ -88,6 +88,16 @@ export function RequestPage() {
     setNeeds((xs) => [...xs, { key: uid('dn'), fn, kind: '', label: k?.label[lang] ?? fnLabel(lang, fn), quantity: 1, urgency: 2, essential: true, acceptSubstitutes: true, requires: {}, dependsOn: '' }]);
     if (!title) setTitle(k?.label[lang] ?? fnLabel(lang, fn));
   };
+  // "Request this" from an item page: #/request?kind=<kind> starts the checklist with that item
+  const kindParam = useQuery().get('kind') ?? '';
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current || !kindParam) return;
+    const k = KINDS.find((x) => x.id === kindParam);
+    if (!k) return;
+    prefilled.current = true;
+    quick(k.fn, k.id);
+  }, [kindParam]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>

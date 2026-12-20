@@ -5,10 +5,11 @@ import { findDuplicates, findStale } from '../../engine/validate';
 import { Bars, participantName } from '../common';
 import { bnText, fnLabel, kindLabel, useT } from '../i18n';
 import { useStore } from '../store';
+import { PolicyCompare, WhatIf } from '../WhatIf';
 
 export function Community() {
   const { t, lang } = useT();
-  const { state, plan } = useStore();
+  const { state, plan, mode } = useStore();
   const c = state.community;
   const m = useMemo(() => metrics(c, plan), [c, plan]);
   const unmet = useMemo(() => unmetByFunction(c, plan), [c, plan]);
@@ -34,15 +35,29 @@ export function Community() {
 
   return (
     <>
-      <div className="page-head"><div><h1>{t('com.title')}</h1><p className="muted">{t('com.synthetic')}</p></div><a className="btn" href="#/simulator">{t('nav.simulator')} →</a></div>
-      <div className="stats">
-        <div className="stat"><b>{pct(m.pctUnits)}</b><span>{t('com.fulfilled')} ({m.unitsMatched}/{m.unitsNeeded})</span></div>
-        <div className="stat"><b>{m.needsFullyMet}/{m.needs}</b><span>{t('com.needsMet')}</span></div>
-        <div className="stat"><b>{m.recipientsHelped}/{m.goals}</b><span>{t('com.helped')}</span></div>
+      <div className="page-head"><div><h1>{t('com.title')}</h1>{mode==='demo' && <p className="muted">{t('com.synthetic')}</p>}</div><a className="btn" href="#/simulator">{t('nav.simulator')} →</a></div>
+      <div className="stats stats-6">
+        <div className="stat"><b>{pct(m.pctUnits)}</b><span>{t('com.units2', { a: m.unitsMatched, b: m.unitsNeeded })}</span></div>
+        <div className="stat"><b>{m.recipientsHelped}/{m.goals}</b><span>{t('com.helped2')}</span></div>
+        <div className="stat"><b>{m.goalsWithNothing}</b><span>{t('com.nothing', { n: m.unservable })}</span></div>
         <div className="stat"><b>{m.goalsComplete}</b><span>{t('com.complete')}</span></div>
         <div className="stat"><b>{m.jain.toFixed(2)}</b><span>{t('com.fairness')}</span></div>
         <div className="stat"><b>{pct(m.minCoverage)}</b><span>{t('com.minCov')}</span></div>
       </div>
+      <details className="explain small">
+        <summary>{t('com.explain.q')}</summary>
+        <p>{t('com.explain.a', { pct: pct(m.pctUnits), helped: m.recipientsHelped, goals: m.goals, nothing: m.goalsWithNothing, unservable: m.unservable })}</p>
+      </details>
+
+      <section className="section panel wi-panel" aria-labelledby="wi-h">
+        <div className="section-head"><h2 id="wi-h">{t('wi.title')}</h2><p className="muted">{t('wi.lede')}</p></div>
+        <WhatIf />
+      </section>
+
+      <section className="section panel" aria-labelledby="pc-h">
+        <div className="section-head"><h2 id="pc-h">{t('wi.compare')}</h2><p className="muted">{t('wi.compare.lede')}</p></div>
+        <PolicyCompare />
+      </section>
 
       <section className="section panel" aria-labelledby="bn-h">
         <h2 id="bn-h">{t('com.bottlenecks')}</h2>

@@ -49,7 +49,7 @@ describe('app renders every page', () => {
     window.location.hash = '#/';
     render(<App initial={s()} />);
     fireEvent.click(screen.getByRole('button', { name: 'ES' }));
-    expect(await screen.findByRole('heading', { level: 1, name: /Convertir lo que tenemos/ })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: /Una solicitud/ })).toBeTruthy();
     expect(document.documentElement.lang).toBe('es');
   });
 });

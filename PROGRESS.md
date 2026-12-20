@@ -2,6 +2,14 @@
 
 Status at **16 Dec 2026, ~15:30 EST** (deadline 9:00 PM EST). All work so far was done by an AI assistant. See PERSONAL_TASKS.md.
 
+## Pulse release · 20:12 Eastern
+
+Release checks passed for Pulse, guided Copilot questions, contribution previews, the business simulator and the new mobile menu. The local 90-second MP4 has captions and no audio. See [LAUNCH.md](LAUNCH.md) for submission steps. The earlier progress entries below are historical. A participant contribution, external upload and submission have not been verified.
+
+## Evening handoff
+
+The interactive study setup is now on the homepage. Discover links needs to Give and highlights proposals in fully matched plans. The schematic map clusters by neighbourhood. Community previews the loss of assigned drivers and unreserved offers. Settings opens the optional welcome guide. See LAUNCH.md and TEST_RESULTS.md for the latest checks. Claude Code and OpenAI Codex contributed to the build.
+
 ## Final sprint (afternoon of 16 Dec), done and verified
 - [x] **Live multi-user server** (`server/`):
   - accounts with scrypt passwords and HttpOnly sessions;
@@ -108,5 +116,5 @@ Status at **16 Dec 2026, ~15:30 EST** (deadline 9:00 PM EST). All work so far wa
 1. `cd ~/Developer/Relay && npm install`
 2. Demo: `npm run dev` → http://localhost:5180. Live: also `npm run server` (port 8788), then "Use the live community".
 3. Verify: `npm run typecheck && npm test && npm run test:e2e && npm run bench`. Then run `npx tsx scripts/charts.ts` to redraw the charts.
-4. Do PERSONAL_TASKS.md P1 and P2 yourself, then fill in SUBMISSION.md.
+4. Write and test your own contribution (ideas in PERSONAL_TASKS.md), then fill in SUBMISSION.md.
 5. Nothing has been pushed or published. Create the GitHub repository yourself.

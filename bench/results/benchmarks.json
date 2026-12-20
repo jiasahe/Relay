@@ -1,5 +1,5 @@
 {
- "ranAt": "2026-12-16T20:09:07.482Z",
+ "ranAt": "2026-12-16T22:25:47.456Z",
  "node": "v24.14.1",
  "note": "Synthetic data only. Deterministic seeds.",
  "seed": {
@@ -16,7 +16,7 @@
     "volunteerKm": 109.4,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 72.5
+    "ms": 26.5
    },
    "fcfs": {
     "unitsMatched": 127,
@@ -30,7 +30,7 @@
     "volunteerKm": 169.3,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 14.3
+    "ms": 7.4
    },
    "nearest": {
     "unitsMatched": 127,
@@ -44,7 +44,7 @@
     "volunteerKm": 155.5,
     "substitutes": 4,
     "unresolvedDependencies": 0,
-    "ms": 16.8
+    "ms": 7.9
    },
    "manual": {
     "unitsMatched": 105,
@@ -58,7 +58,7 @@
     "volunteerKm": 0,
     "substitutes": 0,
     "unresolvedDependencies": 0,
-    "ms": 14.2
+    "ms": 6.7
    }
   },
   "urgent": {
@@ -74,7 +74,7 @@
     "volunteerKm": 109.4,
     "substitutes": 4,
     "unresolvedDependencies": 0,
-    "ms": 24.2
+    "ms": 12.6
    },
    "fcfs": {
     "unitsMatched": 127,
@@ -88,7 +88,7 @@
     "volunteerKm": 169.3,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 9.3
+    "ms": 6.6
    },
    "nearest": {
     "unitsMatched": 127,
@@ -102,7 +102,7 @@
     "volunteerKm": 155.5,
     "substitutes": 4,
     "unresolvedDependencies": 0,
-    "ms": 12.9
+    "ms": 6.4
    },
    "manual": {
     "unitsMatched": 105,
@@ -116,7 +116,7 @@
     "volunteerKm": 0,
     "substitutes": 0,
     "unresolvedDependencies": 0,
-    "ms": 9.8
+    "ms": 5.7
    }
   },
   "volume": {
@@ -132,7 +132,7 @@
     "volunteerKm": 109.4,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 9.9
+    "ms": 7.2
    },
    "fcfs": {
     "unitsMatched": 127,
@@ -146,7 +146,7 @@
     "volunteerKm": 169.3,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 15.2
+    "ms": 5.6
    },
    "nearest": {
     "unitsMatched": 127,
@@ -160,7 +160,7 @@
     "volunteerKm": 155.5,
     "substitutes": 4,
     "unresolvedDependencies": 0,
-    "ms": 7.5
+    "ms": 5.8
    },
    "manual": {
     "unitsMatched": 105,
@@ -174,7 +174,7 @@
     "volunteerKm": 0,
     "substitutes": 0,
     "unresolvedDependencies": 0,
-    "ms": 11
+    "ms": 6.9
    }
   },
   "closest": {
@@ -190,7 +190,7 @@
     "volunteerKm": 97.3,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 15.7
+    "ms": 6.3
    },
    "fcfs": {
     "unitsMatched": 127,
@@ -204,7 +204,7 @@
     "volunteerKm": 169.3,
     "substitutes": 3,
     "unresolvedDependencies": 0,
-    "ms": 7
+    "ms": 5.9
    },
    "nearest": {
     "unitsMatched": 127,
@@ -218,7 +218,7 @@
     "volunteerKm": 155.5,
     "substitutes": 4,
     "unresolvedDependencies": 0,
-    "ms": 11.4
+    "ms": 7.3
    },
    "manual": {
     "unitsMatched": 105,
@@ -232,7 +232,7 @@
     "volunteerKm": 0,
     "substitutes": 0,
     "unresolvedDependencies": 0,
-    "ms": 14.2
+    "ms": 5.1
    }
   }
  },
@@ -477,7 +477,7 @@
    "goals": 29,
    "needs": 60,
    "drivers": 15,
-   "ms": 6.2,
+   "ms": 6.4,
    "iterations": 3
   },
   {
@@ -486,7 +486,7 @@
    "goals": 58,
    "needs": 120,
    "drivers": 30,
-   "ms": 43.5,
+   "ms": 32.4,
    "iterations": 4
   },
   {
@@ -495,7 +495,7 @@
    "goals": 116,
    "needs": 240,
    "drivers": 60,
-   "ms": 394.5,
+   "ms": 182.2,
    "iterations": 7
   },
   {
@@ -504,7 +504,7 @@
    "goals": 232,
    "needs": 480,
    "drivers": 120,
-   "ms": 1812.4,
+   "ms": 1110.6,
    "iterations": 11
   }
  ],

@@ -1,12 +1,12 @@
 # Personal tasks: what YOU need to do before submitting
 
-**Read this first.** LaunchHacks V requires that *the participant* writes meaningful code, cites AI use, and has a real GitHub history. Right now, **every line in this repository was written by an AI assistant (Claude).** Every commit is authored "Claude (AI assistant)" so this is visible and honest. Submitting it as-is would break the rules and misrepresent your work.
+The [official rules](https://launchhacks-v.devpost.com/rules) require participant-written code within the hackathon window and disclosure of generative tools. [Devpost](https://launchhacks-v.devpost.com/) asks for source, a video and preferably version history. Claude Code and OpenAI Codex generated this build. Do not claim their changes as your own. A human contribution has not been verified.
 
-The tasks below are real, self-contained pieces you can own. Each one makes Relay better and gives you something true to say to judges. Type the code yourself, run it, and commit it under your own name. If the rules allow AI as a helper, cite it.
+If time is short, pick a small feature you can design, implement and test independently. One option is to estimate total volunteer hours from the trips in a plan. Choose and explain your assumptions, handle zero trips and test both cases. Keep your changes in a separate commit and explain them in your own words. Only the organizers determine eligibility.
 
-None of these tasks is already built. Suggested minimum: **P1 + P2 + one of P3/P4/P5.**
+The following ideas are suggestions. An evaluation dataset alone does not demonstrate participant-written code.
 
-## P1 (required, ~1 h): write your own independent extraction test set
+## P1 (~1 h): write your own independent extraction test set
 - **Why:** `data/extraction/test.jsonl` (22 examples) was written by the same author as the rules, so the 98.6% F1 is optimistic. An independent set written by you is the most credible thing you can add.
 - **Do:**
   1. Write 25+ new requests in `data/extraction/participant.jsonl`, in the same format.
@@ -15,7 +15,7 @@ None of these tasks is already built. Suggested minimum: **P1 + P2 + one of P3/P
   4. **Don't open `src/engine/extract.ts` while you write them.**
 - **Then:** run `npx tsx scripts/eval-extraction.ts participant` and put the real numbers in BENCHMARKS.md §5, even if they're bad.
 
-## P2 (required, ~1–2 h): add one engine feature yourself
+## P2 (~1–2 h): add one engine feature yourself
 Pick one:
 - **All shared pickup times.** `commonWindow()` in `src/engine/compat.ts` returns the first shared hour.
   1. Write `allSharedWindows()`, which returns every shared hour.
@@ -39,7 +39,7 @@ Pick one:
 - **Don't claim the Adaption prize unless it is running and evaluated.**
 
 ## P4 (~1–2 h): plan in a Web Worker
-- **Why:** at 808 listings a full re-plan takes about 1.8 s (BENCHMARKS §4), which freezes the page. The Trade-offs page works around this with `setTimeout` slices.
+- **Why:** at 808 listings a full re-plan takes about 1.11 s (BENCHMARKS §4), which freezes the page. The Trade-offs page works around this with `setTimeout` slices.
 - **Do:**
   1. Move `plan()` for the store's memo into a Web Worker. Vite supports `new Worker(new URL('./plan.worker.ts', import.meta.url), { type: 'module' })`.
   2. Show "updating plan…" while it runs.

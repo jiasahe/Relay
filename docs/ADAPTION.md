@@ -2,6 +2,12 @@
 
 **Status (Dec 16 2026): prepared, not connected, not tested.** No Adaption account, key or credits were used to build Relay. Every request in the demo and in the live server is read by the offline rules reader (`rules-v1`). The app says this in Settings. Do not claim the integration works until you have run steps 3–6 and recorded the results.
 
+## Release check
+
+The evening build had no API key in the working environment. No data was sent to Adaption and no paid job was run. Leave it off for the demo. The Settings indicator reports configuration only. A successful remote evaluation needs a nonzero `remoteAnswered` count, the model identifier, comparison to the local reader and disclosure of fallbacks. The evaluation merges valid answers with local extraction, so report the result as a hybrid system.
+
+Check provider privacy terms and costs before any upload or inference. The estimate script uploads the dataset before requesting the estimate. Keep the optional integration separate from tonight’s release unless you independently verify provider requirements, authorize the cost and test it.
+
 ## What Adaption offers (from docs.adaptionlabs.ai, read Dec 16 2026)
 
 - **Adaptive Data.** You upload a dataset (`.csv`, `.json`, `.jsonl`, `.parquet`), map its columns (`prompt`, `completion`, `chat`, `context`), and run `adapt` to improve it. You can ask for a credit estimate first, then download the result.
@@ -28,7 +34,7 @@
 
 ## Steps (you do these: they need your account and may cost credits)
 
-1. **Add your own examples.** Write 30 or more request examples in your own words, in English and Spanish, in `data/extraction/dev.jsonl`, using the same format. Never use real people's details. Then run:
+1. **Add your own examples.** For a broader evaluation, write 30 or more request examples in your own words, in English and Spanish, in `data/extraction/dev.jsonl`, using the same format. Never use real people's details. Then run:
    ```bash
    npx tsx scripts/adaption-dataset.ts
    ```
@@ -36,7 +42,7 @@
    ```bash
    export ADAPTION_API_KEY=pt_live_...
    ```
-3. **Estimate (no spend).**
+3. **Request an estimate only after reviewing upload terms and cost.**
    ```bash
    pip install adaption
    ```

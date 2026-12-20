@@ -1,11 +1,12 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Dialog, go, Logo, setNameLang, ToastHost, useRoute } from './common';
+import { Logo, setNameLang, ToastHost, useRoute } from './common';
 import { LangCtx, translate, type Lang } from './i18n';
+import { Icon } from './icons';
 import { AccountSwitcher } from './AccountSwitcher';
 import { AuthPage, ModeSwitch } from './Account';
 import { Notifications } from './Notifications';
 import { StoreProvider, useStore, type AppState } from './store';
-import { Discover } from './pages/Discover';
+
 import { Give } from './pages/Give';
 import { Landing } from './pages/Landing';
 import { PlanPage, Plans } from './pages/Plans';
@@ -15,6 +16,10 @@ import { CampaignPage, Campaigns } from './pages/Campaigns';
 // Less-used pages load on demand to keep the first download small on phones. Once the app is idle they are all
 // fetched in the background, so the service worker has them for offline use.
 const LOADERS = {
+  Pulse: () => import('./pages/Pulse').then(m=>({default:m.Pulse})),
+  Education: () => import('./pages/Education').then((m) => ({ default: m.Education })),
+  Discover: () => import('./pages/Discover').then(m=>({default:m.Discover})),
+  ItemPage: () => import('./pages/Discover').then(m=>({default:m.ItemPage})),
   CommunityPage: () => import('./pages/Community').then((m) => ({ default: m.Community })),
   Impact: () => import('./pages/Impact').then((m) => ({ default: m.Impact })),
   Messages: () => import('./pages/Messages').then((m) => ({ default: m.Messages })),
@@ -31,6 +36,10 @@ const LOADERS = {
   SharedRequest: () => import('./pages/SharedRequest').then((m) => ({ default: m.SharedRequest })),
   Insights: () => import('./pages/Insights').then((m) => ({ default: m.Insights })),
 };
+const Pulse = lazy(LOADERS.Pulse);
+const Education = lazy(LOADERS.Education);
+const Discover = lazy(LOADERS.Discover);
+const ItemPage = lazy(LOADERS.ItemPage);
 const CommunityPage = lazy(LOADERS.CommunityPage);
 const Impact = lazy(LOADERS.Impact);
 const Messages = lazy(LOADERS.Messages);
@@ -55,9 +64,10 @@ function warmPages() {
 }
 
 const PRIMARY = [
-  ['discover', 'nav.discover'], ['give', 'nav.give'], ['request', 'nav.request'], ['plans', 'nav.plans'], ['campaigns', 'nav.campaigns'], ['map', 'nav.map'], ['community', 'nav.community'],
+  ['discover', 'nav.discover'], ['education', 'nav.education'], ['give', 'nav.give'], ['request', 'nav.request'], ['plans', 'nav.plans'], ['campaigns', 'nav.campaigns'], ['map', 'nav.map'], ['community', 'nav.community'],
 ] as const;
 const SECONDARY = [
+  ['pulse','nav.pulse'],
   ['volunteer', 'nav.volunteer'], ['network', 'nav.network'], ['business', 'nav.business'], ['insights', 'nav.insights'], ['tradeoffs', 'nav.tradeoffs'], ['simulator', 'nav.simulator'], ['scenarios', 'nav.scenarios'], ['messages', 'nav.messages'],
   ['org', 'nav.org'], ['impact', 'nav.impact'], ['settings', 'nav.settings'],
 ] as const;
@@ -78,6 +88,12 @@ function Shell() {
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
   useEffect(() => { warmPages(); }, []);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 4);
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.style.setProperty('--scale', String(state.settings.textScale)); }, [lang, state.settings.textScale]);
   const firstRoute = useRef(true);
   useEffect(() => {
@@ -103,7 +119,10 @@ function Shell() {
   if (needsAuth) content = <AuthPage />;
   else switch (page) {
     case '': content = <Landing />; break;
+    case 'pulse': content = <Pulse />; break;
     case 'discover': content = <Discover />; break;
+    case 'education': content = <Education />; break;
+    case 'item': content = <ItemPage id={route[1] ?? ''} />; break;
     case 'give': content = <Give />; break;
     case 'request': content = <RequestPage />; break;
     case 'plans': content = route[1] ? <PlanPage goalId={route[1]} /> : <Plans />; break;
@@ -132,7 +151,7 @@ function Shell() {
         <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>{t('app.skip')}</a>
         <div className={`banner ${mode}`} role="note">{mode === 'demo' ? t('app.demoBanner') : t('mode.banner.live')} <ModeSwitch /></div>
         {(!netOnline || !online) && <div className="banner offline" role="status">{t('app.offline')}</div>}
-        <header className="topbar">
+        <header className={`topbar ${scrolled ? 'scrolled' : ''}`}>
           <div className="topbar-in">
             <a className="brand" href="#/" aria-label="Relay — home"><Logo />Relay</a>
             <nav className="mainnav" aria-label={t('nav.main')}>
@@ -147,7 +166,7 @@ function Shell() {
               <div className="more">
                 <button aria-expanded={moreOpen} aria-haspopup="true" onClick={() => setMoreOpen((x) => !x)} aria-controls="more-menu">{t('nav.more')} ▾</button>
                 {moreOpen && (
-                  <nav id="more-menu" className="more-menu" aria-label={t('nav.more')}>
+                  <nav id="more-menu" className="more-menu" aria-label={t('nav.more')} onClick={() => setMoreOpen(false)}>
                     {[...PRIMARY, ...secondary].map(([p, k]) => <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}>{t(k)}</a>)}
                   </nav>
                 )}
@@ -157,32 +176,15 @@ function Shell() {
         </header>
         <main id="main" ref={mainRef} tabIndex={-1}><PageBoundary key={route.join('/')} lang={lang}><Suspense fallback={<p className="muted" role="status">{t('app.loading')}</p>}>{content}</Suspense></PageBoundary></main>
         <nav className="bottomnav" aria-label={t('nav.menu')}>
-          {([['discover', 'nav.discover', '⌕'], ['give', 'nav.give', '＋'], ['request', 'nav.request', '✋'], ['plans', 'nav.plans', '☰']] as const).map(([p, k, icon]) => (
-            <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}><span aria-hidden="true" style={{ fontSize: '1.2rem' }}>{icon}</span>{t(k)}</a>
+          {([['discover', 'nav.discover', 'search'], ['give', 'nav.give', 'gift'], ['request', 'nav.request', 'hand'], ['plans', 'nav.plans', 'list']] as const).map(([p, k, icon]) => (
+            <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}><Icon name={icon} />{t(k)}</a>
           ))}
           <button onClick={() => { setMoreOpen(true); window.scrollTo(0, 0); }} aria-label={t('nav.more')}><span aria-hidden="true" style={{ fontSize: '1.2rem' }}>⋯</span>{t('nav.more')}</button>
         </nav>
-        {mode === 'demo' && <Onboarding />}
+
         <ToastHost />
       </div>
     </LangCtx.Provider>
-  );
-}
-
-function Onboarding() {
-  const { state, dispatch } = useStore();
-  const t = (k: string) => translate(state.settings.lang, k);
-  const done = () => void dispatch({ type: 'settings', patch: { onboarded: true } });
-  return (
-    <Dialog open={!state.settings.onboarded} onClose={done} title={t('on.title')}>
-      <ol style={{ paddingLeft: '1.2rem' }}>
-        <li>{t('on.1')}</li><li>{t('on.2')}</li><li>{t('on.3')}</li>
-      </ol>
-      <div className="btn-row">
-        <button className="primary" onClick={done}>{t('on.go')}</button>
-        <button onClick={() => { done(); go('/scenarios'); }}>{t('on.scenarios')}</button>
-      </div>
-    </Dialog>
   );
 }
 

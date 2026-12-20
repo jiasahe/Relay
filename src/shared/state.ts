@@ -20,7 +20,7 @@ export interface ReplanEvent {
   summary: { kept: number; rerouted: number; changed: number; added: number; removed: number; atRisk: number; broken: number; unitsBefore: number; unitsAfter: number };
   details: { rerouted: Array<{ id: string; from?: string; to?: string }>; added: string[]; removed: string[]; changed: Array<{ id: string; from: number; to: number }>; atRisk: string[]; broken: string[] };
 }
-export interface SavedSearch { id: string; name: string; query: string; category: string; zone: string; mode: string; owner?: string }
+export interface SavedSearch { id: string; name: string; query: string; category: string; zone: string; mode: string; tab?: "offered" | "needed"; fn?: string; completeOnly?: boolean; owner?: string }
 export interface Member { id: string; name: string; role: 'admin' | 'editor' | 'viewer' }
 export interface HistoryEntry { state: AllocationState | 'released' | 'declined'; at: number; by: string }
 /** In-app notification for one participant (person or organisation). */

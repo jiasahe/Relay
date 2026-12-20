@@ -27,7 +27,7 @@ export interface ResourceMark extends Pt { id: string; kind: string; fn: string;
 export interface RequestMark extends Pt { id: string; requesterId: string; zone: string; fns: string[]; categories: string[]; urgency: number; needed: number; matched: number; reasons: UnmetReason[]; household: boolean }
 export interface OrgMark extends Pt { id: string; name: string; kind: string; zone: string; verified: boolean }
 export interface CoverageMark extends Pt { id: string; vehicle: string; rangeKm: number; trips: number; maxTrips: number; zone: string }
-export interface FlowMark { id: string; from: Pt; to: Pt; route: string; quantity: number; state: string; fn: string }
+export interface FlowMark { id: string; from: Pt; to: Pt; route: string; quantity: number; state: string; fn: string; listingId: string; goalId: string; transportId?: string }
 export interface ZoneStat extends Pt { id: string; name: string; supplyLeft: number; missing: number; transportBlocked: number; requests: number }
 
 export interface MapData { resources: ResourceMark[]; requests: RequestMark[]; orgs: OrgMark[]; coverage: CoverageMark[]; flows: FlowMark[]; zones: ZoneStat[] }
@@ -105,7 +105,7 @@ export function buildMap(c: Community, r: PlanResult, f: MapFilters = DEFAULT_FI
     const l = listingById.get(a.listingId);
     const g = c.goals.find((x) => x.id === a.goalId);
     if (!l || !g) return [];
-    return [{ id: a.id, from: approx(c, l.zone, l.id), to: approx(c, g.zone, g.id), route: a.route, quantity: a.quantity, state: a.state, fn: needFn.get(a.needId)!.fn }];
+    return [{ id: a.id, from: approx(c, l.zone, l.id), to: approx(c, g.zone, g.id), route: a.route, quantity: a.quantity, state: a.state, fn: needFn.get(a.needId)!.fn, listingId: a.listingId, goalId: a.goalId, transportId: a.transportId }];
   });
 
   const zones: ZoneStat[] = c.zones.map((z) => {

@@ -1,48 +1,59 @@
 import { useMemo } from 'react';
+import { CoordDemo } from '../CoordDemo';
+import { Icon } from '../icons';
 import { metrics } from '../../engine/analytics';
 import { useT } from '../i18n';
 import { useStore } from '../store';
 import { SeasonBanner } from './Campaigns';
 
 export function Landing() {
-  const { t } = useT();
-  const { state, plan } = useStore();
+  const { t, lang } = useT();
+  const es = lang === "es";
+  const { state, plan, mode } = useStore();
   const m = useMemo(() => metrics(state.community, plan), [state.community, plan]);
   const c = state.community;
   const active = c.listings.filter((l) => l.status === 'active');
   return (
     <>
-      <SeasonBanner />
-      <section className="hero">
-        <div>
-          <h1>{t('land.title')}</h1>
-          <p className="lede">{t('land.lede')}</p>
-          <div className="btn-row" style={{ marginTop: '1.25rem' }}>
-            <a className="btn primary" href="#/give">{t('land.cta.give')}</a>
-            <a className="btn primary" href="#/request">{t('land.cta.request')}</a>
-            <a className="btn" href="#/scenarios">{t('land.cta.demo')} →</a>
+      <section className="intro">
+        <div className="pitch">
+          <p className="eyebrow">{es ? 'Ayuda gratuita entre vecinos' : 'Free community exchange'}</p>
+          <h1>{es ? 'Una solicitud.' : 'One request.'}<br/><em>{es ? 'Todo un plan.' : 'One whole plan.'}</em></h1>
+          <p>{es ? 'Cuéntanos qué necesitas. Relay reúne las ofertas de varios vecinos y busca quién puede llevarlas y cuándo.' : 'Tell us what you need. Relay finds items from different neighbours, lines up pickup times and connects volunteer drivers.'}</p>
+          <div className="btn-row">
+            <a className="btn primary big" href="#/request">{t('land.cta.request')} <Icon name="arrow" /></a>
+            <a className="btn big" href="#/give">{t('land.cta.give')}</a>
           </div>
-          <p className="muted small" style={{ marginTop: '1rem' }}>{t('land.free')}</p>
+          <a href="#/pulse" className="guide-link"><Icon name="route" size={20}/>{es?'Demo guiada · Descubre Relay Pulse':'Guided demo · Explore Relay Pulse'} <Icon name="arrow" size={17}/></a>
         </div>
-        <HeroGraphic />
+        <CoordDemo />
       </section>
+      <nav className="paths" aria-label={es ? 'Cómo ayudar' : 'Ways to help'}>
+        {[
+          ['volunteer','truck', es ? 'Quiero ser voluntario' : 'Volunteer my time'],
+          ['business','layers', es ? 'Ofrecer excedentes' : 'Share business surplus'],
+          ['pulse','route', es ? 'Dónde puedo ayudar más' : 'Where can I help most?'],
+        ].map(([path,icon,title]) => <a key={path} href={`#/${path}`}><Icon name={icon!} size={25}/>{title}<Icon name="arrow" size={18}/></a>)}
+      </nav>
+      <SeasonBanner />
+      {mode === 'demo' && <p className="small"><a href="#/scenarios">{t('on.scenarios')} →</a> · {t('on.2')}</p>}
 
       <section className="section" aria-labelledby="live">
-        <h2 id="live">{t('land.live')}</h2>
+        <h2 id="live">{mode==='demo' ? t('land.live') : t('nav.community')}</h2>
         <div className="stats">
           <div className="stat"><b>{active.length}</b><span>{t('land.stat.listings')}</span></div>
           <div className="stat"><b>{c.goals.length}</b><span>{t('land.stat.requests')}</span></div>
           <div className="stat"><b>{Math.round(m.pctUnits * 100)}%</b><span>{t('land.stat.matched')}</span></div>
           <div className="stat"><b>{m.volunteerTrips}</b><span>{t('land.stat.trips')}</span></div>
         </div>
-        <p className="muted small" style={{ marginTop: '.5rem' }}>{t('land.live.note')} <span className="tag">{t('c.synthetic')}</span></p>
+        <p className="muted small" style={{ marginTop: '.5rem' }}>{mode==='demo' && t('land.live.note')} {mode === 'demo' && <span className="tag">{t('c.synthetic')}</span>} <a href="#/community">{t('land.live.more')}</a></p>
       </section>
 
       <section className="section" aria-labelledby="how">
         <h2 id="how">{t('land.how')}</h2>
-        <div className="steps">
-          {[1, 2, 3, 4].map((i) => <div key={i}><h3>{t(`land.step${i}.t`)}</h3><p className="muted">{t(`land.step${i}.d`)}</p></div>)}
-        </div>
+        <ol className="steps">
+          {[1, 2, 3, 4].map((i) => <li key={i}><span className="step-n" aria-hidden="true">{i}</span><h3>{t(`land.step${i}.t`)}</h3><p className="muted">{t(`land.step${i}.d`)}</p></li>)}
+        </ol>
       </section>
 
       <section className="section panel" aria-labelledby="orgs">
@@ -52,34 +63,5 @@ export function Landing() {
         </div>
       </section>
     </>
-  );
-}
-
-/** A small, static illustration of a multi-party chain (not decorative AI art; it is the product's own diagram). */
-function HeroGraphic() {
-  const { t } = useT();
-  return (
-    <svg viewBox="0 0 420 260" className="graph" role="img" aria-label={t('plan.chain')} style={{ background: 'var(--surface)' }}>
-      <text x="20" y="26" className="col-title">{t('net.donors')}</text>
-      <text x="170" y="26" className="col-title">{t('net.drivers')}</text>
-      <text x="310" y="26" className="col-title">{t('net.recipients')}</text>
-      {[['hero.g.hotel', 60, 'hero.g.beds'], ['hero.g.library', 120, 'hero.g.hours'], ['hero.g.neighbour', 180, 'hero.g.laptop'], ['hero.g.school', 230, 'hero.g.kits']].map(([n, y, s]) => (
-        <g key={String(n)}>
-          <rect x="16" y={Number(y) - 22} width="118" height="38" rx="8" fill="#fff" stroke="#b9b3a5" />
-          <text x="26" y={Number(y) - 6} fontWeight="600">{t(String(n))}</text>
-          <text x="26" y={Number(y) + 9} fill="#565e5a" fontSize="11">{t(String(s))}</text>
-        </g>
-      ))}
-      <rect x="166" y="98" width="100" height="38" rx="8" fill="#fff" stroke="#b9b3a5" />
-      <text x="176" y="122" fontWeight="600">{t('hero.g.van')}</text>
-      <rect x="300" y="110" width="104" height="44" rx="8" fill="#e1efe8" stroke="#1e5e47" />
-      <text x="310" y="129" fontWeight="700">{t('hero.g.household')}</text>
-      <text x="310" y="145" fill="#565e5a" fontSize="11">{t('hero.g.needs')}</text>
-      <path d="M134 56 C 150 60, 150 110, 166 114" stroke="#1e5e47" strokeWidth="2.4" fill="none" />
-      <path d="M266 117 C 282 117, 284 126, 300 128" stroke="#1e5e47" strokeWidth="2.4" fill="none" />
-      <path d="M134 118 C 220 118, 240 136, 300 136" stroke="#c79a2c" strokeWidth="2.4" strokeDasharray="6 5" fill="none" />
-      <path d="M134 178 C 220 178, 240 142, 300 142" stroke="#1e5e47" strokeWidth="2.4" fill="none" />
-      <path d="M134 228 C 220 228, 240 148, 300 148" stroke="#c79a2c" strokeWidth="2.4" strokeDasharray="6 5" fill="none" />
-    </svg>
   );
 }

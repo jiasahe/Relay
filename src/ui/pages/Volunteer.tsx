@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import type { TransportOffer, Vehicle } from '../../engine/types';
+import { plan as allocate } from '../../engine/allocate';
+import { proposalsOf } from '../../shared/state';
+import { goalProgress } from '../../engine/analytics';
 import { participant, toast } from '../common';
 import { errorText } from '../errors';
 import { fmtWindows, useT } from '../i18n';
@@ -23,8 +26,23 @@ export function Volunteer() {
   const [groups, setGroups] = useState<WindowGroup[]>([{ days: [5], start: 9, end: 13 }]);
   const [busy, setBusy] = useState(false);
 
+  const buildOffer = ():TransportOffer => ({ id: uid('v'), ownerId: meId, name: me?.name ?? 'Volunteer', vehicle, capacity: CAPACITY[vehicle], zone, rangeKm: range, windows: groupsToWindows(groups), maxTrips: trips, status: 'active' });
+  const [preview,setPreview]=useState<{key:string;original:typeof plan;gain:number;carried:number;requests:number}|null>(null);
+  const key=JSON.stringify([vehicle,zone,range,trips,groups]);
+  const previewShift=()=>{
+    const offer=buildOffer();
+    if(!offer.windows.length){toast(t('err.windows-missing'));return}
+    const options={policy:state.settings.policy,locked:state.locked,previous:proposalsOf(plan)};
+    const before=goalProgress(c,allocate(c,options));
+    const copy={...c,transport:[...c.transport,offer]};
+    const result=allocate(copy,options);
+    const after=goalProgress(copy,result);
+    setPreview({key,original:plan,gain:after.reduce((s,g,i)=>s+g.unitsMatched-before[i]!.unitsMatched,0),
+      requests:after.filter((g,i)=>g.unitsMatched>before[i]!.unitsMatched).length,
+      carried:result.allocations.filter(a=>a.transportId===offer.id).reduce((sum,a)=>sum+a.quantity,0)});
+  };
   const submit = async () => {
-    const offer: TransportOffer = { id: uid('v'), ownerId: meId, name: me?.name ?? 'Volunteer', vehicle, capacity: CAPACITY[vehicle], zone, rangeKm: range, windows: groupsToWindows(groups), maxTrips: trips, status: 'active' };
+    const offer=buildOffer();
     if (!offer.windows.length) { toast(t('err.windows-missing')); return; }
     setBusy(true);
     const r = await dispatch({ type: 'add-transport', offer });
@@ -47,7 +65,13 @@ export function Volunteer() {
           </div>
           <fieldset><legend>{t('vol.when')}</legend><WindowsEditor groups={groups} onChange={setGroups} idPrefix="vol" /></fieldset>
           <p className="hint">{t('vol.safety')}</p>
-          <button className="primary big" type="submit" disabled={busy}>{t('vol.submit')}</button>
+          {preview && preview.key===key && preview.original===plan && <div role="status" className="preview-offer">
+            <b>{lang==='es'?'Unidades en tu vehículo':'Units on your vehicle'} · {preview.carried}</b>
+            <div>{lang==='es'?'Cambio neto de unidades':'Net change in matched units'} {preview.gain>0?'+':''}{preview.gain} · {lang==='es'?'Solicitudes que mejoran':'Requests gaining items'} {preview.requests}</div>
+            <small>{lang==='es'?'Proyección sin compromiso.':'Preview only. No shift booked.'}</small>
+          </div>}
+          <button type="button" onClick={e=>{if(e.currentTarget.form?.reportValidity())previewShift()}}>{lang==='es'?'Simular turno':'Preview shift'}</button>{' '}
+          <button className="primary big" type="submit"  disabled={busy}>{t('vol.submit')}</button>
         </form>
         <section className="panel" aria-labelledby="vol-mine">
           <h2 id="vol-mine" className="h3">{t('vol.mine')}</h2>

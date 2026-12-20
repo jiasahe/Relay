@@ -186,3 +186,44 @@ The full review is in [SECURITY.md](SECURITY.md). In short:
 - A database with replication and backups. SQLite on one disk is fine for a pilot.
 - Proper geocoding with privacy-preserving distance, instead of fixed zones.
 - A legal review of data handling, and an external security review.
+
+## Interactive planning
+
+```mermaid
+flowchart LR
+  A[Study setup controls] --> B[Isolated synthetic household]
+  C[Community intervention] --> D[Copy community and preserve locks]
+  D --> E[Compute plan with previous proposals]
+  B --> F[Allocator and transport repair]
+  E --> F
+  F --> G[Proposed routes and unmet reasons]
+  G --> H[Study space and coverage]
+  G --> I[Compare totals and handoff changes]
+  J[Real reservation action] --> K[Server checks permissions and availability]
+  K --> L[SQLite transaction]
+  L --> M[Per-viewer refresh via SSE]
+```
+
+The study simulation never writes to demo or live inventory. Each of three unit needs has one dependency. Community previews run on the viewer's available data and never dispatch reservation actions. A driver cancellation can reroute a handoff without changing the number of matched units. The preview reports those reroutes separately. The withdrawal selector excludes listings with locked units.
+
+Discover uses the active plan to identify listings with at least one proposed match in a request whose needs are all covered. Only locked quantities reduce inventory availability. The schematic map groups markers by neighbourhood at overview zoom. The street pattern and river are illustrative. Transport uses zone coordinates and shared time windows, with no street navigation or address lookup.
+
+## Relay Pulse
+
+```mermaid
+flowchart TD
+  A[Viewer community + policy + agreements + prior proposals] --> B[Control solve]
+  B --> C[Candidate shifts, goods and pickup windows]
+  C --> D[One solve per candidate]
+  C --> E[One solve with all selected changes]
+  F[Optional inventory batch] --> E
+  D --> G[Compare by request and by unit]
+  E --> G
+  B --> G
+  G --> H[Rank opportunities and show losses]
+  G --> I[Inspect individual and combined handoffs]
+```
+
+`src/engine/pulse.ts` runs alternatives using the same plan options. It computes changes from a freshly solved control. Replanning may differ from a previously displayed proposal. The filter for combined effects selects requests now fully matched that were incomplete in the control and under every selected option tested alone. For three or more options this does not prove every option is necessary. The candidate list is bounded and heuristic. It cannot prove global optimality.
+
+Copilot selects structured questions, ranks candidates and links to their computed projections. No remote model or free-form conversation is involved. The batch simulator uses a hypothetical contributor, four item kinds, one zone and average cost and floor area per matched unit. Every saved offer still goes through the normal publication flow.

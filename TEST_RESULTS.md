@@ -1,6 +1,6 @@
 # Test results
 
-These are actual results from runs on 16 Dec 2026, around 15:30 EST, on macOS with Node 24, Chromium 1255 (Playwright 1.65.2) and Vitest 5. Re-run them yourself; don't trust this file blindly.
+These are actual results from runs on 16 Dec 2026, final run around 20:10 EST, on macOS with Node 24, Chromium 1255 (Playwright 1.65.2) and Vitest 5. Re-run them yourself; don't trust this file blindly.
 
 ```bash
 npm run typecheck   # tsc --noEmit (strict, noUncheckedIndexedAccess)
@@ -14,13 +14,36 @@ npm run bench       # benchmarks + extraction evaluation (see BENCHMARKS.md)
 | Suite | Result |
 |---|---|
 | TypeScript strict typecheck | **pass**, 0 errors. No linter is configured. |
-| Vitest, engine (60 tests) | **60 / 60 pass** |
+| Vitest, engine (66 tests) | **66 / 66 pass** |
 | Vitest, server (24 tests) | **24 / 24 pass** |
 | Vitest, UI (20 tests) | **20 / 20 pass** |
-| Playwright e2e (desktop + mobile + live) | **78 pass, 0 fail.** 36 skipped by design: 34 screenshot captures run only with `SHOTS=1`, the keyboard test is desktop-only, and the overflow test is mobile-only. |
-| axe-core accessibility (WCAG 2 A/AA, serious and critical only) | **0 violations** on 16 pages × 2 viewports |
+| Playwright e2e (desktop + mobile + live) | **108 functional checks plus 42 screenshot captures passed.** Two platform-specific cases skipped by design (keyboard on mobile and phone overflow on desktop). |
+| axe-core accessibility (WCAG 2 A/AA, serious and critical only) | **0 violations** on 20 pages × 2 viewports |
 
 Machine-readable results: `bench/results/e2e.json`, `bench/results/benchmarks.json`, `bench/results/extraction-*.json`.
+
+## Pulse release checks
+
+The final production run used `npm run build`, `npm test`, then `RELAY_PREVIEW=1 SHOTS=1 RELAY_WEBKIT=<Playwright WebKit executable> npx playwright test --workers=5`. The preview was already serving dist on 4180. For a fresh run without an active preview, omit RELAY_PREVIEW.
+
+Pulse tests check per-request reconciliation, the combined homework-club result, source immutability, reservation retention, the guided controls, graph selection, Copilot, batch costs, reset, and clearing stale volunteer previews. A new navigation entry pushed Allocation lab below the visible mobile menu in the first run. The menu now uses two columns on phones and the original viewport assertion passes.
+
+## Evening verification
+
+The production build passed. Vite flagged the 588 kB main JavaScript chunk (about 185 kB gzip). Vitest emitted jsdom scroll warnings. Browser checks covered actual scrolling. The first run exposed a stale Spanish headline assertion. A subsequent run caught search blur remounting Discover links during clicks. Both were fixed before the final run.
+
+- Chromium and WebKit shared the six live tests, including a confirmed, code-verified handoff. SQLite used an isolated in-memory database for browser tests. Reloading a client is different from restarting a server.
+- The synthetic camera test used a generated video stream for preview, capture, retake and release. File upload tests covered corrupt data, conversion to JPEG and removal. Hardware, OS permission dialogs and speech recognition remain unverified.
+- Discover keyboard suggestions, list and grid modes, proposed coverage and links to Give were exercised. Map checks covered zoom, clustering, reset, pointer pan and actual route hits. Community checks covered driver and listing loss.
+- A separate local navigation sweep visited all 19 More menu destinations on the Pulse build in English and Spanish at widths 360, 768, 1024 and 1440. An earlier pass found overflow in Spanish Settings. The repeat after the fix showed no page overflow, header overrun, missing page heading or unexpected vertical scroll. These visits are separate from the Playwright count.
+- The suite does not exercise every visible control or every combination of permissions and data.
+
+To repeat the cross-engine run with installed Playwright browsers, set `RELAY_WEBKIT` to the Playwright WebKit executable. With that variable unset, both accounts use isolated Chromium contexts.
+
+```bash
+npx playwright install chromium webkit
+RELAY_WEBKIT="$(node -p "require('playwright').webkit.executablePath()")" SHOTS=1 npx playwright test --workers=5
+```
 
 ## What the tests check
 
@@ -109,7 +132,7 @@ Machine-readable results: `bench/results/e2e.json`, `bench/results/benchmarks.js
 - Keyboard: the skip link and graph nodes work with Enter.
 - Mobile: no horizontal overflow on 7 pages, compared against the device width, and the bottom navigation and More menu work.
 - **Offline:** after one visit, reloading with the network off still loads the app and shows the offline notice.
-- axe-core on 16 pages: the original 8, plus drives, a drive page, map, insights, compare objectives, business, passport and volunteer.
+- axe-core on 20 pages: the original 8, plus drives, a drive page, map, insights, compare objectives, business, passport, volunteer, item detail, plans and both Pulse workspaces.
 - **Drives:** a winter-drive pledge raises "if every match is confirmed".
 - **Business:** cost inputs change the savings estimate, and the records page says they are not tax receipts.
 
@@ -146,7 +169,7 @@ Machine-readable results: `bench/results/e2e.json`, `bench/results/benchmarks.js
 - No screen-reader testing with real assistive technology (VoiceOver, NVDA). Only axe rules and keyboard checks.
 - Not tested in Safari or Firefox, and not on real phones (only emulated Pixel 5).
 - The live server is tested with a few concurrent accounts only. No load test, and no external security review.
-- No load testing of the planner beyond the scaling benchmark (808 listings in about 1.8 s).
+- No load testing of the planner beyond the scaling benchmark (808 listings in about 1.11 s).
 - Adaption: only the offline glue is tested. The remote path has never been called.
 - While adding lazy page loading, one full e2e run had 3 failures while the machine was slow (2.0 min instead of 1.1). The next 3 runs passed 78/78. The failing tests weren't captured, so there may be a timing-sensitive test.
 - The extraction test set is small (22) and was written by the same author as the rules. See BENCHMARKS.md.

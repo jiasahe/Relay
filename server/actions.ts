@@ -319,7 +319,9 @@ export function applyLive(ctx: Ctx, actingAs: string, a: LiveAction, deps: { fin
       return { state: apply({ type: 'moderate', reportId: a.reportId, status: a.status === 'removed' ? 'removed' : 'dismissed' }) };
     case 'save-search': {
       const q = a.search;
-      const search = { id: uid('ss'), owner: actingAs, name: str(q.name, 60, 'name', 1), query: str(q.query, 100, 'query'), category: str(q.category, 40, 'category'), zone: str(q.zone, 40, 'zone'), mode: str(q.mode, 20, 'mode') };
+      const search = { id: uid('ss'), owner: actingAs, name: str(q.name, 60, 'name', 1), query: str(q.query, 100, 'query'), category: str(q.category, 40, 'category'), zone: str(q.zone, 40, 'zone'), mode: str(q.mode, 20, 'mode'),
+        tab: q.tab === 'needed' ? 'needed' as const : 'offered' as const,
+        fn: str(q.fn ?? '', 60, 'fn'), completeOnly: q.completeOnly === true };
       return { state: apply({ type: 'save-search', search }) };
     }
     case 'remove-search': {

@@ -10,6 +10,8 @@ npm run bench
 
 The command writes `bench/results/benchmarks.json`, `bench/results/extraction-test.json` and `bench/results/extraction-dev.json`. The figures below are from the run on 16 Dec 2026 (Node 24, Apple Silicon laptop).
 
+The benchmark fixture excludes the seasonal overlay. A fresh interactive demo includes that overlay and starts with 36 requests and 475 units requested. Compare methods on the same fixture. The percentage in Community is weighted by units, while a plan card concerns one request. One large drive can raise the community percentage while an individual request has no matches.
+
 ## Methods compared
 
 All four methods use the **same** compatibility checks (hard constraints), the same transport pool and the same data. Only the allocation decision differs.
@@ -36,7 +38,7 @@ All four methods use the **same** compatibility checks (hard constraints), the s
 | Jain fairness index (1 = equal) | **0.874** | 0.841 | 0.841 | 0.727 |
 | Volunteer trips | 11 | 15 | 15 | 0 |
 | Volunteer km | 109.4 | 169.3 | 155.5 | 0 |
-| Run time (ms) | 28.6 | 8.0 | 8.8 | 6.9 |
+| Run time (ms) | 26.5 | 7.4 | 7.9 | 6.7 |
 
 **Where Relay does worse on the seed:**
 - It completes **one fewer request** (13 vs 14) and fully meets one fewer need. This is the cost of the fairness policy. It spreads scarce items, such as giving laptops to three schools at 6/5/3 instead of FCFS's 12/2/0, so fewer requests reach 100%.
@@ -105,10 +107,10 @@ What does matter is the hard guarantee. Reserved and confirmed handoffs are **lo
 
 | Copies | Listings | Requests | Needs | Drivers | Plan time | Repair iterations |
 |---|---|---|---|---|---|---|
-| 1 | 101 | 29 | 60 | 15 | 6 ms | 3 |
-| 2 | 202 | 58 | 120 | 30 | 44 ms | 4 |
-| 4 | 404 | 116 | 240 | 60 | 395 ms | 7 |
-| 8 | 808 | 232 | 480 | 120 | 1.81 s | 11 |
+| 1 | 101 | 29 | 60 | 15 | 6.4 ms | 3 |
+| 2 | 202 | 58 | 120 | 30 | 32.4 ms | 4 |
+| 4 | 404 | 116 | 240 | 60 | 182.2 ms | 7 |
+| 8 | 808 | 232 | 480 | 120 | 1.11 s | 11 |
 
 Run on 16 Dec 2026 (afternoon). An earlier run the same morning measured 28 ms / 404 ms / 1.23 s / 1.93 s. Timings vary with machine load, and small sizes vary most. Only the order of magnitude is meaningful.
 
@@ -174,3 +176,18 @@ Campaign progress is computed from the plan and tested:
 - adding the demo drives leaves the original 29 requests' outcomes unchanged, because drive pledges are campaign-only.
 
 What-ifs re-run the full planner. On the seed community, the meal-kit drive gains +16 items from one more weekday volunteer driver: 31 kits are available, but nobody can move them.
+
+## Pulse combined interventions
+
+This experiment uses the interactive seasonal community, a fresh balanced plan, no reservations and the same previous proposals for every run. It differs from the smaller fixture above. Run `npx vitest run tests/engine/pulse.test.ts` for the invariants and `npx playwright test --grep 'guided Pulse'` for the UI regression.
+
+| Scenario | Matched units | Fully matched requests | Homework club | Transport unavailable |
+|---|---:|---:|---:|---:|
+| Control | 245 | 10 | 1/13 | 56 |
+| Add Saturday hours | 287 | 13 | 1/13 | 25 |
+| Add weekday van | 275 | 11 | 12/13 | 12 |
+| Both | 302 | 15 | 13/13 | 10 |
+
+The hours option adds Saturday 09–12 to listings without weekend windows. The van has capacity 30, a 14 km range, four trips and weekday hours 09–17 from the central zone. Community gains of 42 and 30 sum to 72. The direct combined run gained 57, a difference of −15. This is a net interaction, not an identification of 15 specific duplicated items. The club became fully matched only in the combined run.
+
+Pulse counts every requirement for a full match. The core benchmark’s goalsComplete counts essential needs. Transport unavailable counts only units with that unmet reason. The map combines transport and schedule conflicts. Nothing here measures completed deliveries or real-world outcomes.

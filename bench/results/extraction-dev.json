@@ -1,16 +1,18 @@
 {
   "split": "dev",
-  "generatedAt": "2026-12-16T13:54:53.461Z",
+  "generatedAt": "2026-12-16T22:25:51.412Z",
   "rules": {
     "examples": 20,
     "precision": 1,
     "recall": 1,
     "f1": 1,
-    "quantityAccuracy": 1,
+    "quantityAccuracy": 0.96875,
     "requirementAccuracy": 1,
     "pickupAccuracy": 1,
     "sensitiveRecall": null,
-    "failures": []
+    "failures": [
+      "d05: food-box quantity 1 ≠ 4"
+    ]
   },
   "keywordBaseline": {
     "examples": 20,

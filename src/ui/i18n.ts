@@ -7,6 +7,8 @@ import { OBJ_EN, OBJ_ES } from './i18n-obj';
 import { MAP_EN, MAP_ES } from './i18n-map';
 import { BIZ_EN, BIZ_ES } from './i18n-biz';
 import { PP_EN, PP_ES } from './i18n-pp';
+import { UX_EN, UX_ES } from './i18n-ux';
+import { EDU_EN, EDU_ES } from './i18n-edu';
 import { GIVE_EN, GIVE_ES, REQ_EN, REQ_ES } from './i18n-give';
 import { LIVE_EN, LIVE_ES } from './i18n-live';
 import { ORG_EN, ORG_ES } from './i18n-org';
@@ -19,7 +21,7 @@ type Dict = Record<string, string>;
 const en: Dict = {
   'app.tagline': 'Turn what we have into what we need.',
   'app.skip': 'Skip to main content',
-  'app.demoBanner': 'Demo community: every person, organisation, listing and request is synthetic (fictional town of Riverbend). No real donations, people or partnerships.',
+  'app.demoBanner': 'Riverbend demo · All people, offers and requests are fictional.',
   'app.offline': 'You are offline. Saved plans still work; changes stay on this device.',
   'nav.home': 'Home', 'nav.discover': 'Discover', 'nav.give': 'Give', 'nav.request': 'Request', 'nav.plans': 'My plans', 'nav.community': 'Community',
   'nav.messages': 'Messages', 'nav.org': 'Organization', 'nav.impact': 'Impact', 'nav.settings': 'Settings', 'nav.network': 'Network', 'nav.simulator': 'Allocation lab', 'nav.scenarios': 'Demo scenarios',
@@ -131,7 +133,7 @@ const en: Dict = {
   'com.recurring.help': 'Kinds that are short across several requests — the most useful things to donate next.',
   'bn.vol-weekday.t': 'One more {vehicle} driver, weekday daytime', 'bn.vol-weekday.d': 'A volunteer {vehicle} (capacity {cap}) based in {hub}, Mon–Fri 9–17, up to 4 trips.',
   'bn.vol-weekend.t': 'One more van driver, Saturday', 'bn.vol-weekend.d': 'A volunteer van (capacity 30) based in {hub}, Saturday 9–17, up to 4 trips.',
-  'bn.supply.t': '{units} more: {kind}{attrs}', 'bn.supply.d': '{units} units dropped off at a hub in {hub}, deliverable within 12 km on weekdays.',
+  'bn.supply.t': '{units} more: {kind}{attrs}', 'bn.supply.d': '{units} units dropped off at a hub in {hub}, deliverable within 12 km on weekdays 9–17 and Saturday 9–13.',
   'bn.window-sat.t': 'Donors add a Saturday-morning pickup window', 'bn.window-sat.d': 'Every donor listing with only weekday windows also allows Saturday 9–12.',
   // simulator
   'sim.title': 'Allocation lab', 'sim.lede': 'Compare Relay’s fair allocation with simple approaches on the same community. Every number is computed now, in your browser.',
@@ -189,7 +191,7 @@ const en: Dict = {
 const es: Dict = {
   'app.tagline': 'Convertir lo que tenemos en lo que necesitamos.',
   'app.skip': 'Saltar al contenido principal',
-  'app.demoBanner': 'Comunidad de demostración: todas las personas, organizaciones, ofertas y solicitudes son ficticias (pueblo imaginario de Riverbend). No hay donaciones, personas ni alianzas reales.',
+  'app.demoBanner': 'Demo de Riverbend · Personas, ofertas y solicitudes ficticias.',
   'app.offline': 'Sin conexión. Los planes guardados siguen funcionando; los cambios se quedan en este dispositivo.',
   'nav.home': 'Inicio', 'nav.discover': 'Explorar', 'nav.give': 'Dar', 'nav.request': 'Pedir', 'nav.plans': 'Mis planes', 'nav.community': 'Comunidad',
   'nav.messages': 'Mensajes', 'nav.org': 'Organización', 'nav.impact': 'Impacto', 'nav.settings': 'Ajustes', 'nav.network': 'Red', 'nav.simulator': 'Laboratorio de asignación', 'nav.scenarios': 'Escenarios de demostración',
@@ -289,7 +291,7 @@ const es: Dict = {
   'com.recurring.help': 'Tipos de artículos que faltan en varias solicitudes: lo más útil para donar ahora.',
   'bn.vol-weekday.t': 'Un conductor más con {vehicle}, entre semana de día', 'bn.vol-weekday.d': 'Un voluntario con {vehicle} (capacidad {cap}) en {hub}, lun–vie 9–17, hasta 4 viajes.',
   'bn.vol-weekend.t': 'Un conductor más con furgoneta, sábado', 'bn.vol-weekend.d': 'Un voluntario con furgoneta (capacidad 30) en {hub}, sábado 9–17, hasta 4 viajes.',
-  'bn.supply.t': '{units} más: {kind}{attrs}', 'bn.supply.d': '{units} unidades entregadas en un punto de {hub}, con entrega hasta 12 km entre semana.',
+  'bn.supply.t': '{units} más: {kind}{attrs}', 'bn.supply.d': '{units} unidades entregadas en un punto de {hub}, con entrega hasta 12 km entre semana de 9 a 17 y sábados de 9 a 13.',
   'bn.window-sat.t': 'Los donantes agregan un horario el sábado por la mañana', 'bn.window-sat.d': 'Cada oferta que solo tiene horarios entre semana también permite el sábado de 9 a 12.',
   'sim.title': 'Laboratorio de asignación', 'sim.lede': 'Compare la asignación justa de Relay con métodos simples en la misma comunidad. Cada cifra se calcula ahora, en su navegador.',
   'sim.method.relay': 'Relay (flujo de costo mínimo justo)', 'sim.method.fcfs': 'Por orden de llegada', 'sim.method.nearest': 'El compatible más cercano', 'sim.method.manual': 'Búsqueda manual (modelo)',
@@ -335,7 +337,7 @@ const es: Dict = {
   'pk.library': 'Biblioteca', 'pk.community-center': 'Centro comunitario', 'pk.food-pantry': 'Banco de alimentos', 'pk.shelter': 'Albergue', 'pk.volunteer-org': 'Organización de voluntarios', 'pk.public-service': 'Servicio público',
 };
 
-export const DICTS: Record<Lang, Dict> = { en: { ...en, ...LIVE_EN, ...GIVE_EN, ...REQ_EN, ...ORG_EN, ...CAMP_EN, ...OBJ_EN, ...MAP_EN, ...BIZ_EN, ...PP_EN }, es: { ...es, ...LIVE_ES, ...GIVE_ES, ...REQ_ES, ...ORG_ES, ...CAMP_ES, ...OBJ_ES, ...MAP_ES, ...BIZ_ES, ...PP_ES } };
+export const DICTS: Record<Lang, Dict> = { en: { ...en, ...LIVE_EN, ...GIVE_EN, ...REQ_EN, ...ORG_EN, ...CAMP_EN, ...OBJ_EN, ...MAP_EN, ...BIZ_EN, ...PP_EN, ...UX_EN, ...EDU_EN }, es: { ...es, ...LIVE_ES, ...GIVE_ES, ...REQ_ES, ...ORG_ES, ...CAMP_ES, ...OBJ_ES, ...MAP_ES, ...BIZ_ES, ...PP_ES, ...UX_ES, ...EDU_ES } };
 
 export function translate(lang: Lang, key: string, p?: Record<string, string | number>): string {
   let s = DICTS[lang][key] ?? DICTS.en[key] ?? key;

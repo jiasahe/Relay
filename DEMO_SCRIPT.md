@@ -2,29 +2,36 @@
 
 Before recording:
 1. Run `npm run build && npm run preview` (http://localhost:4180) or `npm run dev` (http://localhost:5180).
-2. Open **Settings → Reset demo data** so the state is clean.
-3. Use a desktop window about 1440 px wide.
-4. Every number you'll see is computed live from the synthetic community. Say "demo community" or "synthetic", never "our users".
-
----
+2. Use a fresh browser profile in demo mode to preserve existing work.
+3. Record at 1440 × 900. Keep the Riverbend demo label visible. Rehearse once and trim pauses.
 
 ## 90-second version
 
-| Time | Show | Say |
+[Captioned MP4](docs/demo/Relay.mp4) · [Timed transcript](docs/demo/Relay.srt)
+
+Codex recorded the real production preview in a clean Playwright context using synthetic data. The cut includes captions, a cursor indicator, held frames and cuts between pages. It has no audio. Use your own voice if narrating. The controls in the video execute actual application actions. Replay it on a fresh demo because prior changes can alter the numbers.
+
+| Time | Show | Suggested narration |
 |---|---|---|
-| 0:00 | Landing page | "When a family arrives in a new town, they don't need *a* laptop. They need beds, school supplies, coats, a computer and an interpreter, all at once. Today that's five apps and a lot of phone calls. Relay turns what a community has into what a family needs: one plan." |
-| 0:12 | **More → Demo scenarios → A** | "This request was written in Spanish, in plain words." |
-| 0:18 | Plan page: needs list + graph | "Relay split it into nine needs and built a plan from seven donors and three volunteer drivers. Every line is *proposed*. Nothing is promised until people agree." Open **Why this match?** on the laptop. |
-| 0:32 | Mattress substitute row | "When it suggests a substitute, the family decides. It never swaps silently." |
-| 0:38 | **Scenario E** | "Now a driver cancels on Saturday." Point to **What changed and why**. "Confirmed handoffs are kept, the bed is moved to another driver, and the family sees exactly what changed." |
-| 0:52 | **Community** dashboard → bottlenecks | "For coordinators, Relay tests what would help most by re-running the planner. One more weekday van driver would complete two more requests." |
-| 1:05 | **Allocation lab** | "And it's honest. On the same data, Relay helps more different requests and leaves fewer with nothing than first-come-first-served, but it completes one fewer request. That trade-off is a policy you can see and change." Point to the red "Relay does worse here" tag. |
-| 1:20 | Click **ES** | "Free, bilingual, works offline, and it never asks about immigration status." |
-| 1:28 | End | "Relay. Turn what we have into what we need." |
+| 0–6 s | Home | A school has a laptop. A neighbour has a desk. Why can’t a student use either one? |
+| 6–12 s | Connect the driver | The family has no car. A volunteer driver makes the desk reachable. |
+| 12–17 s | Add Saturday | A Saturday pickup window lets the school and the family coordinate. |
+| 17–23 s | Add the chair | One chair completes the plan. All three handoffs still need confirmation. |
+| 23–29 s | Guided demo | Now zoom out. Which change could help the most across Riverbend? |
+| 29–36 s | Pulse step 1 | Opening Saturday pickup across eligible offers adds 42 matched units and fills three more plans. |
+| 36–43 s | Pulse step 2 | Add a weekday van. The planner now matches 57 more units than the original plan. |
+| 43–49 s | Compare results | The two changes overlap. Counting their separate gains would overstate the result by 15 units. |
+| 49–56 s | Select Homework club | The homework club gets 1 of 13 items with extra hours, 12 with a van, and all 13 together. |
+| 56–62 s | Select a donor | Trace the proposed handoffs. Relay checks item fit, shared time, vehicle capacity and distance. |
+| 62–70 s | Map and cluster zoom | Green shows offers. Amber shows requests. The map uses fictional neighbourhoods. |
+| 70–76 s | Business surplus → hotel | A hotel has 230 items to clear. Preview what can actually move before listing anything. |
+| 76–81 s | Enable delivery and enter $12 | Offer delivery and enter disposal costs. Savings depend on the proposed handoffs going ahead. |
+| 81–86 s | Scenario E | When a driver cancels, Relay looks for a replacement and shows the family what changed. |
+| 86–90 s | Home | One request. One whole plan. Free community exchange in English and Spanish. |
 
 ## 3-minute version
 
-1. **Problem (0:00–0:25).** Use the landing page. Help today is one item at a time, first come, first served. The hard part is the *combination*: several items, several donors, someone to drive, and fair choices when there isn't enough.
+1. **Problem (0:00–0:25).** Use the opening two shots above. Show the study space and the three different barriers. Explain that each action changes the input to the allocator.
 2. **Ask in plain words (0:25–0:55).** Go to Request and type:
    > "Necesito 2 camas y una computadora para la tarea de mi hijo en casa, vivo en Calle Robles 15. No tengo carro."
 

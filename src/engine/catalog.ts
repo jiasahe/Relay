@@ -69,6 +69,7 @@ export const FUNCTIONS: FunctionDef[] = [
   { id: 'school-kit', label: { en: 'School supplies', es: 'Útiles escolares' }, category: 'school', flags: [] },
   { id: 'backpack', label: { en: 'A backpack', es: 'Una mochila' }, category: 'school', flags: [] },
   { id: 'textbook', label: { en: 'Textbooks', es: 'Libros de texto' }, category: 'school', flags: [] },
+  { id: 'calculator', label: { en: 'A graphing calculator', es: 'Una calculadora gráfica' }, category: 'school', flags: [] },
   { id: 'bedding', label: { en: 'Bedding and towels', es: 'Ropa de cama y toallas' }, category: 'household', flags: [] },
   { id: 'kitchen', label: { en: 'Kitchen basics', es: 'Utensilios de cocina' }, category: 'household', flags: [] },
   { id: 'food-box', label: { en: 'Groceries', es: 'Despensa' }, category: 'food', flags: [] },
@@ -120,6 +121,7 @@ export const KINDS: KindDef[] = [
   { id: 'school-kit', fn: 'school-kit', label: { en: 'School supply kit', es: 'Kit de útiles escolares' }, props: {}, volume: 0.5, matchAttrs: ['grade'], substituteFit: 1, keywords: ['school supplies', 'notebooks', 'pencils', 'útiles'] },
   { id: 'backpack', fn: 'backpack', label: { en: 'Backpack', es: 'Mochila' }, props: {}, volume: 0.5, matchAttrs: [], substituteFit: 1, keywords: ['backpack', 'mochila'] },
   { id: 'textbook', fn: 'textbook', label: { en: 'Textbook', es: 'Libro de texto' }, props: {}, volume: 0.3, matchAttrs: ['subject'], substituteFit: 1, keywords: ['textbook', 'book', 'libro'] },
+  { id: 'graphing-calculator', fn: 'calculator', label: { en: 'Graphing calculator', es: 'Calculadora gráfica' }, props: {}, volume: 0.3, matchAttrs: [], substituteFit: 1, keywords: ['calculator', 'graphing calculator', 'calculadora', 'ti-84'] },
   // household
   { id: 'bedding-set', fn: 'bedding', label: { en: 'Bedding set', es: 'Juego de sábanas' }, props: {}, volume: 1, matchAttrs: [], substituteFit: 1, keywords: ['bedding', 'sheets', 'blanket', 'towels', 'sábanas'] },
   { id: 'kitchen-kit', fn: 'kitchen', label: { en: 'Kitchen starter kit', es: 'Kit básico de cocina' }, props: {}, volume: 2, matchAttrs: [], substituteFit: 1, keywords: ['kitchen', 'pots', 'pans', 'dishes', 'cocina'] },

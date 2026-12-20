@@ -1,6 +1,9 @@
 import { errorText } from '../errors';
 import { useMemo, useRef, useState } from 'react';
 import { FN_BY_ID, KIND_BY_ID, KINDS, kindOf } from '../../engine/catalog';
+import { plan as allocate } from '../../engine/allocate';
+import { goalProgress } from '../../engine/analytics';
+import { proposalsOf } from '../../shared/state';
 import { checkMatch } from '../../engine/compat';
 import { extractRequest } from '../../engine/extract';
 import type { Condition, Listing, ListingMode, Window } from '../../engine/types';
@@ -54,7 +57,7 @@ interface Draft2 extends Draft {
 
 export function Give() {
   const { t, lang } = useT();
-  const { state, dispatch, mode } = useStore();
+  const { state, dispatch, mode, plan:currentPlan } = useStore();
   const c = state.community;
   const me = participant(c, state.settings.actingAs);
   const isOrg = !!me && !['individual', 'family'].includes(me.kind);
@@ -62,13 +65,15 @@ export function Give() {
   const campaignParam = useQuery().get('campaign') ?? '';
   const campaign = (c.campaigns ?? []).find((k) => k.id === campaignParam && k.status === 'active');
   const [onlyDrive, setOnlyDrive] = useState(true);
+  const suggestedId = useQuery().get('kind');
+  const suggestion = KINDS.find(k=>k.id===suggestedId);
   const blank = (): Draft2 => ({
     title: '', description: '', kind: '', attributes: {}, quantity: 1, condition: 'good', mode: 'donate', lendDays: 14,
     zone: prefs.zone && c.zones.some((z) => z.id === prefs.zone) ? prefs.zone : me?.zone ?? c.zones[0]!.id,
     groups: [{ days: [5], start: 9, end: 13 }], canDeliver: prefs.canDeliver ?? false, deliveryRangeKm: prefs.deliveryRangeKm ?? 5,
     restrictions: [], recurring: false, photos: [], when: prefs.when ?? 'flexible', recurringEvery: '', details: {},
   });
-  const [d, setD] = useState<Draft2>(blank);
+  const [d, setD] = useState<Draft2>(() => suggestion ? { ...blank(), kind:suggestion.id, mode:suggestion.volume===0?'service':'donate' } : blank());
   const [method, setMethod] = useState<'' | 'camera' | 'text'>('');
   const [describe, setDescribe] = useState('');
   const [note, setNote] = useState<string | null>(null);
@@ -109,6 +114,23 @@ export function Give() {
       restrictions: campaign && onlyDrive ? [...new Set([...d.restrictions, 'campaign-only'])] : d.restrictions, campaignId: campaign?.id, status: 'active', createdAt: Date.now(), photo: d.photos[0], photos: d.photos.length ? d.photos : undefined,
       recurring: d.recurringEvery || undefined, details: details && Object.keys(details).length ? details : undefined,
     };
+  };
+
+  const [preview,setPreview]=useState<{draft:Draft2; base:typeof currentPlan; placed:number; gain:number; full:number}|null>(null);
+  const previewOffer=()=>{
+    const l=toListing();
+    const errors=validateListing(l).errors;
+    if(errors.length){setErrors(errors);setTimeout(()=>document.getElementById('give-errors')?.focus(),0);return}
+    setErrors([]);
+    const options={policy:state.settings.policy,locked:state.locked,previous:proposalsOf(currentPlan)};
+    const withOffer={...c,listings:[...c.listings,l]};
+    const before=goalProgress(c,allocate(c,options));
+    const result=allocate(withOffer,options);
+    const after=goalProgress(withOffer,result);
+    const placed=result.allocations.filter(a=>a.listingId===l.id).reduce((n,a)=>n+a.quantity,0);
+    const gain=after.reduce((sum,g,i)=>sum+g.unitsMatched-before[i]!.unitsMatched,0);
+    const full=after.filter((g,i)=>g.needsMet===g.needs && before[i]!.needsMet<g.needs).length;
+    setPreview({draft:d,base:currentPlan,placed,gain,full});
   };
 
   const submit = async (force = false) => {
@@ -280,7 +302,13 @@ export function Give() {
             </details>
 
             {dupOf && <div className="callout warn" role="alert"><p>{t('give.dup', { title: dupOf.title })}</p><div className="btn-row"><button type="button" onClick={() => void submit(true)}>{t('give.duplicateOk')}</button><button type="button" className="ghost" onClick={() => setDupOf(null)}>{t('c.cancel')}</button></div></div>}
+            {preview && preview.draft===d && preview.base===currentPlan && <div role="status" className="preview-offer">
+              <b>{lang==='es'?'Proyección privada':'Private preview'} · {preview.placed}/{d.quantity} {lang==='es'?'de tu oferta asignados':'from your offer matched'}</b>
+              <div>{lang==='es'?'Cambio neto de unidades':'Net change in matched units'} {preview.gain>0?'+':''}{preview.gain} · {lang==='es'?'Planes nuevos al 100%':'Newly fully matched plans'} {preview.full}</div>
+              <small>{lang==='es'?'Nada publicado ni reservado.':'Nothing published or reserved.'}</small>
+            </div>}
             <div className="submit-bar">
+              <button type="button" onClick={previewOffer} disabled={busy}>{lang==='es'?'Simular aporte':'Preview impact'}</button>
               <button className="primary big" type="submit" disabled={busy}>{busy ? t('c.working') : t('give.submit')}</button>
               <span className="small muted">{mode === 'live' ? t('give.submit.live') : t('give.submit.demo')}</span>
             </div>

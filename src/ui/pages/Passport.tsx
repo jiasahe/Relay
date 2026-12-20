@@ -69,7 +69,7 @@ export function Passport({ id }: { id: string }) {
               <li key={a.id}>
                 <b>{a.quantity}× → {g ? who(g.requesterId, parties) : '—'}</b> <span className={`state ${a.state}`}>{t(`state.${a.state}`)}</span>
                 <span className="small muted"> · {t(`route.${a.route}`)}</span>
-                {h.length > 0 && <ul className="small">{h.map((e, i) => <li key={i}>{new Date(e.at).toLocaleString(lang)} — {t(`state.${e.state}`)}{e.state === 'delivered' ? ` · ${t('pp.verified')}` : ''}</li>)}</ul>}
+                {h.length > 0 && <ol className="journey">{h.map((e, i) => <li key={i}>{new Date(e.at).toLocaleString(lang)} — {t(`state.${e.state}`)}{e.state === 'delivered' ? ` · ${t('pp.verified')}` : ''}</li>)}</ol>}
                 {l.mode === 'lend' && a.state === 'completed' && <p className="small">{t('pp.loanBack')}</p>}
               </li>
             );

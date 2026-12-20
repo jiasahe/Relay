@@ -1,6 +1,8 @@
+import { ResourceArt } from '../ResourceArt';
+import { Icon } from '../icons';
 import { useMemo, useState } from 'react';
 import { campaignProgress, campaignWhatIfs, type CampaignProgress } from '../../engine/campaign';
-import { FN_BY_ID, KIND_BY_ID } from '../../engine/catalog';
+import { FN_BY_ID, KIND_BY_ID, KINDS, type CategoryId } from '../../engine/catalog';
 import type { Campaign, CampaignTheme, Goal, Need } from '../../engine/types';
 import { go, isOrg, participant, participantName, Progress, toast, zoneName } from '../common';
 import { errorText } from '../errors';
@@ -76,18 +78,21 @@ function CampaignCard({ p }: { p: CampaignProgress }) {
   const k = p.campaign;
   return (
     <article className={`panel camp-card theme-${k.theme}`}>
-      <div className="row" style={{ gap: '.7rem', alignItems: 'flex-start' }}>
-        <SeasonMark theme={k.theme} />
-        <div className="grow">
-          <h2 className="h3" style={{ margin: 0 }}><a href={`#/campaigns/${k.id}`}>{k.title}</a></h2>
-          <div className="meta"><span>{participantName(state.community, k.organizerId)}</span><span>{zoneName(state.community, k.zone)}</span>
-            <span>{k.status === 'closed' ? t('camp.closed') : t('camp.daysLeft', { n: p.daysLeft })}</span>{k.synthetic && <span className="tag">{t('c.synthetic')}</span>}</div>
-        </div>
+      <a className="camp-band" href={`#/campaigns/${k.id}`} tabIndex={-1} aria-hidden="true">
+        <ResourceArt kind={KINDS.find(kind=>kind.fn===p.lines[0]?.fn)?.id ?? ''} category={(FN_BY_ID[p.lines[0]?.fn ?? '']?.category ?? 'household') as CategoryId} />
+        <span className="camp-band-mark"><SeasonMark theme={k.theme} /></span>
+      </a>
+      <div>
+        <h2 className="camp-title"><a href={`#/campaigns/${k.id}`}>{k.title}</a></h2>
+        <div className="meta"><span>{participantName(state.community, k.organizerId)}</span><span>{zoneName(state.community, k.zone)}</span>
+          <span>{k.status === 'closed' ? t('camp.closed') : t('camp.daysLeft', { n: p.daysLeft })}</span>{k.synthetic && <span className="tag">{t('c.synthetic')}</span>}</div>
       </div>
+      <div className="camp-big"><b>{Math.round((p.units.proposed / Math.max(1, p.units.needed)) * 100)}%</b><span>{t('camp.big', { proposed: p.units.proposed, needed: p.units.needed, agreed: p.units.agreed })}</span></div>
       <Progress locked={p.units.agreed} proposed={p.units.proposed - p.units.agreed} total={p.units.needed} label={t('camp.progress.aria', { agreed: p.units.agreed, proposed: p.units.proposed, needed: p.units.needed })} />
-      <p className="small">{t('camp.card.stats', { agreed: p.units.agreed, proposed: p.units.proposed, needed: p.units.needed })}</p>
-      <ul className="camp-lines">{p.lines.slice(0, 3).map((l) => <li key={l.fn}><span>{fnLabel(lang, l.fn)}</span><span className="mono small">{l.proposed}/{l.needed}</span></li>)}</ul>
-      <div className="btn-row"><a className="btn small-btn" href={`#/campaigns/${k.id}`}>{t('camp.open')}</a>{k.status === 'active' && <a className="btn small-btn" href={`#/give?campaign=${k.id}`}>{t('camp.give')}</a>}</div>
+      <ul className="camp-lines">{p.lines.slice(0, 3).map((l) => (
+        <li key={l.fn}><span>{fnLabel(lang, l.fn)}</span><span className="camp-line-bar" aria-hidden="true"><span style={{ width: `${(Math.min(l.proposed, l.needed) / Math.max(1, l.needed)) * 100}%` }} /></span><span className="mono small">{l.proposed}/{l.needed}</span></li>
+      ))}</ul>
+      <div className="btn-row camp-actions">{k.status === 'active' && <a className="btn primary" href={`#/give?campaign=${k.id}`}><Icon name="gift" size={16} /> {t('camp.give')}</a>}<a className="btn" href={`#/campaigns/${k.id}`}>{t('camp.open')}</a></div>
     </article>
   );
 }

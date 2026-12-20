@@ -1,6 +1,6 @@
 {
   "split": "test",
-  "generatedAt": "2026-12-16T15:08:03.944Z",
+  "generatedAt": "2026-12-16T22:25:51.207Z",
   "rules": {
     "examples": 22,
     "precision": 0.9722222222222222,
@@ -19,9 +19,9 @@
   },
   "keywordBaseline": {
     "examples": 22,
-    "precision": 0.8717948717948718,
+    "precision": 0.85,
     "recall": 0.9714285714285714,
-    "f1": 0.9189189189189189,
+    "f1": 0.9066666666666667,
     "quantityAccuracy": 0.7058823529411765,
     "requirementAccuracy": 0,
     "pickupAccuracy": 0.8181818181818182,
@@ -52,6 +52,7 @@
       "t21: sensitive immigration not removed",
       "t21: sensitive street-address not removed",
       "t21: sensitive phone not removed",
+      "t22: extra toys (\"toy\")",
       "t22: sensitive health not removed",
       "t22: sensitive phone not removed"
     ]

@@ -4,8 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 // every test gets a new browser context, so storage starts empty
 async function fresh(page: Page, hash = '#/') {
   await page.goto(`/${hash}`);
-  // close the welcome dialog
-  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.locator('main h1').first().waitFor();
 }
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1000) < 920;
 
@@ -88,6 +87,8 @@ test('give flow: validation, assisted fill, publish, matches shown', async ({ pa
   await expect(page.getByRole('combobox', { name: 'What is it?' })).toHaveValue('Winter coat');
   await expect(page.locator('#g-a-size')).toHaveValue('youth-L');
   await expect(page.locator('#g-qty')).toHaveValue('2');
+  await page.getByRole('button',{name:'Preview impact'}).click();
+  await expect(page.locator('.preview-offer')).toContainText('Nothing published');
   await page.getByRole('button', { name: 'Publish listing' }).click();
   await expect(page.getByText(/Listed!|Listed\./).first()).toBeVisible();
 });
@@ -99,6 +100,8 @@ test('give: a custom item outside the catalog, with the quantity stepper', async
   await page.getByLabel('What is it used for?').selectOption('desk');
   await page.getByRole('button', { name: 'One more' }).click();
   await expect(page.locator('#g-qty')).toHaveValue('2');
+  await page.getByRole('button',{name:'Preview impact'}).click();
+  await expect(page.locator('.preview-offer')).toContainText('Nothing published');
   await page.getByRole('button', { name: 'Publish listing' }).click();
   await expect(page.getByText(/Listed!|Listed\./).first()).toBeVisible();
   await expect(page.locator('aside')).toContainText('Folding study table');
@@ -119,9 +122,9 @@ test('discover, report, and moderate', async ({ page }) => {
   await fresh(page, '#/discover');
   await page.getByLabel('Search', { exact: true }).fill('microscope');
   await expect(page.getByText(/^\d+ results$/)).not.toHaveText('0 results');
-  await page.getByRole('button', { name: /Stereo dissecting microscopes/ }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('dialog').getByRole('button', { name: 'Report' }).click();
+  await page.getByRole('link', { name: /Stereo dissecting microscopes/ }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: /Stereo dissecting microscopes/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Report' }).click();
   await page.getByLabel('Looks like a scam').check();
   await page.getByRole('button', { name: 'Send report' }).click();
   await page.goto('/#/org');
@@ -141,16 +144,16 @@ test('allocation lab compares methods with computed numbers and runs a disruptio
 test('Spanish UI persists across reloads', async ({ page }) => {
   await fresh(page);
   await page.getByRole('button', { name: 'ES', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Convertir lo que tenemos');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Una solicitud.');
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Convertir lo que tenemos');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Una solicitud.');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 });
 
 test('keyboard: skip link and graph nodes', async ({ page }) => {
   test.skip(isMobile(page), 'keyboard test runs on desktop');
   await fresh(page, '#/plans/goal-lincoln-lab');
-  await page.reload(); // onboarding done: a returning visitor's first Tab lands on the skip link
+  await page.reload(); // a returning visitor's first Tab lands on the skip link
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -164,7 +167,7 @@ test('keyboard: skip link and graph nodes', async ({ page }) => {
 test('mobile layout: bottom navigation and no horizontal overflow', async ({ page }) => {
   test.skip(!isMobile(page), 'mobile only');
   await fresh(page);
-  for (const route of ['#/', '#/discover', '#/plans/goal-famA', '#/community', '#/simulator', '#/give', '#/request']) {
+  for (const route of ['#/', '#/discover', '#/plans/goal-famA', '#/community', '#/simulator', '#/give', '#/pulse', '#/pulse?stock=1', '#/request']) {
     await page.goto(`/${route}`);
     await page.waitForTimeout(200);
     const overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth) - screen.width);
@@ -190,7 +193,7 @@ test('works offline after the first visit', async ({ page, context }) => {
   await context.setOffline(false);
 });
 
-for (const route of ['#/', '#/discover', '#/give', '#/request', '#/plans/goal-famA', '#/community', '#/simulator', '#/network', '#/campaigns', '#/campaigns/c-winter', '#/map', '#/insights', '#/tradeoffs', '#/business', '#/passport/pc-bl-laptops', '#/volunteer']) {
+for (const route of ['#/', '#/discover', '#/give', '#/request', '#/plans/goal-famA', '#/community', '#/simulator', '#/network', '#/campaigns', '#/campaigns/c-winter', '#/map', '#/insights', '#/tradeoffs', '#/business', '#/passport/pc-bl-laptops', '#/volunteer', '#/item/furn-nw-desks', '#/plans', '#/pulse', '#/pulse?stock=1']) {
   test(`accessibility: no serious violations on ${route}`, async ({ page }) => {
     await fresh(page, route);
     await page.waitForTimeout(300);
@@ -269,4 +272,179 @@ test('relay for business: cost inputs drive the savings estimate; records carry 
   await expect(page.getByText('$34.00 per unit', { exact: false })).toBeVisible();
   await page.getByRole('tab', { name: 'Records & impact' }).click();
   await expect(page.getByText(/not tax receipts/)).toBeVisible();
+});
+
+test('homepage demo: each change re-runs the planner and unblocks one need', async ({ page }) => {
+  await fresh(page, '#/');
+  const score = page.locator('.demo-score b');
+  await expect(score).toHaveText('0');
+  await page.getByRole('button', { name: /Add a Saturday pickup window/ }).click();
+  await expect(score).toHaveText('1');
+  await page.getByRole('button', { name: /Connect a volunteer driver/ }).click();
+  await expect(score).toHaveText('2');
+  await page.getByRole('button', { name: /Add a donated chair/ }).click();
+  await expect(score).toHaveText('3');
+  await expect(page.getByText('Re-planned: 2 → 3 needs covered.')).toBeVisible();
+  await page.getByRole('button', { name: /Connect a volunteer driver/ }).click();
+  await expect(score).toHaveText('2');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(score).toHaveText('0');
+});
+
+test('map: zoom buttons, marker selection with its chain, and reset', async ({ page }) => {
+  await fresh(page, '#/map');
+  const pct = page.locator('.zoom-pct');
+  await expect(pct).toHaveText('100%');
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await expect(pct).toHaveText('140%');
+  await page.locator('.imap .m-cluster').first().click();
+  await expect(pct).not.toHaveText('140%');
+  await page.getByRole('button', { name: 'Reset view', exact: true }).click();
+  await expect(pct).toHaveText('100%');
+  await page.locator('.imap .flow-g').first().dispatchEvent('click');
+  await expect(page.getByRole('dialog', { name: 'Details' })).toBeVisible();
+  await expect(page.locator('.imap .flow-g.hl')).toHaveCount(1);
+});
+
+test('community what-if: a volunteer driver re-plans and lists the requests that gain', async ({ page }) => {
+  await fresh(page, '#/community');
+  await page.getByRole('button', { name: 'Re-run the planner' }).click();
+  await expect(page.locator('.wi-table')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Requests that gain or lose items \(\d+\)/ })).toBeVisible();
+});
+
+test('Discover supports keyboard search, list view and proposals', async ({page})=>{
+  await fresh(page,'#/discover');
+  const q = page.locator('#q');
+  await q.fill('lap');
+  await q.press('ArrowDown');
+  await q.press('Enter');
+  await expect(q).toHaveValue(/laptop/i);
+  await page.getByRole('button',{name:'List',exact:true}).click();
+  await expect(page.locator('.item-list .item-card').first()).toBeVisible();
+  await q.fill('');
+  await page.getByLabel('In fully matched plans').check();
+  await page.getByRole('button',{name:'Grid',exact:true}).click();
+  await expect(page.locator('.item-note').first()).toContainText('Full plan proposed');
+  await page.locator('.disc-needed button').first().click();
+  await expect(page.locator('.need-card').first()).toBeVisible();
+  await page.locator('.disc-status a[href*="give?kind"]').click();
+  await expect(page.locator('#g-basics')).toBeVisible();
+});
+
+test('upload validates an invalid file, compresses an image and removes it',async({page})=>{
+  await fresh(page,'#/give');
+  const input=page.locator('input[type=file][accept="image/*"]').first();
+  await input.setInputFiles({name:'invalid.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
+  await expect(page.locator('.filepick [role=alert]')).toBeVisible();
+  await input.setInputFiles({name:'upload.png',mimeType:'image/png',buffer:await page.locator('.brand').screenshot()});
+  await expect(page.locator('.photo-thumb')).toHaveAttribute('src',/^data:image\/jpeg/);
+  await page.locator('.photo-thumb-wrap button').click();
+  await expect(page.locator('.photo-thumb')).toHaveCount(0);
+});
+
+test('camera capture, retake and release with synthetic video',async({page})=>{
+  await page.addInitScript(()=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=320;canvas.height=240;
+    const ctx=canvas.getContext('2d')!;
+    const stream=canvas.captureStream(10);
+    const interval=setInterval(()=>ctx.fillRect(0,0,320,240),80);
+    navigator.mediaDevices.getUserMedia=async()=>stream;
+    Object.assign(window,{testCamera:()=>{clearInterval(interval);return stream.active}});
+  });
+  await fresh(page,'#/give');
+  await page.getByRole('button',{name:/Take a photo/}).click();
+  for (const name of ['Retake','Use this photo']){
+    await page.waitForFunction(()=>document.querySelector('video')?.videoWidth);
+    await page.getByRole('button',{name:'Take photo',exact:true}).click();
+    await page.getByRole('button',{name,exact:true}).click();
+  }
+  await expect(page.locator('.photo-thumb')).toBeVisible();
+  expect(await page.evaluate(()=>Reflect.get(window,'testCamera')())).toBe(false);
+});
+
+test('cancelling transport and an offer only affects the preview',async({page})=>{
+  await fresh(page,'#/community');
+  await page.getByRole('tab',{name:'A cancellation'}).click();
+  for (const prefix of ['v-','l-']){
+    const key=await page.locator('#wi-cancel option[value^="'+prefix+'"]').first().getAttribute('value');
+    await page.locator('#wi-cancel').selectOption(key!);
+    await page.getByRole('button',{name:'Re-run the planner'}).click();
+    await expect(page.locator('.wi-label')).toContainText('Cancelled');
+    await expect(page.locator('.wi-table')).toBeVisible();
+  }
+  await page.reload();
+  await expect(page.locator('.wi-table')).toHaveCount(0);
+});
+
+test('map pan and route details respond to a real pointer',async({page})=>{
+  await fresh(page,'#/map');
+  const svg=page.locator('.imap');
+  await svg.scrollIntoViewIfNeeded();
+  const box=(await svg.boundingBox())!;
+  const x=box.x+20,y=box.y+48;
+  const label=svg.locator('.zone-label').first();
+  const start=Number(await label.getAttribute('x'));
+  await page.mouse.move(x,y);await page.mouse.down();
+  await page.mouse.move(x+35,y+10,{steps:4});await page.mouse.up();
+  await expect.poll(async()=>Number(await label.getAttribute('x'))).toBeGreaterThan(start);
+  await page.getByRole('button',{name:'Reset view',exact:true}).click();
+  const point=await svg.evaluate(el=>{
+    for(const path of el.querySelectorAll<SVGPathElement>('.flow-hit')){
+      for(const fraction of [.5,.3,.7]){
+        const p=path.getPointAtLength(path.getTotalLength()*fraction).matrixTransform(path.getScreenCTM()!);
+        if(document.elementFromPoint(p.x,p.y)?.closest('.flow-g'))return {x:p.x,y:p.y};
+      }
+    }
+    return null;
+  });
+  expect(point).toBeTruthy();
+  await page.mouse.click(point!.x,point!.y);
+  await expect(page.locator('.flow-g.hl')).toHaveCount(1);
+  await expect(page.locator('.map-pop')).toBeVisible();
+});
+
+test('guided Pulse combines changes, opens a handoff and resets',async({page})=>{
+  await fresh(page);
+  await page.locator('.guide-link').click();
+  await page.locator('.pulse-step').click();
+  await expect(page.locator('.pulse-stage h2')).toContainText('+42');
+  await page.locator('.pulse-step').click();
+  await expect(page.locator('.pulse-together')).toContainText('Homework club');
+  await expect(page.locator('.pulse-compare b')).toHaveText(['1/13','12/13','13/13']);
+  await expect(page.locator('.pulse-stage h2')).toContainText('+57');
+  await page.locator('.pulse-together button').click();
+  await page.locator('.pulse-map .node').first().click();
+  await expect(page.locator('.pulse-map+p')).toContainText('×');
+  await page.getByRole('button',{name:'Reset',exact:true}).click();
+  await expect(page.locator('.pulse-together')).toHaveCount(0);
+  await expect(page.locator('.pulse-choices [aria-pressed=true]')).toHaveCount(0);
+  await page.locator('.copilot summary').click();
+  await page.getByLabel('Question',{exact:true}).selectOption('volunteer');
+  await page.getByText('Show projection',{exact:false}).click();
+  await expect(page.locator('.pulse-stage h2')).toContainText('+30');
+});
+
+test('batch cost scales with allocated items and clears on reset',async({page})=>{
+  await fresh(page,'#/pulse?stock=1');
+  await page.getByText('Try a hotel renovation').click();
+  await page.getByLabel('I can deliver within 12 km').check();
+  await page.getByLabel('Disposal $/unit').fill('12');
+  const batch=page.locator('.pulse-batch');
+  const n=parseInt(await batch.innerText());
+  expect(n).toBeGreaterThan(0);
+  await expect(batch).toContainText('$'+(n*12).toFixed(2));
+  await page.getByLabel('Use nearest-first policy').check();
+  await page.getByRole('button',{name:'Reset',exact:true}).click();
+  await expect(batch).toContainText('0/0');
+  await expect(page.getByLabel('Use nearest-first policy')).not.toBeChecked();
+});
+
+test('volunteer preview is cleared when the shift changes',async({page})=>{
+  await fresh(page,'#/volunteer');
+  await page.getByText('Preview shift').click();
+  await expect(page.locator('.preview-offer')).toContainText('No shift booked');
+  await page.locator('#vol-trips').fill('3');
+  await expect(page.locator('.preview-offer')).toHaveCount(0);
 });

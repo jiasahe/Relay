@@ -3,7 +3,7 @@
  * A donor lists a laptop; a family asks for one; the family reserves, the donor confirms and hands over
  * using the family's one-time code. Each browser sees the other's changes without reloading.
  */
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, webkit, type Browser, type Page } from '@playwright/test';
 import { DONOR, FAMILY } from './fixtures/live-accounts';
 
 test.describe.configure({ mode: 'serial' });
@@ -26,8 +26,13 @@ async function signUp(page: Page, a: typeof DONOR, kind: 'one' | 'household') {
 }
 
 let donor: Page, family: Page;
-test.beforeAll(async ({ browser }) => { donor = await liveContext(browser); family = await liveContext(browser); });
-test.afterAll(async () => { await donor.context().close(); await family.context().close(); });
+let secondBrowser: Browser | undefined;
+test.beforeAll(async ({ browser }) => {
+  donor = await liveContext(browser);
+  if(process.env.RELAY_WEBKIT) secondBrowser = await webkit.launch({executablePath:process.env.RELAY_WEBKIT});
+  family = await liveContext(secondBrowser ?? browser);
+});
+test.afterAll(async () => { await donor.context().close(); await family?.context().close(); await secondBrowser?.close(); });
 
 test('two accounts sign up in separate browsers', async () => {
   await signUp(donor, DONOR, 'one');

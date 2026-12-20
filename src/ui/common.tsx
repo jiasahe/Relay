@@ -16,15 +16,7 @@ export const go = (path: string) => { window.location.hash = path.startsWith('#'
 
 // ---------- brand ----------
 export function Logo({ size = 28 }: { size?: number }) {
-  // three people/places joined by one line: the hand-off
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M6 22 C 11 8, 21 8, 26 22" fill="none" stroke="#1e5e47" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="6" cy="22" r="4" fill="#1e5e47" />
-      <circle cx="16" cy="11.6" r="3.2" fill="#b4521a" />
-      <circle cx="26" cy="22" r="4" fill="#1c211f" />
-    </svg>
-  );
+  return <img width={size} height={size} src="./icon.svg" alt="" />;
 }
 
 // ---------- small pieces ----------

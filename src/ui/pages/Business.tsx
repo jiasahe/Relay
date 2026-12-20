@@ -29,7 +29,7 @@ export function Business() {
     const businesses = c.participants.filter((p) => p.kind === 'business');
     return (
       <>
-        <div className="page-head"><div><h1>{t('biz.title')}</h1><p className="muted" style={{ maxWidth: '46rem' }}>{t('biz.lede')}</p></div></div>
+        <div className="page-head enterprise"><a className="btn" href="#/pulse?stock=1">{lang==='es'?'Simular excedentes':'Simulate surplus'} →</a><div><h1>{t('biz.title')}</h1><p className="muted" style={{ maxWidth: '46rem' }}>{t('biz.lede')}</p></div></div>
         <div className="panel"><p>{t('biz.needOrg')}</p>
           {mode === 'demo' && <div className="btn-row">{businesses.map((b) => <button key={b.id} onClick={() => dispatch({ type: 'settings', patch: { actingAs: b.id } })}>{t('biz.openAs', { name: b.name })}</button>)}</div>}
           {mode === 'live' && <a className="btn" href="#/org">{t('biz.createOrg')}</a>}
@@ -43,7 +43,7 @@ export function Business() {
 
   return (
     <>
-      <div className="page-head"><div><p className="eyebrow">{t('biz.eyebrow')}</p><h1>{org.name}</h1><p className="muted" style={{ maxWidth: '46rem' }}>{t('biz.lede2')}</p></div>
+      <div className="page-head enterprise"><a className="btn" href="#/pulse?stock=1">{lang==='es'?'Simular excedentes':'Simulate surplus'} →</a><div><p className="eyebrow">{t('biz.eyebrow')}</p><h1>{org.name}</h1><p className="muted" style={{ maxWidth: '46rem' }}>{t('biz.lede2')}</p></div>
         {profile.synthetic && <span className="tag">{t('c.synthetic')}</span>}</div>
       <div className="seg biz-tabs" role="tablist" aria-label={t('biz.sections')}>
         {TABS.map((x) => <button key={x} role="tab" aria-selected={tab === x} className={tab === x ? 'on' : ''} onClick={() => setTab(x)}>{t(`biz.tab.${x}`)}</button>)}

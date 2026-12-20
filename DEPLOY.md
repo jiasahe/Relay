@@ -57,3 +57,24 @@ Serverless platforms without persistent disk are **not** suitable without replac
 ## Demo-only hosting (no server)
 
 `npm run build` produces a static `dist/`, which works on any static host in demo mode only. Every visitor gets their own synthetic Riverbend in their own browser. Nothing is shared, and the "Use the live community" button is hidden.
+
+## Publish source on GitHub
+
+These are manual publication steps. No remote has been configured by Codex. Preserve existing history. Review the exact files, especially benchmark output, screenshots, test fixtures and any participant additions. Exclude credentials, local databases, test traces and personal data. Keep AI-generated work and participant code in separate, accurately attributed commits.
+
+```bash
+git status --short
+git diff --check
+git diff --cached --stat
+git log --oneline -10
+```
+
+Stage only reviewed paths with `git add -- <paths>`. Inspect `git diff --cached`, then commit with an accurate description and authorship. Confirm the build and tests on that commit. When ready to publish, create an empty repository under your account, replace both placeholders below and check that the intended branch is main.
+
+```bash
+git remote -v
+git remote add origin https://github.com/OWNER/REPOSITORY.git
+git push -u origin main
+```
+
+If a remote already exists, verify its destination before using it. Avoid force pushes. Confirm judges can access the repository and video from a signed-out browser. Link the reviewed commit in the submission.

@@ -3,7 +3,9 @@ import { goalProgress } from '../../engine/analytics';
 import { checkMatch } from '../../engine/compat';
 import { LOCKED_STATES, type Allocation, type AllocationState, type Goal, type Need } from '../../engine/types';
 import { ChainGraph, GraphLegend } from '../ChainGraph';
-import { participant, participantName, Progress, remaining, toast, useQuery, zoneName } from '../common';
+import { displayName, participant, participantName, remaining, toast, useQuery, zoneName } from '../common';
+import { Icon } from '../icons';
+import { servableGoalIds } from '../../engine/allocate';
 import { graphFor } from '../graphData';
 import { fmtWindow, fnLabel, kindLabel, pkLabel, reasonText, reqLabel, unmetLabel, useT } from '../i18n';
 import { COORDINATOR, stepAllowed, useStore } from '../store';
@@ -12,6 +14,8 @@ import { HandoffCode, ScanCode } from '../Handoff';
 import { partiesOf } from '../../shared/state';
 import { api } from '../live';
 
+const CONFIRMED_UP: AllocationState[] = ['confirmed', 'collected', 'delivered', 'completed'];
+
 export function Plans() {
   const { t, lang } = useT();
   const { state, plan } = useStore();
@@ -19,34 +23,94 @@ export function Plans() {
   const me = state.settings.actingAs;
   const mine = me === COORDINATOR ? c.goals : c.goals.filter((g) => g.requesterId === me);
   const gp = useMemo(() => new Map(goalProgress(c, plan).map((g) => [g.goalId, g])), [c, plan]);
+  const servable = useMemo(() => servableGoalIds(c), [c]);
+  const [filter, setFilter] = useState<'all' | 'blocked' | 'progress' | 'done'>('all');
+  const rows = mine.map((g) => {
+    const p = gp.get(g.id)!;
+    const allocs = plan.allocations.filter((a) => a.goalId === g.id);
+    const confirmed = allocs.filter((a) => CONFIRMED_UP.includes(a.state)).reduce((s, a) => s + a.quantity, 0);
+    const reserved = allocs.filter((a) => a.state === 'reserved').reduce((s, a) => s + a.quantity, 0);
+    const proposed = allocs.filter((a) => a.state === 'proposed').reduce((s, a) => s + a.quantity, 0);
+    const unmet = plan.unmet.filter((u) => u.goalId === g.id);
+    const status = p.needsMet === p.needs ? 'done' : p.unitsMatched === 0 ? 'blocked' : 'progress';
+    return { g, p, allocs, confirmed, reserved, proposed, unmet, status, missing: p.unitsNeeded - p.unitsMatched };
+  });
+  const tot = rows.reduce((s, r) => ({ need: s.need + r.p.unitsNeeded, matched: s.matched + r.p.unitsMatched, confirmed: s.confirmed + r.confirmed, zero: s.zero + (r.status === 'blocked' ? 1 : 0) }), { need: 0, matched: 0, confirmed: 0, zero: 0 });
+  const order = { blocked: 0, progress: 1, done: 2 } as const;
+  const shown = rows.filter((r) => filter === 'all' || r.status === filter).sort((a, b) => order[a.status as keyof typeof order] - order[b.status as keyof typeof order] || a.p.coverage - b.p.coverage);
   return (
     <>
       <div className="page-head">
-        <div><h1>{me === COORDINATOR ? t('plans.allTitle') : t('plans.title')}</h1></div>
+        <div><h1>{me === COORDINATOR ? t('plans.allTitle') : t('plans.title')}</h1><p className="muted" style={{ margin: 0, maxWidth: '46rem' }}>{t('plans.lede')}</p></div>
         <a className="btn primary" href="#/request">+ {t('plans.new')}</a>
       </div>
-      {mine.length === 0 ? <div className="empty"><p>{t('plans.none')}</p><a className="btn primary" href="#/request">{t('plans.new')}</a></div> : (
-        <ul className="list panel">
-          {[...mine].sort((a, b) => (gp.get(a.id)!.coverage - gp.get(b.id)!.coverage)).map((g) => {
-            const p = gp.get(g.id)!;
-            const allocs = plan.allocations.filter((a) => a.goalId === g.id);
-            const locked = allocs.filter((a) => a.state !== 'proposed').reduce((s, a) => s + a.quantity, 0);
+      {mine.length === 0 ? <div className="empty-state"><Icon name="hand" size={40} /><h2>{t('plans.none')}</h2><a className="btn primary" href="#/request">{t('plans.new')}</a></div> : <>
+        <div className="plans-summary">
+          <div><b>{mine.length}</b><span>{t('plans.s.requests')}</span></div>
+          <div><b>{tot.matched}<small>/{tot.need}</small></b><span>{t('plans.s.matched')}</span></div>
+          <div><b>{tot.confirmed}</b><span>{t('plans.s.confirmed')}</span></div>
+          <div><b>{tot.zero}</b><span>{t('plans.s.zero')}</span></div>
+        </div>
+        <details className="explain small">
+          <summary>{t('plans.explain.q')}</summary>
+          <p>{t('plans.explain.a')}</p>
+        </details>
+        <div className="seg plans-filter" role="group" aria-label={t('plans.filter')} style={{ margin: '1rem 0' }}>
+          {(['all', 'blocked', 'progress', 'done'] as const).map((f) => <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{t(`plans.f.${f}`)} <span className="muted">{f === 'all' ? rows.length : rows.filter((r) => r.status === f).length}</span></button>)}
+        </div>
+        <ul className="plan-cards">
+          {shown.map(({ g, p, allocs, confirmed, reserved, proposed, unmet, status, missing }) => {
             const owner = participant(c, g.requesterId);
+            const givers = new Set(allocs.map((a) => c.listings.find((l) => l.id === a.listingId)?.ownerId)).size;
+            const drivers = new Set(allocs.map((a) => a.transportId).filter(Boolean)).size;
+            const firstUnmet = unmet[0];
+            const completed = allocs.filter(a=>a.state==='completed').reduce((sum,a)=>sum+a.quantity,0);
+            const next = allocs.some(a=>a.state==='proposed' && a.substitute && !a.approved) ? (lang==='es'?'Revisar alternativas.':'Review proposed substitutes.')
+              : proposed > 0 && (g.requesterId === me || me === COORDINATOR) ? t('plans.next.reserve', { n: proposed })
+              : reserved > 0 ? t('plans.next.wait', { n: reserved })
+              : status === 'done' && proposed > 0 ? t('plans.next.none')
+              : status === 'done' && completed < p.unitsMatched ? t('plans.next.handoff')
+              : status === 'done' ? t('state.completed')
+              : firstUnmet ? t('plans.next.unmet', { why: unmetLabel(lang, firstUnmet.reason) })
+              : t('plans.next.none');
             return (
-              <li key={g.id}>
-                <div className="row" style={{ alignItems: 'center' }}>
+              <li key={g.id} className={`plan-card st-${status}`}>
+                <div className="plan-card-top">
                   <div className="grow">
-                    <a href={`#/plans/${g.id}`} style={{ fontWeight: 700, fontSize: '1.05rem' }}>{g.title}</a>
-                    <div className="meta"><span>{owner?.name} · {owner ? pkLabel(lang, owner.kind) : ''}</span><span>{zoneName(c, g.zone)}</span>
-                      <span>{t('plans.progress', { a: p.unitsMatched, b: p.unitsNeeded })}</span>{p.essentialMet && <span className="tag brand">✓ {t('plan.complete')}</span>}</div>
+                    <span className={`plan-status ${status}`}>{t(`plans.st.${status}`)}</span>
+                    <h2 className="plan-card-title"><a href={`#/plans/${g.id}`}>{g.title}</a></h2>
+                    <div className="meta"><span>{owner ? displayName(owner.name) : ''} · {owner ? pkLabel(lang, owner.kind) : ''}</span><span><Icon name="pin" size={14} /> {zoneName(c, g.zone)}</span></div>
                   </div>
+                  <div className="plan-card-count" aria-hidden="true"><b>{p.unitsMatched}</b>/{p.unitsNeeded}</div>
                 </div>
-                <div style={{ marginTop: '.45rem' }}><Progress locked={locked} proposed={p.unitsMatched - locked} total={p.unitsNeeded} label={t('plans.progress', { a: p.unitsMatched, b: p.unitsNeeded })} /></div>
+                <div className="meta">{Array.from(new Set(allocs.map(a=>a.state))).map(step=><span key={step} className={`state ${step}`}>{t(`state.${step}`)} · {allocs.filter(a=>a.state===step).reduce((sum,a)=>sum+a.quantity,0)}</span>)}</div>
+                <div className="tri-bar"  role="img" aria-label={t('plans.triAria', { c: confirmed, m: p.unitsMatched - confirmed, x: missing })}>
+                  <span className="b-conf" style={{ width: `${(confirmed / p.unitsNeeded) * 100}%` }} />
+                  <span className="b-prop" style={{ width: `${((p.unitsMatched - confirmed) / p.unitsNeeded) * 100}%` }} />
+                </div>
+                <div className="tri-legend small">
+                  <span><i className="sw promised" />{t('plans.l.confirmed', { n: confirmed })}</span>
+                  <span><i className="sw proposed" />{t('plans.l.matched', { n: p.unitsMatched - confirmed })}</span>
+                  <span><i className="sw free" />{t('plans.l.missing', { n: missing })}</span>
+                </div>
+                <ul className="need-chips" aria-label={t('plans.needs')}>
+                  {g.needs.map((n) => {
+                    const got = allocs.filter((a) => a.needId === n.id).reduce((s, a) => s + a.quantity, 0);
+                    const cls = got >= n.quantity ? 'ok' : got > 0 ? 'part' : 'none';
+                    return <li key={n.id} className={`need-chip ${cls}`}>{cls === 'ok' ? '✓' : cls === 'part' ? '◐' : '○'} {n.label || fnLabel(lang, n.fn)} <span className="muted">{Math.min(got, n.quantity)}/{n.quantity}</span></li>;
+                  })}
+                </ul>
+                <div className="plan-card-foot">
+                  <p className="next-action"><Icon name={status === 'blocked' ? 'alert' : status === 'done' ? 'check' : 'arrow'} size={16} /> <span><b>{t('plans.next')}</b> {next}</span></p>
+                  <span className="small muted net-sum"><Icon name="users" size={14} /> {t('plans.net', { g: givers, d: drivers })}</span>
+                  {status === 'blocked' && !servable.has(g.id) && <span className="small muted">{t('plans.noSupply')}</span>}
+                  <a className="btn small-btn" href={`#/plans/${g.id}`}>{t('plans.open')}</a>
+                </div>
               </li>
             );
           })}
         </ul>
-      )}
+      </>}
     </>
   );
 }
@@ -98,6 +162,7 @@ export function PlanPage({ goalId }: { goalId: string }) {
           <p className={essentialsMissing ? 'callout warn' : 'callout'} style={{ display: 'inline-block' }}>{essentialsMissing ? t('plan.incomplete', { n: essentialsMissing }) : t('plan.complete')}</p>
         </div>
         <div className="btn-row">
+          {!shareView && fully<goal.needs.length && <a className="btn" href={`#/pulse?goal=${encodeURIComponent(goal.id)}`}>{lang==='es'?'Buscar soluciones':'Find ways to fill gaps'} →</a>}
           {!shareView && <button className="primary" disabled={!proposedReady} onClick={reserveAll}>{t('plan.reserveAll')} ({proposedReady})</button>}
           {(me === goal.requesterId || mode === 'demo') && <ShareButton goalId={goal.id} />}
         </div>
