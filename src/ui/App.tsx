@@ -18,6 +18,7 @@ import { CampaignPage, Campaigns } from './pages/Campaigns';
 const LOADERS = {
   Pulse: () => import('./pages/Pulse').then(m=>({default:m.Pulse})),
   Education: () => import('./pages/Education').then((m) => ({ default: m.Education })),
+  Winter: () => import('./pages/Winter').then((m) => ({ default: m.Winter })),
   Discover: () => import('./pages/Discover').then(m=>({default:m.Discover})),
   ItemPage: () => import('./pages/Discover').then(m=>({default:m.ItemPage})),
   CommunityPage: () => import('./pages/Community').then((m) => ({ default: m.Community })),
@@ -38,6 +39,7 @@ const LOADERS = {
 };
 const Pulse = lazy(LOADERS.Pulse);
 const Education = lazy(LOADERS.Education);
+const Winter = lazy(LOADERS.Winter);
 const Discover = lazy(LOADERS.Discover);
 const ItemPage = lazy(LOADERS.ItemPage);
 const CommunityPage = lazy(LOADERS.CommunityPage);
@@ -64,7 +66,7 @@ function warmPages() {
 }
 
 const PRIMARY = [
-  ['discover', 'nav.discover'], ['education', 'nav.education'], ['give', 'nav.give'], ['request', 'nav.request'], ['plans', 'nav.plans'], ['campaigns', 'nav.campaigns'], ['map', 'nav.map'], ['community', 'nav.community'],
+  ['discover', 'nav.discover'], ['winter', 'nav.winter'], ['education', 'nav.education'], ['give', 'nav.give'], ['request', 'nav.request'], ['plans', 'nav.plans'], ['campaigns', 'nav.campaigns'], ['map', 'nav.map'], ['community', 'nav.community'],
 ] as const;
 const SECONDARY = [
   ['pulse','nav.pulse'],
@@ -122,6 +124,7 @@ function Shell() {
     case 'pulse': content = <Pulse />; break;
     case 'discover': content = <Discover />; break;
     case 'education': content = <Education />; break;
+    case 'winter': content = <Winter />; break;
     case 'item': content = <ItemPage id={route[1] ?? ''} />; break;
     case 'give': content = <Give />; break;
     case 'request': content = <RequestPage />; break;

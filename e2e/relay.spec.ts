@@ -193,7 +193,7 @@ test('works offline after the first visit', async ({ page, context }) => {
   await context.setOffline(false);
 });
 
-for (const route of ['#/', '#/discover', '#/give', '#/request', '#/plans/goal-famA', '#/community', '#/simulator', '#/network', '#/campaigns', '#/campaigns/c-winter', '#/map', '#/insights', '#/tradeoffs', '#/business', '#/passport/pc-bl-laptops', '#/volunteer', '#/item/furn-nw-desks', '#/plans', '#/pulse', '#/pulse?stock=1']) {
+for (const route of ['#/', '#/discover', '#/give', '#/request', '#/plans/goal-famA', '#/community', '#/simulator', '#/network', '#/campaigns', '#/campaigns/c-winter', '#/map', '#/insights', '#/tradeoffs', '#/business', '#/passport/pc-bl-laptops', '#/volunteer', '#/item/furn-nw-desks', '#/plans', '#/pulse', '#/pulse?stock=1', '#/winter', '#/education']) {
   test(`accessibility: no serious violations on ${route}`, async ({ page }) => {
     await fresh(page, route);
     await page.waitForTimeout(300);
@@ -447,4 +447,23 @@ test('volunteer preview is cleared when the shift changes',async({page})=>{
   await expect(page.locator('.preview-offer')).toContainText('No shift booked');
   await page.locator('#vol-trips').fill('3');
   await expect(page.locator('.preview-offer')).toHaveCount(0);
+});
+
+test('Relay Winter: intervention, confirmation and driver cancellation use the real planner', async ({ page }) => {
+  await page.goto('/#/winter');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('donations exist');
+  await expect(page.getByText(/SIMULATION/)).toBeVisible();
+  const unfulfilled = page.locator('.win-kpis > div').nth(1).locator('b');
+  await expect(unfulfilled).toHaveText('5');
+  await page.locator('.win-trial', { hasText: 'volunteer driver with a van' }).getByRole('button').click();
+  await expect(unfulfilled).toHaveText('4');
+  await page.getByRole('button', { name: /^Confirm all/ }).click();
+  await page.getByRole('button', { name: /Volunteer A.*cancels/ }).click();
+  const rec = page.locator('.win-rec-out');
+  await expect(rec).toContainText('rerouted to another driver');
+  await expect(rec).toContainText('Unresolved, shown honestly');
+  await page.locator('#win-req-text').fill('No tenemos calefacción. Necesitamos 2 cobijas y agua.');
+  await page.getByRole('button', { name: 'Add request' }).click();
+  await expect(page.locator('.win-req [aria-live]')).toContainText('Agua potable');
+  await expect(page.locator('.win-kpis > div').first().locator('b')).toHaveText('11');
 });

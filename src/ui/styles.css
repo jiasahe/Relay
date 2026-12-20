@@ -943,3 +943,60 @@ h1,h2,h3,.brand { font-weight:720; letter-spacing:-.035em }
 .edu-res-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .8rem .95rem; }
 .edu-res-card h3 { font-family: var(--sans); font-size: 1rem; margin: .4rem 0 .2rem; }
 .edu-res-card p { margin: .2rem 0; }
+
+/* relay winter (scoped) */
+.win { --w-ice: #eaf2f8; --w-deep: #12324a; --w-blue: #1f5f8b; --w-line: #c9dbe8; --w-red: #a8322a; --w-amber: #8a5a00; }
+.win-sim { display: flex; gap: .5rem; align-items: flex-start; margin: 0 0 1rem; padding: .55rem .8rem; border-radius: 10px; background: #fff4d6; border: 1px solid #e8cf86; color: #4a3800; font-size: .88rem; font-weight: 600; }
+.win-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.25rem; align-items: center; padding: 1.4rem 1.5rem; border-radius: var(--radius-lg); background: linear-gradient(135deg, #12324a 0%, #1f5f8b 100%); color: #fff; }
+.win-hero h1 { color: #fff; font-size: clamp(1.6rem, 3.6vw, 2.4rem); margin: .2rem 0 .4rem; }
+.win-hero .eyebrow { color: #bfe0f5; }
+.win-hero .lede { color: #e4f0f8; margin: 0; }
+.win-steps { list-style: none; counter-reset: ws; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.win-steps li { counter-increment: ws; display: flex; align-items: center; gap: .55rem; padding: .45rem .7rem; border-radius: 10px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); font-weight: 600; font-size: .92rem; }
+.win-steps li::before { content: counter(ws); display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: rgba(255,255,255,.2); font-size: .8rem; flex: none; }
+.win-steps li.now { background: #fff; color: var(--w-deep); }
+.win-steps li.now::before { background: var(--w-blue); color: #fff; }
+.win-steps li.done::before { content: '✓'; background: #2f8a5b; }
+@media (max-width: 820px) { .win-hero { grid-template-columns: 1fr; padding: 1rem; } }
+.win-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .5rem; margin: 1rem 0; }
+.win-kpis > div { display: grid; gap: .1rem; padding: .65rem .8rem; border-radius: 12px; background: var(--w-ice); border: 1px solid var(--w-line); }
+.win-kpis b { font-family: var(--serif); font-size: 1.7rem; color: var(--w-deep); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.win-kpis span { font-size: .8rem; color: #2f4656; }
+.win-kpis .bad { background: #fbeceb; border-color: #eec3bf; }
+.win-kpis .bad b { color: var(--w-red); }
+.win-applied { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.win-pulse { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .65rem; }
+.win-trial { display: grid; gap: .45rem; align-content: start; padding: .85rem .95rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--w-line); border-top: 4px solid var(--w-line); }
+.win-trial.pos { border-top-color: #2f8a5b; } .win-trial.neg { border-top-color: var(--w-red); } .win-trial.zero { border-top-color: #9aa7b0; }
+.win-trial .small { margin: 0; }
+.win-trial button { justify-self: start; }
+.wt-head { display: flex; gap: .45rem; align-items: center; flex-wrap: wrap; }
+.wt-head svg { color: var(--w-blue); flex: none; }
+.wt-nums { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .88rem; }
+.wt-nums b { font-size: 1.15rem; color: var(--w-deep); }
+.win-trial.neg .wt-nums b:first-child { color: var(--w-red); }
+.wt-nums em { font-style: normal; font-weight: 700; } .wt-nums em.up { color: #23704a; } .wt-nums em.down { color: var(--w-red); }
+.tag.warn { background: #fbeceb; color: var(--w-red); border-color: #eec3bf; }
+.win-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+.win-grid > .panel { margin-top: 0; }
+@media (max-width: 900px) { .win-grid { grid-template-columns: 1fr; } }
+.win-hh { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+.win-hh > li { padding: .55rem .7rem; border-radius: 10px; border: 1px solid var(--line); border-left: 4px solid #9aa7b0; background: var(--surface); }
+.win-hh > li.st-served { border-left-color: #2f8a5b; } .win-hh > li.st-partial { border-left-color: #c58a00; } .win-hh > li.st-unserved, .win-hh > li.st-risk { border-left-color: var(--w-red); }
+.win-hh-top { display: flex; flex-wrap: wrap; gap: .2rem .55rem; align-items: baseline; }
+.win-hh-top .num { margin-left: auto; font-weight: 700; }
+.win-st { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; padding: .1rem .45rem; border-radius: 999px; background: #e7ecef; color: #33434d; }
+.win-st.served { background: #dff1e7; color: #1e5f3e; } .win-st.partial { background: #fbefd2; color: var(--w-amber); } .win-st.unserved, .win-st.risk { background: #fbeceb; color: var(--w-red); }
+.win-lines { list-style: none; padding: 0; margin: .3rem 0 0; font-size: .86rem; display: grid; gap: .1rem; }
+.win-why { color: var(--w-red); font-weight: 600; }
+.win-rec-out { margin: .75rem 0; }
+.win-rec-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-bottom: .5rem; }
+.win-rec-nums > div { display: grid; padding: .5rem .6rem; border-radius: 10px; background: var(--w-ice); border: 1px solid var(--w-line); }
+.win-rec-nums b { font-family: var(--serif); font-size: 1.5rem; color: var(--w-deep); }
+.win-rec-nums span { font-size: .78rem; }
+.win-rec-nums .ok b { color: #23704a; } .win-rec-nums .bad { background: #fbeceb; border-color: #eec3bf; } .win-rec-nums .bad b { color: var(--w-red); }
+.win button.danger[aria-pressed="true"] { background: var(--w-red); color: #fff; border-color: var(--w-red); }
+.win-req { display: grid; gap: .4rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.win-req .h3 { margin: 0; }
+.closed-zone circle { fill: rgba(168, 50, 42, .14); stroke: #a8322a; stroke-width: 2; stroke-dasharray: 6 4; }
+.closed-zone text { fill: #a8322a; font-weight: 800; font-size: 12px; paint-order: stroke; stroke: #fff; stroke-width: 3px; }

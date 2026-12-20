@@ -1,3 +1,4 @@
+import type { Community, PlanResult } from '../../engine/types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, type CategoryId } from '../../engine/catalog';
 import { approx, buildMap, DEFAULT_FILTERS, type FlowMark, type MapFilters, type Pt, type TransportFilter } from '../../engine/mapdata';
@@ -20,10 +21,13 @@ const CELL = 30; // cluster cell in screen px
 const LAYER_ICON: Record<Layer, string> = { resources: 'gift', requests: 'hand', orgs: 'users', coverage: 'truck', routes: 'route', shortages: 'alert' };
 const ICON_PATH = (name: string) => ICON_PATHS[name] ?? ICON_PATHS.info!;
 
-export function MapPage() {
+/** The community map. Other pages (Relay Winter) can embed it with their own community, plan and simulated road closures. */
+export function MapPage({ community, result, closed = [], embedded = false }: { community?: Community; result?: PlanResult; closed?: string[]; embedded?: boolean } = {}) {
   const { t, lang } = useT();
-  const { state, plan, mode } = useStore();
-  const c = state.community;
+  const store = useStore();
+  const { state, mode } = store;
+  const c = community ?? state.community;
+  const plan = result ?? store.plan;
   const meId = state.settings.actingAs;
   const me = participant(c, meId);
   const [f, setF] = useState<MapFilters>({ ...DEFAULT_FILTERS, origin: me?.zone });
@@ -188,10 +192,10 @@ export function MapPage() {
 
   return (
     <div className="map-page">
-      <div className="page-head">
+      {!embedded && <div className="page-head">
         <div><h1>{t('map.title')}</h1><p className="muted" style={{ maxWidth: '52rem' }}>{t('map.lede')}</p></div>
         {mode==='demo' && <span className="tag" title={t('map.fictionalLong')}><Icon name="info" size={14} /> {t('map.fictional')}</span>}
-      </div>
+      </div>}
 
       <div className="map-shell">
         <div className="map-stage panel">
@@ -323,6 +327,7 @@ export function MapPage() {
                   </g>
                 );
               })}
+              {closed.map((zid) => { const z = c.zones.find((x) => x.id === zid); if (!z) return null; const p = S(z); return <g key={`closed-${zid}`} className="closed-zone" role="img" aria-label={t('win.map.closed', { zone: z.name })}><circle cx={p.x} cy={p.y} r={1.3 * km} /><text x={p.x} y={p.y + 1.3 * km + 14} textAnchor="middle">{t('win.map.closed', { zone: z.name })}</text></g>; })}
               {c.zones.map((z) => { const p = S(z); return <text key={`t${z.id}`} x={p.x} y={p.y - (overview ? (size.w < 500 ? 16 : 22) : 1.1 * km + 4)} textAnchor="middle" className="zone-label" aria-hidden="true">{z.name}</text>; })}
               <g className="scalebar" aria-hidden="true"><line x1={14} y1={size.h - 16} x2={14 + km} y2={size.h - 16} /><text x={14} y={size.h - 22}>1 km</text></g>
               <text x={size.w - 12} y={size.h - 12} textAnchor="end" className="watermark" aria-hidden="true">{t('map.watermark')}</text>

@@ -54,6 +54,8 @@ const LEXICON: Lex[] = [
   { fn: 'computing', kind: 'tablet', terms: ['tablets', 'tablet', 'ipad', 'tableta'], perPerson: true },
   { fn: 'computing', kind: 'laptop', terms: ['laptops', 'laptop', 'portatil', 'portatiles', 'notebook computer'], perPerson: true },
   { fn: 'computing', terms: ['computers', 'computer', 'computadoras', 'computadora', 'ordenador', 'pc', 'devices', 'device', 'dispositivos', 'dispositivo'], perPerson: true },
+  { fn: 'power', kind: 'power-bank', terms: ['portable chargers', 'portable charger', 'power banks', 'power bank', 'cargadores portatiles', 'cargador portatil', 'baterias portatiles', 'bateria portatil'] },
+  { fn: 'water', kind: 'water-case', terms: ['drinking water', 'bottled water', 'agua potable', 'agua embotellada', 'water', 'agua'] },
   { fn: 'charging', terms: ['chargers', 'charger', 'cargador', 'cargadores', 'power adapter'] },
   { fn: 'connectivity', terms: ['hotspot', 'wifi at home', 'internet at home', 'internet en casa', 'home internet'] },
   { fn: 'sleeping', kind: 'cot', terms: ['cots', 'cot', 'catre', 'catres'], perPerson: true },
